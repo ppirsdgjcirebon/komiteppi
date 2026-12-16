@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Surveilans MDRO — RSD Gunung Jati</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --emerald-950: #022c22;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --teal-800: #115e59;
+      --amber-100: #fef3c7;
+      --amber-800: #92400e;
+      --rose-100: #ffe4e6;
+      --rose-700: #be123c;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 55%, var(--teal-800) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 0 16px; }
+    .header-inner { padding: 20px 0 16px; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .brand-group { display: flex; align-items: flex-start; gap: 14px; max-width: 780px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .pill-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
+    .pill-ppi { background: rgba(16, 185, 129, 0.28); color: #d1fae5; border: 1px solid rgba(110, 231, 183, 0.35); text-transform: uppercase; user-select: none; cursor: pointer; }
+    .pill-sync-ok { background: rgba(52, 211, 153, 0.22); color: #ecfdf5; border: 1px solid rgba(167, 243, 208, 0.4); }
+    .pill-sync-busy { background: rgba(56, 189, 248, 0.25); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.45); }
+    .pill-sync-warn { background: rgba(251, 191, 36, 0.25); color: #fef3c7; border: 1px solid rgba(253, 224, 71, 0.45); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; display: inline-block; }
+
+    .app-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+    @media (min-width: 640px) { .app-title { font-size: 1.45rem; } }
+    .app-subtitle { font-size: 0.8rem; color: #d1fae5; margin-top: 4px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn-sync { background: #34d399; color: #022c22; }
+    .btn-sync:hover { background: #6ee7b7; }
+    .btn-queue { background: #fbbf24; color: #1e293b; }
+    .btn-admin-on { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
+    .btn-glass { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-white { background: #ffffff; color: var(--emerald-900); }
+    .btn-primary { background: var(--emerald-700); color: #ffffff; padding: 10px 18px; font-size: 13px; }
+    .btn-primary:hover { background: var(--emerald-800); }
+    .btn-outline { background: #ffffff; color: var(--text-main); border-color: var(--border-strong); padding: 9px 14px; font-size: 13px; }
+    .btn-soft-rose { background: #fff1f2; color: var(--rose-700); border-color: #fecdd3; }
+
+    .nav-bar {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .tab-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      border: none; cursor: pointer; background: transparent; color: #d1fae5; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .tab-btn.active { background: #ffffff; color: var(--emerald-900); box-shadow: var(--shadow-sm); }
+
+    .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-box {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px; padding: 5px 10px; font-size: 12px;
+    }
+    .filter-box span { color: #a7f3d0; font-weight: 600; }
+    .filter-box select { background: transparent; color: #ffffff; font-weight: 700; font-size: 12px; border: none; outline: none; cursor: pointer; max-width: 190px; }
+    .filter-box select option { color: var(--text-main); background: #ffffff; }
+
+    .main-content { flex: 1; padding: 22px 0 40px; }
+    .tab-panel { display: none; flex-direction: column; gap: 20px; }
+    .tab-panel.active { display: flex; }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .card-pad { padding: 18px 20px; }
+    .card-header { padding: 14px 20px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-header-emerald { background: var(--emerald-900); color: #ffffff; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .card-sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 16px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 18px; }
+    @media (min-width: 1024px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .grid-3-split { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 18px; }
+    @media (min-width: 1024px) { .grid-3-split { grid-template-columns: 2fr 1fr; } }
+
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 18px 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-light); }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin-top: 6px; line-height: 1.1; }
+    .kpi-letter { width: 38px; height: 38px; border-radius: 10px; background: var(--emerald-50); color: var(--emerald-700); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .progress-track { width: 100%; height: 9px; background: #e2e8f0; border-radius: 9999px; overflow: hidden; margin-top: 14px; }
+    .progress-fill { height: 100%; background: var(--emerald-600); border-radius: 9999px; transition: width 0.4s ease; }
+    .kpi-footer { margin-top: 14px; padding-top: 10px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-green { background: var(--emerald-100); color: var(--emerald-800); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-800); }
+    .badge-rose { background: var(--rose-100); color: var(--rose-700); }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    .chart-wrap { position: relative; height: 255px; width: 100%; }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    .table-scroll-tall { max-height: 520px; overflow-y: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    thead th { background: var(--emerald-900); color: #ffffff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 11px 14px; white-space: nowrap; }
+    .sticky-head thead th { position: sticky; top: 0; z-index: 5; }
+    tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:hover { background: #f8fafc; }
+    .row-total td { background: #ecfdf5; font-weight: 800; border-top: 2px solid #a7f3d0; }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .font-bold { font-weight: 700; }
+    .text-green { color: var(--emerald-700); }
+    .text-rose { color: var(--rose-700); }
+    .text-muted { color: var(--text-light); }
+
+    .form-grid-4 { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 14px; }
+    @media (min-width: 640px) { .form-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .form-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .input-ctrl { width: 100%; padding: 9px 12px; font-size: 13px; border: 1px solid var(--border-strong); border-radius: 10px; background: #ffffff; color: var(--text-main); outline: none; }
+    .input-ctrl:focus { border-color: var(--emerald-600); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+
+    .alert-banner { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { background: #ffffff; border-radius: 16px; max-width: 400px; width: 100%; padding: 22px; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25); border: 1px solid var(--border); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 999; background: #0f172a; color: #ffffff;
+      padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); border: 1px solid #334155;
+      display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+    .app-footer { background: #ffffff; border-top: 1px solid var(--border); padding: 16px; text-align: center; font-size: 12px; color: var(--text-light); }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+    @media print { .no-print { display: none !important; } body { background: #ffffff; } }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span style="width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+    <span id="toast-msg">Data berhasil disimpan</span>
+  </div>
+
+  <!-- Modal PIN Admin -->
+  <div id="admin-pin-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size:16px;font-weight:800;color:var(--emerald-900);margin-bottom:4px;">Verifikasi Admin Komite PPI</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">Masukkan PIN Admin Komite PPI untuk membuka hak akses hapus data kasus MDRO.</p>
+      <form id="admin-pin-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label class="field-label" for="admin-pin-input">PIN Admin</label>
+          <input type="password" id="admin-pin-input" class="input-ctrl" inputmode="numeric" maxlength="10" placeholder="Masukkan PIN..." required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" id="btn-cancel-pin" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Buka Akses Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="26" height="26" fill="none" stroke="#a7f3d0" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+          </div>
+          <div>
+            <div class="badge-row">
+              <span id="secret-admin-trigger" class="pill-badge pill-ppi">Komite PPI</span>
+              <span id="gas-status-badge" class="pill-badge pill-sync-ok">
+                <span id="gas-status-dot" class="status-dot"></span>
+                <span id="gas-status-text">Terhubung ke Google Sheets MDRO</span>
+              </span>
+              <span id="last-sync-text" style="font-size:11px;color:#a7f3d0;"></span>
+            </div>
+            <h1 class="app-title">DASHBOARD SURVEILANS MDRO — RSD GUNUNG JATI</h1>
+            <p class="app-subtitle">
+              Komite Pencegahan dan Pengendalian Infeksi (PPI) &amp; PPRA &bull; Permenkes RI No. 27/2017 (Target Kepatuhan Isolasi &ge; 85%)
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions no-print">
+          <button type="button" id="btn-admin-lock" class="btn btn-admin-on hidden">Mode Admin: AKTIF (Kunci)</button>
+          <button type="button" id="btn-sync-now" class="btn btn-sync">
+            <svg id="sync-spinner" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Sinkronkan Sekarang
+          </button>
+          <button type="button" id="btn-offline-queue" class="btn btn-queue hidden">Kirim Antrean (<span id="offline-queue-count">0</span>)</button>
+          <button type="button" id="btn-export-csv" class="btn btn-glass">Export CSV</button>
+          <button type="button" id="btn-backup-json" class="btn btn-glass">Backup JSON</button>
+          <label class="btn btn-glass" style="cursor:pointer;">
+            Restore JSON
+            <input type="file" id="input-restore-json" accept=".json" class="hidden" />
+          </label>
+          <button type="button" id="btn-print" class="btn btn-white">Cetak</button>
+        </div>
+      </div>
+
+      <!-- NAVIGASI 4 TAB & FILTER GLOBAL -->
+      <div class="nav-bar no-print">
+        <nav class="tab-list" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="tab-dashboard">1. Dashboard Utama MDRO</button>
+          <button type="button" class="tab-btn" data-tab="tab-input">2. Input &amp; Log Kasus MDRO</button>
+          <button type="button" class="tab-btn" data-tab="tab-monthly">3. Rekap Bulanan &amp; Tren</button>
+          <button type="button" class="tab-btn" data-tab="tab-ref">4. Panduan PMK 27/2017 &amp; Unit</button>
+        </nav>
+
+        <div class="filter-group">
+          <div class="filter-box">
+            <span>Tahun:</span>
+            <select id="global-filter-year">
+              <option value="ALL" selected>Semua Tahun</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+          <div class="filter-box">
+            <span>Unit:</span>
+            <select id="global-filter-unit">
+              <option value="ALL">Semua Unit (34)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="container main-content">
+
+    <!-- TAB 1: DASHBOARD UTAMA -->
+    <section id="tab-dashboard" class="tab-panel active">
+
+      <div id="empty-data-banner" class="alert-banner hidden no-print">
+        <div>
+          <strong style="font-size:13.5px;color:#78350f;">Belum Ada Data Kasus MDRO pada Filter Tahun/Unit Ini</strong>
+          <p style="font-size:12px;color:#92400e;margin-top:2px;">Klik "Sinkronkan Sekarang" untuk menarik data dari Google Sheets atau input temuan baru di Tab 2.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-sync-banner" class="btn btn-queue">Sinkronkan Sekarang</button>
+          <button type="button" id="btn-goto-input-banner" class="btn btn-primary">+ Input Kasus MDRO</button>
+        </div>
+      </div>
+
+      <!-- 4 KARTU KPI UTAMA -->
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Total Kasus MDRO</div>
+              <div id="kpi-total-cases" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-letter">MDRO</div>
+          </div>
+          <div class="kpi-footer">
+            <span>Tersebar di:</span>
+            <strong id="kpi-units-affected" style="color:var(--text-main);">0 Unit</strong>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">MDRO HAIs (&gt; 48 Jam)</div>
+              <div id="kpi-hais-count" class="kpi-value" style="color:var(--rose-700);">0</div>
+            </div>
+            <span id="kpi-hais-pct-badge" class="badge badge-gray">0.0%</span>
+          </div>
+          <div class="kpi-footer">
+            <span>Community-Acquired (&le;48j):</span>
+            <strong id="kpi-ca-count" style="color:var(--text-main);">0 kasus</strong>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Kepatuhan Bundle Isolasi</div>
+              <div id="kpi-bundle-pct" class="kpi-value">0.0%</div>
+            </div>
+            <span id="kpi-bundle-diff" class="badge badge-gray">Target &ge; 85%</span>
+          </div>
+          <div>
+            <div class="progress-track">
+              <div id="kpi-bundle-bar" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="kpi-footer" style="border-top:none;padding-top:6px;margin-top:4px;">
+              <span>Isolasi &amp; Kohorting: <strong id="kpi-iso-yes">0</strong> kasus</span>
+              <span>Target: 85.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Konsultasi PPRA &amp; Luaran</div>
+            <div id="kpi-ppra-pct" class="kpi-value" style="color:var(--emerald-800);">0.0%</div>
+          </div>
+          <div class="kpi-footer">
+            <span>Mortalitas (Meninggal):</span>
+            <strong id="kpi-cfr-pct" class="text-rose">0.0% (0)</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 GRAFIK CHART.JS -->
+      <div class="grid-2">
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Distribusi Patogen Prioritas MDRO</div>
+            <div class="card-sub">Perbandingan MDRO HAIs (&gt;48 jam) vs Community-Acquired (&le;48 jam)</div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-organisms"></canvas></div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Proporsi Jenis Spesimen Kultur</div>
+            <div class="card-sub">Distribusi sumber sampel kultur mikrobiologi pasien MDRO</div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-specimens"></canvas></div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Klasifikasi Terkait Alat / Tindakan</div>
+            <div class="card-sub">Sebaran isolat terkait VAP, IAD/CLABSI, ISK/CAUTI, IDO, maupun Non-Alat</div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-devices"></canvas></div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <div>
+              <div class="card-title">Sebaran Kasus MDRO per Unit / Ruangan</div>
+              <div class="card-sub">Monitoring temuan kasus MDRO per unit pelayanan RSD Gunung Jati</div>
+            </div>
+            <select id="chart-unit-mode" class="input-ctrl" style="width:auto;padding:5px 10px;font-size:12px;">
+              <option value="filled">Hanya Unit Ada Kasus</option>
+              <option value="all">Seluruh Unit (34)</option>
+            </select>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-units"></canvas></div>
+        </div>
+      </div>
+
+      <!-- TABEL ANALISIS PATOGEN & PPRA -->
+      <div class="grid-3-split">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">1. Rekapitulasi Berdasarkan Patogen Prioritas MDRO</div>
+              <div class="card-sub">Rincian kasus HAIs (&gt;48 jam), Komunitas (&le;48 jam), dan rata-rata kepatuhan bundle kontak</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kategori Patogen MDRO</th>
+                  <th class="text-right">Total Isolat</th>
+                  <th class="text-right">HAIs (&gt;48j)</th>
+                  <th class="text-right">Komunitas (&le;48j)</th>
+                  <th class="text-right">Proporsi (%)</th>
+                  <th class="text-right">Bundle Kontak</th>
+                </tr>
+              </thead>
+              <tbody id="table-organisms-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">2. Ringkasan Indikator Mutu PPI &amp; PPRA</div>
+              <div class="card-sub">Capaian tata laksana klinis pasien MDRO</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Indikator Surveilans</th>
+                  <th class="text-right">Jumlah</th>
+                  <th class="text-right">Capaian (%)</th>
+                </tr>
+              </thead>
+              <tbody id="table-indicators-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABEL ANALISIS 34 UNIT -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. Rekapitulasi Kasus MDRO &amp; Kepatuhan Isolasi per Unit (34 Unit Master)</div>
+            <div class="card-sub">Monitoring sebaran kasus, HAIs, dan kepatuhan bundle kontak di setiap ruangan RSD Gunung Jati</div>
+          </div>
+          <input type="text" id="dashboard-unit-search" class="input-ctrl no-print" style="max-width:220px;padding:7px 12px;font-size:12px;" placeholder="Cari nama unit..." />
+        </div>
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:48px;">No</th>
+                <th>Nama Unit / Ruangan</th>
+                <th class="text-right">Total Kasus</th>
+                <th class="text-right">HAIs (&gt;48j)</th>
+                <th class="text-right">Komunitas</th>
+                <th class="text-right">Bundle Kontak (%)</th>
+                <th class="text-center">Status Isolasi (&ge;85%)</th>
+              </tr>
+            </thead>
+            <tbody id="table-units-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORM INPUT & LOG KASUS -->
+    <section id="tab-input" class="tab-panel">
+      <div class="card">
+        <div class="card-header-emerald">
+          <div>
+            <div style="font-size:16px;font-weight:800;">Formulir Input Pasien MDRO — RSD Gunung Jati</div>
+            <div style="font-size:12px;color:#d1fae5;margin-top:2px;">Satu kali pengisian untuk satu isolat/catatan pasien MDRO (otomatis terhubung ke Google Sheets)</div>
+          </div>
+          <span class="pill-badge" style="background:rgba(255,255,255,0.18);color:#fff;">Klasifikasi Otomatis HAIs / CA</span>
+        </div>
+
+        <form id="mdro-form" class="card-pad" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="form-grid-4">
+            <div>
+              <label class="field-label" for="mdro-rm">No. Rekam Medis (RM) *</label>
+              <input type="text" id="mdro-rm" class="input-ctrl" required placeholder="Contoh: 00123456" />
+            </div>
+            <div>
+              <label class="field-label" for="mdro-name">Inisial Pasien *</label>
+              <input type="text" id="mdro-name" class="input-ctrl" required placeholder="CONTOH: TN. AS" style="text-transform:uppercase;" />
+            </div>
+            <div>
+              <label class="field-label" for="mdro-unit">Unit / Ruangan *</label>
+              <select id="mdro-unit" class="input-ctrl" required></select>
+            </div>
+            <div>
+              <label class="field-label" for="mdro-organism">Mikroorganisme / Patogen *</label>
+              <input type="text" id="mdro-organism" class="input-ctrl" required placeholder="Contoh: Acinetobacter baumannii / E. coli" />
+            </div>
+          </div>
+
+          <div class="form-grid-4">
+            <div>
+              <label class="field-label" for="mdro-admit-date">Tgl Masuk RS *</label>
+              <input type="date" id="mdro-admit-date" class="input-ctrl" required />
+            </div>
+            <div>
+              <label class="field-label" for="mdro-spec-date">Tgl Ambil Spesimen *</label>
+              <input type="date" id="mdro-spec-date" class="input-ctrl" required />
+            </div>
+            <div>
+              <label class="field-label" for="mdro-specimen">Jenis Spesimen *</label>
+              <select id="mdro-specimen" class="input-ctrl" required>
+                <option value="Sputum / ETT">Sputum / ETT</option>
+                <option value="Darah">Darah</option>
+                <option value="Urine">Urine</option>
+                <option value="Pus / Luka">Pus / Luka</option>
+                <option value="Swab Rektal / Feses">Swab Rektal / Feses</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="mdro-category">Kategori MDRO *</label>
+              <select id="mdro-category" class="input-ctrl" required>
+                <option value="ESBL">ESBL</option>
+                <option value="MRSA">MRSA</option>
+                <option value="CRE">CRE</option>
+                <option value="CRAB">CRAB</option>
+                <option value="CRPA">CRPA</option>
+                <option value="VRE">VRE</option>
+                <option value="MDRO Lainnya">MDRO Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-4">
+            <div>
+              <label class="field-label" for="mdro-device">Terkait Alat / Tindakan *</label>
+              <select id="mdro-device" class="input-ctrl" required>
+                <option value="Non-Alat / Kolonisasi">Non-Alat / Kolonisasi</option>
+                <option value="VAP (Ventilator)">VAP (Ventilator)</option>
+                <option value="IAD / CLABSI (Kateter Vena Sentral)">IAD / CLABSI (Kateter Vena Sentral)</option>
+                <option value="ISK / CAUTI (Kateter Urine)">ISK / CAUTI (Kateter Urine)</option>
+                <option value="IDO / SSI (Luka Operasi)">IDO / SSI (Luka Operasi)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="mdro-isolation">Isolasi / Kohorting *</label>
+              <select id="mdro-isolation" class="input-ctrl" required>
+                <option value="Ya (Terisolasi / Kohort)">Ya (Terisolasi / Kohort)</option>
+                <option value="Tidak">Tidak</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="mdro-bundle">Kepatuhan Bundle Kontak (%) *</label>
+              <input type="number" id="mdro-bundle" class="input-ctrl" min="0" max="100" required placeholder="0 - 100 (Target >= 85)" />
+            </div>
+            <div>
+              <label class="field-label" for="mdro-ppra">Konsultasi PPRA *</label>
+              <select id="mdro-ppra" class="input-ctrl" required>
+                <option value="Sudah">Sudah</option>
+                <option value="Belum">Belum</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+            <div style="min-width:220px;">
+              <label class="field-label" for="mdro-outcome">Luaran Klinis *</label>
+              <select id="mdro-outcome" class="input-ctrl" required>
+                <option value="Masih Dirawat">Masih Dirawat</option>
+                <option value="Pulang Hidup / Sembuh">Pulang Hidup / Sembuh</option>
+                <option value="Meninggal">Meninggal</option>
+                <option value="Dirujuk">Dirujuk</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:240px;">
+              <label class="field-label">Klasifikasi Akuisisi Otomatis (Selisih Tgl Spesimen - Tgl Masuk):</label>
+              <div id="live-source-preview" style="padding:9px 12px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;font-size:12.5px;font-weight:700;color:#475569;">
+                Pilih Tgl Masuk RS &amp; Tgl Ambil Spesimen
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="btn-reset-form" class="btn btn-outline">Reset</button>
+              <button type="submit" class="btn btn-primary">Simpan Data Surveilans MDRO</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- TABEL LOG KASUS MDRO -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Daftar Kasus Surveilans MDRO (<span id="log-count-badge">0</span> Isolat)</div>
+            <div class="card-sub">Data terhubung langsung dengan Google Sheets Surveilans MDRO RSD Gunung Jati</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input type="text" id="log-search-input" class="input-ctrl" style="width:190px;padding:7px 11px;font-size:12px;" placeholder="Cari RM / Inisial / Patogen..." />
+            <select id="log-filter-cat" class="input-ctrl" style="width:140px;padding:7px 11px;font-size:12px;">
+              <option value="ALL">Semua Kategori</option>
+              <option value="ESBL">ESBL</option>
+              <option value="MRSA">MRSA</option>
+              <option value="CRE">CRE</option>
+              <option value="CRAB">CRAB</option>
+              <option value="CRPA">CRPA</option>
+              <option value="VRE">VRE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th>Tgl Spesimen</th>
+                <th>Unit</th>
+                <th>Pasien &amp; No. RM</th>
+                <th>Kategori &amp; Patogen</th>
+                <th>Spesimen &amp; Alat</th>
+                <th class="text-center">Akuisisi</th>
+                <th class="text-center">Bundle (%)</th>
+                <th class="text-center">PPRA &amp; Luaran</th>
+                <th id="th-log-action" class="text-center hidden">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REKAP BULANAN & TREN -->
+    <section id="tab-monthly" class="tab-panel">
+      <div class="card card-pad">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+          <div>
+            <div class="card-title" style="font-size:16px;">Tren Bulanan Kasus MDRO (HAIs vs Community-Acquired)</div>
+            <div class="card-sub">Grafik tren kasus bulanan RSD Gunung Jati (Januari – Desember)</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="monthly-year-select" class="field-label" style="margin:0;">Tahun Laporan:</label>
+            <select id="monthly-year-select" class="input-ctrl" style="width:auto;padding:6px 12px;font-weight:700;">
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:290px;"><canvas id="chart-monthly-trend"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tabel Rekapitulasi Bulanan &amp; Evaluasi Komite PPI</div>
+            <div class="card-sub">Ketik catatan Evaluasi / Rencana Tindak Lanjut (RTL) per bulan</div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th class="text-right">Total Isolat</th>
+                <th class="text-right">HAIs (&gt;48j)</th>
+                <th class="text-right">Komunitas (&le;48j)</th>
+                <th class="text-right">Bundle Kontak (%)</th>
+                <th class="text-right">PPRA (%)</th>
+                <th style="min-width:230px;">Evaluasi / Rencana Tindak Lanjut (RTL)</th>
+              </tr>
+            </thead>
+            <tbody id="table-monthly-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PANDUAN PMK 27/2017 & MASTER UNIT -->
+    <section id="tab-ref" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Standar Operasional Surveilans MDRO &amp; Kewaspadaan Kontak (PMK 27/2017)</div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">Komponen</th>
+                <th>Ketentuan Komite PPI &amp; Komite PPRA RSD Gunung Jati</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">Patogen Prioritas MDRO</td>
+                <td><strong>ESBL</strong> (<em>E. coli, K. pneumoniae</em>), <strong>MRSA</strong> (<em>S. aureus</em>), <strong>CRE</strong> (<em>Carbapenem-Resistant Enterobacterales</em>), <strong>CRAB</strong> (<em>Acinetobacter baumannii</em>), <strong>CRPA</strong> (<em>Pseudomonas aeruginosa</em>), dan <strong>VRE</strong> (<em>Enterococci</em>).</td>
+              </tr>
+              <tr>
+                <td class="font-bold">Klasifikasi Akuisisi</td>
+                <td><strong>MDRO HAIs (&gt; 48 Jam):</strong> Selisih Tanggal Ambil Spesimen dikurangi Tanggal Masuk RS &gt; 2 hari (48 jam).<br /><strong>Community-Acquired (&le; 48 Jam):</strong> Selisih &le; 2 hari (48 jam) sejak pasien masuk RS.</td>
+              </tr>
+              <tr>
+                <td class="font-bold">Kepatuhan Bundle Kontak</td>
+                <td>Target &ge; <strong>85%</strong> meliputi: penempatan ruang isolasi/kohorting, penanda kewaspadaan kontak, kepatuhan APD (gaun &amp; sarung tangan), serta peralatan medis khusus pasien.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">2. Daftar Master Unit / Ruangan RSD Gunung Jati (<span id="master-unit-count">34</span> Unit)</div>
+            <div class="card-sub">Daftar 34 unit standar pelayanan RSD Gunung Jati</div>
+          </div>
+          <form id="form-add-unit" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="new-unit-name" class="input-ctrl" style="width:220px;padding:7px 11px;font-size:12px;text-transform:uppercase;" required placeholder="Nama Unit Baru..." />
+            <button type="submit" class="btn btn-primary" style="padding:7px 14px;font-size:12px;">+ Tambah Unit</button>
+          </form>
+        </div>
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:52px;">No</th>
+                <th>Nama Unit / Ruangan</th>
+                <th>Kategori</th>
+                <th class="text-right">Total Isolat MDRO</th>
+              </tr>
+            </thead>
+            <tbody id="table-master-units-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    Komite Pencegahan dan Pengendalian Infeksi (PPI) &amp; PPRA — <strong>RSD Gunung Jati</strong> &bull; Surveilans MDRO (Permenkes RI No. 27/2017)
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var GAS_MDRO_URL = 'https://script.google.com/macros/s/AKfycbw1Zt1L4jSWXWyXELfSIYkFGk2stoebYrXJfwwdG-_QQBS3A1XNsVP-ikdhK6APj1q_8A/exec';
+      var TARGET_ISOLASI = 85.0;
+      var ADMIN_PIN = '2027';
+
+      var DEFAULT_UNITS = [
+        'ARYA KEMUNING', 'ANSA', 'CAKRABUANA Lt 1', 'CAKRABUANA Lt 2', 'CATHLAB',
+        'DIALISIS', 'ENDANG GEULIS', 'HCU', 'HCU NEO', 'ICCU',
+        'ICU 1', 'ICU 2', 'ICU 3', 'IGD', 'IGD PONEK LT. 3',
+        'KIAN SANTANG', 'NGS 1', 'NGS 2', 'NGS 3', 'NGS 4',
+        'NGS 5', 'NICU', 'PANGERAN SUCIMANA', 'PANGERAN SURYA NEGARA', 'PICU',
+        'PS 1', 'PS 2', 'PS 3', 'PS 4', 'RAWAT BAYI',
+        'STROKE UNIT', 'SYARIFAH MUDAIM', 'SYEKH NURJATI', 'VK / BERSALIN'
+      ];
+
+      var CATEGORIES = ['ESBL', 'MRSA', 'CRE', 'CRAB', 'CRPA', 'VRE', 'MDRO Lainnya'];
+      var MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+      function safeRead(key, fb) { try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+      function safeWrite(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+      var isAdminMode = false;
+      var secretTapCount = 0;
+      var secretTapTimer = null;
+
+      var customUnits = safeRead('rsdgj_mdro_custom_units_v2', []);
+      var mdroCases = safeRead('rsdgj_mdro_cases_v2', []);
+      var offlineQueue = safeRead('rsdgj_mdro_offline_queue_v2', []);
+      var monthlyRtl = safeRead('rsdgj_mdro_monthly_rtl_v2', {});
+      var charts = { org: null, spec: null, dev: null, units: null, monthly: null };
+
+      function esc(s) {
+        if (s === null || s === undefined) return '';
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function fmtPct(n) { return Number(n || 0).toFixed(1) + '%'; }
+
+      function showToast(msg) {
+        var t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window.__mdroT);
+        window.__mdroT = setTimeout(function () { t.classList.remove('show'); }, 3200);
+      }
+
+      function getAllUnits() {
+        var out = [];
+        DEFAULT_UNITS.concat(customUnits).forEach(function (u) {
+          var c = String(u || '').trim();
+          if (c && out.indexOf(c) === -1) out.push(c);
+        });
+        return out;
+      }
+
+      function syncUnitDropdowns() {
+        var units = getAllUnits();
+        var gSel = document.getElementById('global-filter-unit');
+        var mSel = document.getElementById('mdro-unit');
+        var pG = gSel.value, pM = mSel.value;
+
+        gSel.innerHTML = '<option value="ALL">Semua Unit (' + units.length + ')</option>' +
+          units.map(function (u) { return '<option value="' + esc(u) + '">' + esc(u) + '</option>'; }).join('');
+        gSel.value = units.indexOf(pG) !== -1 ? pG : 'ALL';
+
+        mSel.innerHTML = '<option value="">-- Pilih Ruangan (' + units.length + ' Unit) --</option>' +
+          units.map(function (u) { return '<option value="' + esc(u) + '">' + esc(u) + '</option>'; }).join('');
+        if (units.indexOf(pM) !== -1) mSel.value = pM;
+      }
+
+      function classifySource(admitStr, specStr) {
+        if (!admitStr || !specStr) return 'HAIs';
+        var d1 = new Date(admitStr + 'T00:00:00');
+        var d2 = new Date(specStr + 'T00:00:00');
+        if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return 'HAIs';
+        var diffDays = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        return diffDays > 2 ? 'HAIs' : 'Komunitas';
+      }
+
+      function updateLiveSourcePreview() {
+        var a = document.getElementById('mdro-admit-date').value;
+        var s = document.getElementById('mdro-spec-date').value;
+        var el = document.getElementById('live-source-preview');
+        if (!a || !s) {
+          el.textContent = 'Pilih Tgl Masuk RS & Tgl Ambil Spesimen';
+          el.style.color = '#475569';
+          return;
+        }
+        var d1 = new Date(a + 'T00:00:00');
+        var d2 = new Date(s + 'T00:00:00');
+        var days = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        if (days > 2) {
+          el.textContent = 'MDRO HAIs (> 48 Jam / Hari ke-' + days + ' rawat)';
+          el.style.color = '#be123c';
+        } else {
+          el.textContent = 'Community-Acquired (≤ 48 Jam / Hari ke-' + Math.max(0, days) + ' rawat)';
+          el.style.color = '#047857';
+        }
+      }
+
+      function getFilteredCases() {
+        var yrF = document.getElementById('global-filter-year').value;
+        var unF = document.getElementById('global-filter-unit').value;
+        return mdroCases.filter(function (c) {
+          var yr = c.specDate ? String(c.specDate).slice(0, 4) : '';
+          return (yrF === 'ALL' || yr === yrF) && (unF === 'ALL' || c.unit === unF);
+        });
+      }
+
+      function updateGasBadge(state, txt) {
+        var badge = document.getElementById('gas-status-badge');
+        var dot = document.getElementById('gas-status-dot');
+        var text = document.getElementById('gas-status-text');
+        var qBtn = document.getElementById('btn-offline-queue');
+        var qCnt = document.getElementById('offline-queue-count');
+
+        if (offlineQueue.length > 0) {
+          qBtn.classList.remove('hidden');
+          qCnt.textContent = offlineQueue.length;
+        } else {
+          qBtn.classList.add('hidden');
+        }
+
+        if (state === 'connecting') {
+          badge.className = 'pill-badge pill-sync-busy';
+          dot.style.background = '#7dd3fc';
+          text.textContent = txt || 'Menyinkronkan ke Google Sheets MDRO...';
+        } else if (state === 'error') {
+          badge.className = 'pill-badge pill-sync-warn';
+          dot.style.background = '#fcd34d';
+          text.textContent = txt || 'Mode Offline / Antrean Lokal';
+        } else {
+          badge.className = 'pill-badge pill-sync-ok';
+          dot.style.background = '#6ee7b7';
+          text.textContent = txt || 'Terhubung ke Google Sheets MDRO';
+        }
+      }
+
+      function buildGasPayload(c) {
+        return {
+          id: c.id,
+          no_rm: c.rm,
+          inisial_pasien: c.name,
+          unit: c.unit,
+          tgl_masuk: c.admitDate,
+          tgl_spesimen: c.specDate,
+          jenis_spesimen: c.specimen,
+          mikroorganisme: c.organism,
+          kategori_mdro: c.category,
+          terkait_alat: c.device,
+          asal_infeksi: c.source,
+          isolasi: c.isolation,
+          kepatuhan_bundle: c.bundlePct,
+          konsultasi_ppra: c.ppra,
+          luaran_klinis: c.outcome
+        };
+      }
+
+      function pushToGas(c) {
+        updateGasBadge('connecting', 'Mengirim data ke Google Sheets MDRO...');
+        return fetch(GAS_MDRO_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(buildGasPayload(c))
+        })
+          .then(function () {
+            c.synced = true;
+            safeWrite('rsdgj_mdro_cases_v2', mdroCases);
+            var nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('last-sync-text').textContent = '• Sinkron ' + nowStr + ' WIB';
+            updateGasBadge('connected', 'Terhubung ke Google Sheets MDRO');
+            showToast('Data Surveilans MDRO tersimpan & terkirim ke Sheets');
+          })
+          .catch(function () {
+            offlineQueue.push(c);
+            safeWrite('rsdgj_mdro_offline_queue_v2', offlineQueue);
+            updateGasBadge('error', 'Tersimpan Lokal (Antrean Offline)');
+            showToast('Koneksi terputus: data masuk Antrean Offline');
+          });
+      }
+
+      function syncOfflineQueue(notify) {
+        if (offlineQueue.length === 0) return Promise.resolve();
+        updateGasBadge('connecting', 'Mengirim ' + offlineQueue.length + ' antrean...');
+        return Promise.all(offlineQueue.map(function (item) {
+          return fetch(GAS_MDRO_URL, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(buildGasPayload(item))
+          });
+        }))
+          .then(function () {
+            var n = offlineQueue.length;
+            offlineQueue = [];
+            safeWrite('rsdgj_mdro_offline_queue_v2', offlineQueue);
+            updateGasBadge('connected', 'Terhubung ke Google Sheets MDRO');
+            if (notify) showToast(n + ' antrean berhasil dikirim ke Google Sheets');
+          })
+          .catch(function () { updateGasBadge('error', 'Gagal kirim antrean offline'); });
+      }
+
+      function getFieldCI(obj, keys) {
+        if (!obj) return '';
+        var oKeys = Object.keys(obj);
+        for (var i = 0; i < keys.length; i++) {
+          var t = keys[i].toLowerCase();
+          for (var j = 0; j < oKeys.length; j++) {
+            if (oKeys[j].toLowerCase().trim() === t) return obj[oKeys[j]];
+          }
+        }
+        return '';
+      }
+
+      function normDate(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return '';
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        var d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        return s.slice(0, 10);
+      }
+
+      function pullFromGas(notify) {
+        var sp = document.getElementById('sync-spinner');
+        if (sp) sp.classList.add('spin');
+        updateGasBadge('connecting', 'Menarik data dari Google Sheets MDRO...');
+
+        return syncOfflineQueue(false)
+          .then(function () { return fetch(GAS_MDRO_URL); })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            var rows = Array.isArray(json.data) ? json.data : (Array.isArray(json.rows) ? json.rows : null);
+            if (Array.isArray(rows)) {
+              var parsed = rows.map(function (r, idx) {
+                var aDate = normDate(getFieldCI(r, ['tgl_masuk', 'tgl masuk rs', 'tanggal masuk', 'admit_date']));
+                var sDate = normDate(getFieldCI(r, ['tgl_spesimen', 'tgl ambil spesimen', 'tanggal spesimen', 'tanggal', 'timestamp']));
+                var rawSrc = String(getFieldCI(r, ['asal_infeksi', 'klasifikasi akuisisi', 'klasifikasi', 'source'])).trim();
+                var src = rawSrc ? (rawSrc.toLowerCase().indexOf('hai') !== -1 ? 'HAIs' : 'Komunitas') : classifySource(aDate, sDate);
+                var rawCat = String(getFieldCI(r, ['kategori_mdro', 'kategori mdro', 'kategori', 'bakteri']) || 'ESBL').trim();
+                var bVal = parseFloat(String(getFieldCI(r, ['kepatuhan_bundle', 'kepatuhan bundle kontak (%)', 'kepatuhan bundle', 'skor_isolasi'])).replace('%', ''));
+
+                return {
+                  id: String(getFieldCI(r, ['id']) || ('mdro-gs-' + idx)),
+                  synced: true,
+                  rm: String(getFieldCI(r, ['no_rm', 'no. rekam medis (rm)', 'no rm', 'rm']) || '-').trim(),
+                  name: String(getFieldCI(r, ['inisial_pasien', 'inisial pasien', 'nama_pasien', 'pasien']) || '-').trim(),
+                  unit: String(getFieldCI(r, ['unit', 'unit / ruangan', 'ruangan']) || '').trim(),
+                  admitDate: aDate || sDate,
+                  specDate: sDate,
+                  specimen: String(getFieldCI(r, ['jenis_spesimen', 'jenis spesimen', 'spesimen']) || 'Sputum / ETT').trim(),
+                  organism: String(getFieldCI(r, ['mikroorganisme', 'mikroorganisme / patogen', 'patogen']) || rawCat).trim(),
+                  category: CATEGORIES.indexOf(rawCat) !== -1 ? rawCat : 'MDRO Lainnya',
+                  device: String(getFieldCI(r, ['terkait_alat', 'terkait alat / tindakan', 'alat']) || 'Non-Alat / Kolonisasi').trim(),
+                  source: src,
+                  isolation: String(getFieldCI(r, ['isolasi', 'isolasi / kohorting']) || 'Ya (Terisolasi / Kohort)').trim(),
+                  bundlePct: isNaN(bVal) ? 85 : Math.min(100, Math.max(0, bVal)),
+                  ppra: String(getFieldCI(r, ['konsultasi_ppra', 'konsultasi ppra', 'ppra']) || 'Belum').trim(),
+                  outcome: String(getFieldCI(r, ['luaran_klinis', 'luaran klinis', 'luaran']) || 'Masih Dirawat').trim()
+                };
+              }).filter(function (x) { return x.specDate !== '' && x.unit !== ''; }).reverse();
+
+              mdroCases = parsed;
+              safeWrite('rsdgj_mdro_cases_v2', mdroCases);
+              refreshAllViews();
+
+              var nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+              document.getElementById('last-sync-text').textContent = '• Sinkron ' + nowStr + ' WIB';
+              updateGasBadge('connected', 'Terhubung ke Google Sheets MDRO');
+              if (notify) showToast('Sinkronisasi berhasil (' + parsed.length + ' isolat MDRO)');
+            }
+          })
+          .catch(function () {
+            updateGasBadge('error', 'Mode Offline (Data Lokal)');
+            if (notify) showToast('Tidak dapat menarik data Sheets. Menampilkan data lokal.');
+          })
+          .finally(function () { if (sp) sp.classList.remove('spin'); });
+      }
+
+      function renderDashboard() {
+        var filtered = getFilteredCases();
+        var banner = document.getElementById('empty-data-banner');
+        if (filtered.length === 0) banner.classList.remove('hidden');
+        else banner.classList.add('hidden');
+
+        var total = filtered.length;
+        var haisCount = filtered.filter(function (c) { return c.source === 'HAIs'; }).length;
+        var caCount = total - haisCount;
+        var unitsSet = {};
+        var bundleSum = 0;
+        var isoYes = 0;
+        var ppraYes = 0;
+        var diedCount = 0;
+
+        filtered.forEach(function (c) {
+          unitsSet[c.unit] = true;
+          bundleSum += Number(c.bundlePct || 0);
+          if (String(c.isolation).indexOf('Ya') === 0) isoYes++;
+          if (String(c.ppra).toLowerCase() === 'sudah') ppraYes++;
+          if (String(c.outcome).toLowerCase() === 'meninggal') diedCount++;
+        });
+
+        var avgBundle = total > 0 ? (bundleSum / total) : 0;
+        var haisPct = total > 0 ? (haisCount / total) * 100 : 0;
+        var ppraPct = total > 0 ? (ppraYes / total) * 100 : 0;
+        var cfrPct = total > 0 ? (diedCount / total) * 100 : 0;
+
+        document.getElementById('kpi-total-cases').textContent = total;
+        document.getElementById('kpi-units-affected').textContent = Object.keys(unitsSet).length + ' Unit';
+
+        document.getElementById('kpi-hais-count').textContent = haisCount;
+        document.getElementById('kpi-ca-count').textContent = caCount + ' kasus';
+        var hBadge = document.getElementById('kpi-hais-pct-badge');
+        hBadge.textContent = fmtPct(haisPct);
+        hBadge.className = total === 0 ? 'badge badge-gray' : 'badge badge-rose';
+
+        document.getElementById('kpi-bundle-pct').textContent = fmtPct(avgBundle);
+        document.getElementById('kpi-iso-yes').textContent = isoYes + '/' + total;
+        var bBar = document.getElementById('kpi-bundle-bar');
+        bBar.style.width = Math.min(avgBundle, 100) + '%';
+        bBar.style.background = total === 0 ? '#cbd5e1' : (avgBundle >= TARGET_ISOLASI ? '#059669' : '#be123c');
+
+        var bDiff = document.getElementById('kpi-bundle-diff');
+        if (total === 0) {
+          bDiff.textContent = 'Target ≥ 85%';
+          bDiff.className = 'badge badge-gray';
+        } else {
+          var diff = avgBundle - TARGET_ISOLASI;
+          bDiff.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '% vs Target';
+          bDiff.className = diff >= 0 ? 'badge badge-green' : 'badge badge-rose';
+        }
+
+        document.getElementById('kpi-ppra-pct').textContent = fmtPct(ppraPct);
+        document.getElementById('kpi-cfr-pct').textContent = fmtPct(cfrPct) + ' (' + diedCount + ')';
+
+        // Tabel 1: Patogen Prioritas MDRO
+        var catStats = CATEGORIES.map(function (cat) {
+          var list = filtered.filter(function (c) { return c.category === cat; });
+          var h = list.filter(function (c) { return c.source === 'HAIs'; }).length;
+          var ca = list.length - h;
+          var bp = list.length > 0 ? (list.reduce(function (a, x) { return a + Number(x.bundlePct || 0); }, 0) / list.length) : 0;
+          return { cat: cat, total: list.length, hais: h, ca: ca, bp: bp };
+        });
+
+        document.getElementById('table-organisms-body').innerHTML = catStats.map(function (o) {
+          var prop = total > 0 ? (o.total / total) * 100 : 0;
+          return '<tr>' +
+            '<td class="font-bold">' + esc(o.cat) + '</td>' +
+            '<td class="text-right font-bold">' + o.total + '</td>' +
+            '<td class="text-right text-rose">' + o.hais + '</td>' +
+            '<td class="text-right">' + o.ca + '</td>' +
+            '<td class="text-right">' + fmtPct(prop) + '</td>' +
+            '<td class="text-right font-bold ' + (o.bp >= 85 ? 'text-green' : 'text-muted') + '">' + (o.total > 0 ? fmtPct(o.bp) : '-') + '</td>' +
+          '</tr>';
+        }).join('') +
+        '<tr class="row-total">' +
+          '<td>TOTAL SEMUA PATOGEN MDRO</td>' +
+          '<td class="text-right">' + total + '</td>' +
+          '<td class="text-right text-rose">' + haisCount + '</td>' +
+          '<td class="text-right">' + caCount + '</td>' +
+          '<td class="text-right">' + (total > 0 ? '100.0%' : '0.0%') + '</td>' +
+          '<td class="text-right">' + (total > 0 ? fmtPct(avgBundle) : '-') + '</td>' +
+        '</tr>';
+
+        // Tabel 2: Ringkasan Indikator PPI & PPRA
+        var indicators = [
+          { name: 'Isolasi / Kohorting Terlaksana', count: isoYes, pct: total > 0 ? (isoYes / total) * 100 : 0, good: true },
+          { name: 'Rata-rata Kepatuhan Bundle Kontak', count: Math.round(avgBundle) + '%', pct: avgBundle, good: true },
+          { name: 'Konsultasi Tim PPRA (Sudah)', count: ppraYes, pct: ppraPct, good: true },
+          { name: 'Mortalitas / Case Fatality Rate', count: diedCount, pct: cfrPct, good: false }
+        ];
+        document.getElementById('table-indicators-body').innerHTML = indicators.map(function (ind) {
+          return '<tr>' +
+            '<td>' + ind.name + '</td>' +
+            '<td class="text-right font-bold">' + ind.count + '</td>' +
+            '<td class="text-right font-bold ' + (ind.good ? (ind.pct >= 85 ? 'text-green' : 'text-muted') : 'text-rose') + '">' + fmtPct(ind.pct) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        renderUnitsTable();
+        renderCharts(catStats, filtered);
+      }
+
+      function renderUnitsTable() {
+        var filtered = getFilteredCases();
+        var q = (document.getElementById('dashboard-unit-search').value || '').toLowerCase().trim();
+        var units = getAllUnits().filter(function (u) { return u.toLowerCase().indexOf(q) !== -1; });
+
+        document.getElementById('table-units-body').innerHTML = units.map(function (unit, idx) {
+          var list = filtered.filter(function (c) { return c.unit === unit; });
+          var h = list.filter(function (c) { return c.source === 'HAIs'; }).length;
+          var ca = list.length - h;
+          var bp = list.length > 0 ? (list.reduce(function (a, x) { return a + Number(x.bundlePct || 0); }, 0) / list.length) : 0;
+          var stHtml = list.length === 0
+            ? '<span class="badge badge-gray">Nihil Kasus</span>'
+            : (bp >= 85 ? '<span class="badge badge-green">TERCAPAI (&ge;85%)</span>' : '<span class="badge badge-rose">BELUM TERCAPAI</span>');
+
+          return '<tr>' +
+            '<td class="text-center text-muted">' + (idx + 1) + '</td>' +
+            '<td class="font-bold">' + esc(unit) + '</td>' +
+            '<td class="text-right font-bold">' + list.length + '</td>' +
+            '<td class="text-right text-rose">' + h + '</td>' +
+            '<td class="text-right">' + ca + '</td>' +
+            '<td class="text-right font-bold">' + (list.length > 0 ? fmtPct(bp) : '-') + '</td>' +
+            '<td class="text-center">' + stHtml + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderCharts(catStats, filtered) {
+        if (typeof window.Chart === 'undefined') return;
+
+        var c1 = document.getElementById('chart-organisms');
+        if (c1) {
+          if (charts.org) charts.org.destroy();
+          charts.org = new Chart(c1.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: catStats.map(function (o) { return o.cat; }),
+              datasets: [
+                { label: 'MDRO HAIs (>48j)', data: catStats.map(function (o) { return o.hais; }), backgroundColor: '#be123c', borderRadius: 5 },
+                { label: 'Community-Acquired (≤48j)', data: catStats.map(function (o) { return o.ca; }), backgroundColor: '#059669', borderRadius: 5 }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } },
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+          });
+        }
+
+        var c2 = document.getElementById('chart-specimens');
+        if (c2) {
+          if (charts.spec) charts.spec.destroy();
+          var sLabels = ['Sputum / ETT', 'Darah', 'Urine', 'Pus / Luka', 'Swab Rektal / Feses', 'Lainnya'];
+          var sCounts = sLabels.map(function (sl) { return filtered.filter(function (c) { return c.specimen === sl; }).length; });
+          var hasAny = sCounts.some(function (n) { return n > 0; });
+          charts.spec = new Chart(c2.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: sLabels,
+              datasets: [{
+                data: hasAny ? sCounts : [1, 0, 0, 0, 0, 0],
+                backgroundColor: hasAny ? ['#0284c7', '#be123c', '#f59e0b', '#059669', '#7c3aed', '#64748b'] : ['#e2e8f0'],
+                borderWidth: 2, borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, cutout: '60%',
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+          });
+        }
+
+        var c3 = document.getElementById('chart-devices');
+        if (c3) {
+          if (charts.dev) charts.dev.destroy();
+          var dLabels = ['Non-Alat / Kolonisasi', 'VAP (Ventilator)', 'IAD / CLABSI (Kateter Vena Sentral)', 'ISK / CAUTI (Kateter Urine)', 'IDO / SSI (Luka Operasi)'];
+          var dShort = ['Non-Alat', 'VAP', 'IAD/CLABSI', 'ISK/CAUTI', 'IDO/SSI'];
+          var dCounts = dLabels.map(function (dl) { return filtered.filter(function (c) { return c.device === dl; }).length; });
+          charts.dev = new Chart(c3.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: dShort,
+              datasets: [{ label: 'Jumlah Isolat', data: dCounts, backgroundColor: ['#0f766e', '#be123c', '#d97706', '#2563eb', '#7c3aed'], borderRadius: 6 }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+
+        updateUnitChart();
+      }
+
+      function updateUnitChart() {
+        if (typeof window.Chart === 'undefined') return;
+        var c4 = document.getElementById('chart-units');
+        if (!c4) return;
+        var filtered = getFilteredCases();
+        var mode = document.getElementById('chart-unit-mode').value;
+        var rows = getAllUnits().map(function (u) {
+          return { unit: u, count: filtered.filter(function (c) { return c.unit === u; }).length };
+        });
+        if (mode === 'filled') rows = rows.filter(function (r) { return r.count > 0; });
+
+        if (charts.units) charts.units.destroy();
+        charts.units = new Chart(c4.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: rows.map(function (r) { return r.unit; }),
+            datasets: [{ label: 'Total Kasus MDRO', data: rows.map(function (r) { return r.count; }), backgroundColor: '#047857', borderRadius: 5 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0 } },
+              x: { ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 25 } }
+            },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      function renderLogTable() {
+        var q = (document.getElementById('log-search-input').value || '').toLowerCase().trim();
+        var catF = document.getElementById('log-filter-cat').value || 'ALL';
+        var base = getFilteredCases();
+
+        var rows = base.filter(function (c) {
+          var matchCat = catF === 'ALL' || c.category === catF;
+          var matchQ = !q || c.name.toLowerCase().indexOf(q) !== -1 || c.rm.toLowerCase().indexOf(q) !== -1 ||
+            c.unit.toLowerCase().indexOf(q) !== -1 || c.organism.toLowerCase().indexOf(q) !== -1;
+          return matchCat && matchQ;
+        });
+
+        document.getElementById('log-count-badge').textContent = rows.length;
+        var tbody = document.getElementById('table-log-body');
+        var colSpan = isAdminMode ? 9 : 8;
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="text-center text-muted" style="padding:26px;">Belum ada data kasus MDRO pada filter ini.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function (c) {
+          var adminCell = isAdminMode
+            ? '<td class="text-center"><button type="button" class="btn btn-soft-rose" data-del-id="' + esc(c.id) + '" style="padding:4px 8px;font-size:11px;">Hapus</button></td>'
+            : '';
+
+          return '<tr>' +
+            '<td style="white-space:nowrap;"><div>' + esc(c.specDate) + '</div><div style="font-size:11px;color:#64748b;">Masuk: ' + esc(c.admitDate) + '</div></td>' +
+            '<td class="font-bold" style="white-space:nowrap;">' + esc(c.unit) + '</td>' +
+            '<td><div class="font-bold">' + esc(c.name) + '</div><div style="font-size:11px;color:#64748b;">RM: ' + esc(c.rm) + '</div></td>' +
+            '<td><span class="badge badge-rose">' + esc(c.category) + '</span><div style="font-size:11.5px;margin-top:3px;font-style:italic;">' + esc(c.organism) + '</div></td>' +
+            '<td><div class="font-bold">' + esc(c.specimen) + '</div><div style="font-size:11px;color:#64748b;">' + esc(c.device) + '</div></td>' +
+            '<td class="text-center">' + (c.source === 'HAIs' ? '<span class="badge badge-rose">HAIs (&gt;48j)</span>' : '<span class="badge badge-amber">Komunitas</span>') + '</td>' +
+            '<td class="text-center font-bold ' + (c.bundlePct >= 85 ? 'text-green' : 'text-rose') + '">' + Number(c.bundlePct).toFixed(0) + '%</td>' +
+            '<td class="text-center"><div style="font-size:11.5px;font-weight:700;">PPRA: ' + esc(c.ppra) + '</div><div style="font-size:11px;color:#475569;">' + esc(c.outcome) + '</div></td>' +
+            adminCell +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderMonthlyView() {
+        var year = document.getElementById('monthly-year-select').value;
+        var unitF = document.getElementById('global-filter-unit').value;
+        var yearCases = mdroCases.filter(function (c) {
+          return c.specDate && String(c.specDate).indexOf(year) === 0 && (unitF === 'ALL' || c.unit === unitF);
+        });
+
+        var sumTotal = 0, sumHais = 0, sumCa = 0;
+        var stats = MONTHS_ID.map(function (mName, mIdx) {
+          var prefix = year + '-' + String(mIdx + 1).padStart(2, '0');
+          var list = yearCases.filter(function (c) { return String(c.specDate).indexOf(prefix) === 0; });
+          var h = list.filter(function (c) { return c.source === 'HAIs'; }).length;
+          var ca = list.length - h;
+          var bp = list.length > 0 ? (list.reduce(function (a, x) { return a + Number(x.bundlePct || 0); }, 0) / list.length) : null;
+          var ppraYes = list.filter(function (x) { return String(x.ppra).toLowerCase() === 'sudah'; }).length;
+          var pp = list.length > 0 ? (ppraYes / list.length) * 100 : null;
+          sumTotal += list.length; sumHais += h; sumCa += ca;
+          return { monthName: mName, mIdx: mIdx, total: list.length, hais: h, ca: ca, bp: bp, pp: pp };
+        });
+
+        document.getElementById('table-monthly-body').innerHTML = stats.map(function (ms) {
+          var rtlKey = year + '-' + ms.mIdx;
+          var savedRtl = monthlyRtl[rtlKey] || '';
+          return '<tr>' +
+            '<td class="font-bold">' + ms.monthName + ' ' + year + '</td>' +
+            '<td class="text-right font-bold">' + ms.total + '</td>' +
+            '<td class="text-right text-rose">' + ms.hais + '</td>' +
+            '<td class="text-right">' + ms.ca + '</td>' +
+            '<td class="text-right font-bold">' + (ms.bp !== null ? fmtPct(ms.bp) : '-') + '</td>' +
+            '<td class="text-right font-bold">' + (ms.pp !== null ? fmtPct(ms.pp) : '-') + '</td>' +
+            '<td><input type="text" class="input-ctrl rtl-input" data-rtl-key="' + rtlKey + '" value="' + esc(savedRtl) + '" placeholder="Ketik evaluasi / RTL..." style="padding:6px 10px;font-size:12px;" /></td>' +
+          '</tr>';
+        }).join('') +
+        '<tr class="row-total">' +
+          '<td>TOTAL TAHUN ' + year + '</td>' +
+          '<td class="text-right">' + sumTotal + '</td>' +
+          '<td class="text-right text-rose">' + sumHais + '</td>' +
+          '<td class="text-right">' + sumCa + '</td>' +
+          '<td class="text-right">-</td>' +
+          '<td class="text-right">-</td>' +
+          '<td class="text-muted">Rekap Tahunan RSD Gunung Jati</td>' +
+        '</tr>';
+
+        if (typeof window.Chart !== 'undefined') {
+          var cm = document.getElementById('chart-monthly-trend');
+          if (cm) {
+            if (charts.monthly) charts.monthly.destroy();
+            charts.monthly = new Chart(cm.getContext('2d'), {
+              data: {
+                labels: MONTHS_ID,
+                datasets: [
+                  { type: 'bar', label: 'MDRO HAIs (>48j)', data: stats.map(function (s) { return s.hais; }), backgroundColor: '#be123c', borderRadius: 4 },
+                  { type: 'bar', label: 'Community-Acquired (≤48j)', data: stats.map(function (s) { return s.ca; }), backgroundColor: '#2563eb', borderRadius: 4 }
+                ]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } },
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+              }
+            });
+          }
+        }
+      }
+
+      function renderMasterUnitsTable() {
+        var units = getAllUnits();
+        document.getElementById('master-unit-count').textContent = units.length;
+        document.getElementById('table-master-units-body').innerHTML = units.map(function (u, idx) {
+          var isDef = DEFAULT_UNITS.indexOf(u) !== -1;
+          var cnt = mdroCases.filter(function (c) { return c.unit === u; }).length;
+          return '<tr>' +
+            '<td class="text-center text-muted">' + (idx + 1) + '</td>' +
+            '<td class="font-bold">' + esc(u) + '</td>' +
+            '<td>' + (isDef ? '<span class="badge badge-green">Master RS (34)</span>' : '<span class="badge badge-amber">Unit Tambahan</span>') + '</td>' +
+            '<td class="text-right font-bold">' + cnt + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function exportCSV() {
+        if (mdroCases.length === 0) { showToast('Belum ada data MDRO untuk diekspor'); return; }
+        var headers = ['No', 'No RM', 'Inisial Pasien', 'Unit', 'Tgl Masuk RS', 'Tgl Spesimen', 'Spesimen', 'Mikroorganisme', 'Kategori MDRO', 'Terkait Alat', 'Akuisisi', 'Isolasi', 'Bundle Kontak (%)', 'PPRA', 'Luaran Klinis'];
+        var lines = [headers.join(',')];
+        mdroCases.forEach(function (c, i) {
+          var row = [i + 1, c.rm, c.name, c.unit, c.admitDate, c.specDate, c.specimen, c.organism, c.category, c.device, c.source, c.isolation, c.bundlePct, c.ppra, c.outcome]
+            .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; });
+          lines.push(row.join(','));
+        });
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'surveilans_mdro_rsdgj_' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File CSV Surveilans MDRO berhasil diunduh');
+      }
+
+      function backupJSON() {
+        var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), mdroCases: mdroCases, customUnits: customUnits, monthlyRtl: monthlyRtl }, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'backup_mdro_rsdgj_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON MDRO berhasil diunduh');
+      }
+
+      function restoreJSON(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var p = JSON.parse(ev.target.result);
+            if (Array.isArray(p.mdroCases)) {
+              mdroCases = p.mdroCases;
+              customUnits = Array.isArray(p.customUnits) ? p.customUnits : customUnits;
+              monthlyRtl = p.monthlyRtl || monthlyRtl;
+              safeWrite('rsdgj_mdro_cases_v2', mdroCases);
+              safeWrite('rsdgj_mdro_custom_units_v2', customUnits);
+              safeWrite('rsdgj_mdro_monthly_rtl_v2', monthlyRtl);
+              syncUnitDropdowns();
+              refreshAllViews();
+              showToast('Backup JSON berhasil dipulihkan (' + mdroCases.length + ' isolat)');
+            }
+          } catch (err) { showToast('Format file JSON tidak valid'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+        document.getElementById(tabId).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+        });
+        refreshAllViews();
+      }
+
+      function refreshAllViews() {
+        renderDashboard();
+        renderLogTable();
+        renderMonthlyView();
+        renderMasterUnitsTable();
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        var today = new Date().toISOString().slice(0, 10);
+        document.getElementById('mdro-admit-date').value = today;
+        document.getElementById('mdro-spec-date').value = today;
+        updateLiveSourcePreview();
+        syncUnitDropdowns();
+
+        document.getElementById('mdro-admit-date').addEventListener('change', updateLiveSourcePreview);
+        document.getElementById('mdro-spec-date').addEventListener('change', updateLiveSourcePreview);
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+        });
+
+        document.getElementById('mdro-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var aDate = document.getElementById('mdro-admit-date').value;
+          var sDate = document.getElementById('mdro-spec-date').value;
+
+          var newCase = {
+            id: 'mdro-' + Date.now(),
+            synced: false,
+            rm: document.getElementById('mdro-rm').value.trim(),
+            name: document.getElementById('mdro-name').value.trim().toUpperCase(),
+            unit: document.getElementById('mdro-unit').value,
+            admitDate: aDate,
+            specDate: sDate,
+            specimen: document.getElementById('mdro-specimen').value,
+            organism: document.getElementById('mdro-organism').value.trim(),
+            category: document.getElementById('mdro-category').value,
+            device: document.getElementById('mdro-device').value,
+            source: classifySource(aDate, sDate),
+            isolation: document.getElementById('mdro-isolation').value,
+            bundlePct: Math.min(100, Math.max(0, Number(document.getElementById('mdro-bundle').value || 0))),
+            ppra: document.getElementById('mdro-ppra').value,
+            outcome: document.getElementById('mdro-outcome').value
+          };
+
+          mdroCases.unshift(newCase);
+          safeWrite('rsdgj_mdro_cases_v2', mdroCases);
+
+          document.getElementById('mdro-rm').value = '';
+          document.getElementById('mdro-name').value = '';
+          document.getElementById('mdro-organism').value = '';
+          document.getElementById('mdro-bundle').value = '';
+          refreshAllViews();
+          pushToGas(newCase);
+        });
+
+        document.getElementById('btn-reset-form').addEventListener('click', function () {
+          document.getElementById('mdro-rm').value = '';
+          document.getElementById('mdro-name').value = '';
+          document.getElementById('mdro-organism').value = '';
+          document.getElementById('mdro-bundle').value = '';
+        });
+
+        document.getElementById('secret-admin-trigger').addEventListener('click', function () {
+          secretTapCount++;
+          clearTimeout(secretTapTimer);
+          secretTapTimer = setTimeout(function () { secretTapCount = 0; }, 2000);
+          if (secretTapCount >= 5) {
+            secretTapCount = 0;
+            if (!isAdminMode) {
+              document.getElementById('admin-pin-input').value = '';
+              document.getElementById('admin-pin-modal').classList.remove('hidden');
+            }
+          }
+        });
+
+        document.getElementById('btn-cancel-pin').addEventListener('click', function () {
+          document.getElementById('admin-pin-modal').classList.add('hidden');
+        });
+
+        document.getElementById('admin-pin-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (document.getElementById('admin-pin-input').value.trim() === ADMIN_PIN) {
+            isAdminMode = true;
+            document.getElementById('admin-pin-modal').classList.add('hidden');
+            document.getElementById('btn-admin-lock').classList.remove('hidden');
+            document.getElementById('th-log-action').classList.remove('hidden');
+            renderLogTable();
+            showToast('Mode Admin MDRO AKTIF');
+          } else {
+            showToast('PIN Admin salah!');
+          }
+        });
+
+        document.getElementById('btn-admin-lock').addEventListener('click', function () {
+          isAdminMode = false;
+          document.getElementById('btn-admin-lock').classList.add('hidden');
+          document.getElementById('th-log-action').classList.add('hidden');
+          renderLogTable();
+          showToast('Mode Admin dikunci kembali');
+        });
+
+        document.getElementById('table-log-body').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-del-id]');
+          if (!btn || !isAdminMode) return;
+          if (!window.confirm('Hapus data kasus MDRO ini dari daftar lokal?')) return;
+          var id = btn.getAttribute('data-del-id');
+          mdroCases = mdroCases.filter(function (c) { return c.id !== id; });
+          safeWrite('rsdgj_mdro_cases_v2', mdroCases);
+          refreshAllViews();
+          showToast('Data dihapus dari daftar');
+        });
+
+        document.getElementById('btn-sync-now').addEventListener('click', function () { pullFromGas(true); });
+        document.getElementById('btn-sync-banner').addEventListener('click', function () { pullFromGas(true); });
+        document.getElementById('btn-goto-input-banner').addEventListener('click', function () { switchTab('tab-input'); });
+        document.getElementById('btn-offline-queue').addEventListener('click', function () { syncOfflineQueue(true); });
+        document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+        document.getElementById('btn-backup-json').addEventListener('click', backupJSON);
+        document.getElementById('input-restore-json').addEventListener('change', restoreJSON);
+        document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+
+        document.getElementById('global-filter-year').addEventListener('change', refreshAllViews);
+        document.getElementById('global-filter-unit').addEventListener('change', refreshAllViews);
+        document.getElementById('chart-unit-mode').addEventListener('change', updateUnitChart);
+        document.getElementById('dashboard-unit-search').addEventListener('input', renderUnitsTable);
+        document.getElementById('log-search-input').addEventListener('input', renderLogTable);
+        document.getElementById('log-filter-cat').addEventListener('change', renderLogTable);
+        document.getElementById('monthly-year-select').addEventListener('change', renderMonthlyView);
+
+        document.getElementById('table-monthly-body').addEventListener('change', function (e) {
+          if (e.target.classList.contains('rtl-input')) {
+            monthlyRtl[e.target.getAttribute('data-rtl-key')] = e.target.value;
+            safeWrite('rsdgj_mdro_monthly_rtl_v2', monthlyRtl);
+            showToast('Catatan Evaluasi / RTL tersimpan');
+          }
+        });
+
+        document.getElementById('form-add-unit').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inp = document.getElementById('new-unit-name');
+          var nm = inp.value.trim().toUpperCase();
+          if (!nm) return;
+          if (getAllUnits().indexOf(nm) !== -1) { showToast('Unit sudah terdaftar'); return; }
+          customUnits.push(nm);
+          safeWrite('rsdgj_mdro_custom_units_v2', customUnits);
+          inp.value = '';
+          syncUnitDropdowns();
+          refreshAllViews();
+          showToast('Unit "' + nm + '" ditambahkan');
+        });
+
+        refreshAllViews();
+        pullFromGas(false);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3075 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Audit Kebersihan Tangan — RSD Gunung Jati</title>
+  <!-- Chart.js via jsDelivr dengan penanganan fallback jika offline -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --emerald-950: #022c22;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --teal-800: #115e59;
+      --teal-700: #0f766e;
+      --amber-100: #fef3c7;
+      --amber-800: #92400e;
+      --rose-100: #ffe4e6;
+      --rose-700: #be123c;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Header Utama */
+    .app-header {
+      background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 55%, var(--teal-800) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      padding: 20px 0 16px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      max-width: 780px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .pill-ppi {
+      background: rgba(16, 185, 129, 0.28);
+      color: #d1fae5;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .pill-sync-ok {
+      background: rgba(52, 211, 153, 0.22);
+      color: #ecfdf5;
+      border: 1px solid rgba(167, 243, 208, 0.4);
+    }
+
+    .pill-sync-busy {
+      background: rgba(56, 189, 248, 0.25);
+      color: #e0f2fe;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+    }
+
+    .pill-sync-warn {
+      background: rgba(251, 191, 36, 0.25);
+      color: #fef3c7;
+      border: 1px solid rgba(253, 224, 71, 0.45);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6ee7b7;
+      display: inline-block;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    @media (min-width: 640px) {
+      .app-title {
+        font-size: 1.45rem;
+      }
+    }
+
+    .app-subtitle {
+      font-size: 0.8rem;
+      color: #d1fae5;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tombol Umum */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sync {
+      background: #34d399;
+      color: #022c22;
+    }
+
+    .btn-sync:hover {
+      background: #6ee7b7;
+    }
+
+    .btn-queue {
+      background: #fbbf24;
+      color: #1e293b;
+    }
+
+    .btn-queue:hover {
+      background: #fcd34d;
+    }
+
+    .btn-admin-on {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    .btn-admin-on:hover {
+      background: #fcd34d;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-white {
+      background: #ffffff;
+      color: var(--emerald-900);
+    }
+
+    .btn-white:hover {
+      background: var(--emerald-50);
+    }
+
+    .btn-primary {
+      background: var(--emerald-700);
+      color: #ffffff;
+      padding: 10px 18px;
+      font-size: 13px;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-800);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border-strong);
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-soft-emerald {
+      background: var(--emerald-50);
+      color: var(--emerald-800);
+      border-color: #a7f3d0;
+    }
+
+    .btn-soft-emerald:hover {
+      background: var(--emerald-100);
+    }
+
+    .btn-soft-rose {
+      background: #fff1f2;
+      color: var(--rose-700);
+      border-color: #fecdd3;
+    }
+
+    .btn-soft-rose:hover {
+      background: var(--rose-100);
+    }
+
+    /* Bar Navigasi Tab & Filter Global */
+    .nav-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: #d1fae5;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--emerald-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .filter-box span {
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+
+    .filter-box select {
+      background: transparent;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      max-width: 190px;
+    }
+
+    .filter-box select option {
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 22px 0 40px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Card & Grid System */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-pad {
+      padding: 18px 20px;
+    }
+
+    .card-header {
+      padding: 14px 20px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-header-emerald {
+      background: var(--emerald-900);
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .grid-3-split {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-3-split {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    /* KPI Cards */
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 6px;
+      line-height: 1.1;
+    }
+
+    .kpi-letter {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald-600);
+      border-radius: 9999px;
+      transition: width 0.4s ease;
+    }
+
+    .kpi-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-green {
+      background: var(--emerald-100);
+      color: var(--emerald-800);
+    }
+
+    .badge-amber {
+      background: var(--amber-100);
+      color: var(--amber-800);
+    }
+
+    .badge-rose {
+      background: var(--rose-100);
+      color: var(--rose-700);
+    }
+
+    .badge-gray {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    /* Chart Container */
+    .chart-wrap {
+      position: relative;
+      height: 255px;
+      width: 100%;
+    }
+
+    .chart-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      color: var(--text-light);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 16px;
+    }
+
+    /* Tables */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .table-scroll-tall {
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--emerald-900);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 11px 14px;
+      white-space: nowrap;
+    }
+
+    .sticky-head thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .row-total td {
+      background: #ecfdf5;
+      font-weight: 800;
+      border-top: 2px solid #a7f3d0;
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .font-bold { font-weight: 700; }
+    .text-green { color: var(--emerald-700); }
+    .text-rose { color: var(--rose-700); }
+    .text-muted { color: var(--text-light); }
+
+    /* Form Controls */
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1024px) {
+      .form-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .input-ctrl {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-ctrl:focus {
+      border-color: var(--emerald-600);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+    }
+
+    /* Pemilih Pill M1 - M5 */
+    .moments-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .moments-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-preview-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .moment-row {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .moment-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-option-label {
+      cursor: pointer;
+    }
+
+    .pill-option-label input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pill-option-span {
+      display: inline-block;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .pill-option-label input:checked + .pill-option-span {
+      background: var(--emerald-700);
+      color: #ffffff;
+      border-color: var(--emerald-700);
+    }
+
+    .pill-option-label input[value="TP"]:checked + .pill-option-span,
+    .pill-option-label input[value="TP_GLOVES"]:checked + .pill-option-span {
+      background: var(--rose-700);
+      border-color: var(--rose-700);
+      color: #ffffff;
+    }
+
+    .pill-option-label input[value=""]:checked + .pill-option-span {
+      background: #334155;
+      border-color: #334155;
+      color: #ffffff;
+    }
+
+    .moment-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .chip-none { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+    .chip-hr { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .chip-hw { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+    .chip-gloves { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .chip-tp { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+
+    /* Heatmap Cells */
+    .hm-green { background: #d1fae5; color: #064e3b; font-weight: 700; }
+    .hm-amber { background: #fef3c7; color: #78350f; font-weight: 700; }
+    .hm-rose { background: #ffe4e6; color: #881337; font-weight: 700; }
+    .hm-empty { background: #f8fafc; color: #94a3b8; }
+
+    /* Banner, Modal & Toast */
+    .alert-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Footer */
+    .app-footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span style="width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+    <span id="toast-msg">Data berhasil disimpan</span>
+  </div>
+
+  <!-- Modal PIN Admin Komite PPI (Akses Rahasia: #admin atau ketuk 5x badge KOMITE PPI • INM) -->
+  <div id="admin-pin-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size:16px;font-weight:800;color:var(--emerald-900);margin-bottom:4px;">Verifikasi Admin Komite PPI</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">
+        Masukkan PIN Admin Komite PPI untuk mengaktifkan hak akses penghapusan baris data pada Log Observasi &amp; Google Sheets.
+      </p>
+      <form id="admin-pin-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label class="field-label" for="admin-pin-input">PIN Admin</label>
+          <input type="password" id="admin-pin-input" class="input-ctrl" inputmode="numeric" maxlength="10" placeholder="Masukkan PIN..." required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" id="btn-cancel-pin" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Buka Akses Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="26" height="26" fill="none" stroke="#a7f3d0" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <div class="badge-row">
+              <span id="secret-admin-trigger" class="pill-badge pill-ppi">Komite PPI • INM</span>
+              <span id="gas-status-badge" class="pill-badge pill-sync-ok">
+                <span id="gas-status-dot" class="status-dot"></span>
+                <span id="gas-status-text">Terhubung ke Google Sheets Pusat</span>
+              </span>
+              <span id="last-sync-text" style="font-size:11px;color:#a7f3d0;"></span>
+            </div>
+            <h1 class="app-title">DASHBOARD AUDIT KEBERSIHAN TANGAN — RSD GUNUNG JATI</h1>
+            <p class="app-subtitle">
+              Komite Pencegahan dan Pengendalian Infeksi (PPI) &bull; Permenkes RI No. 30/2022 (INM Target &ge; 85%), PMK No. 27/2017 &amp; WHO 5 Moments
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions no-print">
+          <button type="button" id="btn-admin-lock" class="btn btn-admin-on hidden" title="Kunci kembali Mode Admin">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+            <span>Mode Admin: AKTIF (Kunci)</span>
+          </button>
+          <button type="button" id="btn-sync-now" class="btn btn-sync">
+            <svg id="sync-spinner" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Sinkronkan Sekarang
+          </button>
+          <button type="button" id="btn-offline-queue" class="btn btn-queue hidden">
+            Kirim Antrean Offline (<span id="offline-queue-count">0</span>)
+          </button>
+          <button type="button" id="btn-export-csv" class="btn btn-glass">Export CSV</button>
+          <button type="button" id="btn-backup-json" class="btn btn-glass">Backup JSON</button>
+          <label class="btn btn-glass" style="cursor:pointer;">
+            Restore JSON
+            <input type="file" id="input-restore-json" accept=".json" class="hidden" />
+          </label>
+          <button type="button" id="btn-print" class="btn btn-white">Cetak</button>
+        </div>
+      </div>
+
+      <!-- NAVIGASI 4 TAB & FILTER GLOBAL -->
+      <div class="nav-bar no-print">
+        <nav class="tab-list" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="tab-dashboard">1. Dashboard Utama</button>
+          <button type="button" class="tab-btn" data-tab="tab-log">2. Log Observasi (Input M1–M5)</button>
+          <button type="button" class="tab-btn" data-tab="tab-monthly">3. Rekap Bulanan &amp; Tren</button>
+          <button type="button" class="tab-btn" data-tab="tab-ref">4. Referensi, Standar &amp; Master Unit</button>
+        </nav>
+
+        <div class="filter-group">
+          <div class="filter-box">
+            <span>Tahun Audit:</span>
+            <select id="global-filter-year">
+              <option value="ALL" selected>Semua Tahun</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+          <div class="filter-box">
+            <span>Unit:</span>
+            <select id="global-filter-unit">
+              <option value="ALL">Semua Unit (34)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="container main-content">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: DASHBOARD UTAMA                                              -->
+    <!-- =================================================================== -->
+    <section id="tab-dashboard" class="tab-panel active">
+
+      <div id="empty-data-banner" class="alert-banner hidden no-print">
+        <div>
+          <strong style="font-size:13.5px;color:#78350f;">Belum Ada Data Observasi pada Filter Tahun/Unit Ini</strong>
+          <p style="font-size:12px;color:#92400e;margin-top:2px;">Silakan klik "Sinkronkan Sekarang" untuk menarik data dari Google Sheets atau input observasi baru pada Tab 2.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-sync-banner" class="btn btn-queue">Sinkronkan Sekarang</button>
+          <button type="button" id="btn-goto-input-banner" class="btn btn-primary">+ Input Observasi</button>
+        </div>
+      </div>
+
+      <!-- 4 KARTU KPI UTAMA -->
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Kepatuhan Kebersihan Tangan</div>
+              <div id="kpi-compliance-pct" class="kpi-value">0.0%</div>
+            </div>
+            <span id="kpi-diff-badge" class="badge badge-gray">Target &ge; 85.0%</span>
+          </div>
+          <div>
+            <div class="progress-track">
+              <div id="kpi-progress-bar" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="kpi-footer" style="border-top:none;padding-top:6px;margin-top:4px;">
+              <span>Capaian Saat Ini</span>
+              <span>Target INM: 85.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Total Kesempatan (N)</div>
+              <div id="kpi-total-opp" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-letter">N</div>
+          </div>
+          <div class="kpi-footer">
+            <span>Sesi Observasi Diamati:</span>
+            <strong id="kpi-total-sessions" style="color:var(--text-main);">0 sesi</strong>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Aksi Patuh (n)</div>
+              <div id="kpi-total-compliant" class="kpi-value" style="color:var(--emerald-700);">0</div>
+            </div>
+            <div class="kpi-letter">n</div>
+          </div>
+          <div class="kpi-footer">
+            <span id="kpi-hr-hw-breakdown" style="font-weight:600;">Handrub: 0 &bull; Handwash: 0</span>
+          </div>
+        </div>
+
+        <div id="kpi-inm-card" class="kpi-card">
+          <div>
+            <div class="kpi-label">Status Pencapaian INM</div>
+            <div style="margin-top:10px;">
+              <span id="kpi-inm-status" class="badge badge-gray" style="font-size:12.5px;padding:6px 12px;">BELUM ADA DATA</span>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span>Permenkes RI No. 30/2022</span>
+            <strong style="color:var(--text-main);">&ge; 85%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 GRAFIK CHART.JS -->
+      <div class="grid-2">
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Kepatuhan Berdasarkan 5 Momen WHO (%)</div>
+            <div class="card-sub">Perbandingan capaian tiap momen terhadap garis target INM 85%</div>
+          </div>
+          <div class="chart-wrap" id="wrap-chart-moments">
+            <canvas id="chart-moments"></canvas>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Kepatuhan Berdasarkan Profesi Tenaga Kesehatan (%)</div>
+            <div class="card-sub">Perbandingan 6 kelompok profesi di RSD Gunung Jati vs target 85%</div>
+          </div>
+          <div class="chart-wrap" id="wrap-chart-professions">
+            <canvas id="chart-professions"></canvas>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Distribusi Metode Kebersihan Tangan</div>
+            <div class="card-sub">Proporsi Handrub (ABHR), Handwash (Sabun &amp; Air), dan Tidak Patuh</div>
+          </div>
+          <div class="chart-wrap" id="wrap-chart-methods">
+            <canvas id="chart-methods"></canvas>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <div>
+              <div class="card-title">Capaian Kepatuhan per Unit / Ruangan (%)</div>
+              <div class="card-sub">Perbandingan capaian antar unit ruangan RSD Gunung Jati</div>
+            </div>
+            <select id="chart-unit-mode" class="input-ctrl" style="width:auto;padding:5px 10px;font-size:12px;">
+              <option value="filled">Hanya Unit Terisi Data</option>
+              <option value="all">Seluruh Unit (34)</option>
+            </select>
+          </div>
+          <div class="chart-wrap" id="wrap-chart-units">
+            <canvas id="chart-units"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABEL ANALISIS 1: 5 MOMEN WHO -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">1. Penilaian Kepatuhan Berdasarkan 5 Momen WHO</div>
+            <div class="card-sub">Predikat: Sangat Baik (&ge;85%), Cukup (75%–84.9%), Kurang (&lt;75%)</div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Indikasi / Momen WHO</th>
+                <th class="text-right">Kesempatan (N)</th>
+                <th class="text-right">Patuh (n)</th>
+                <th class="text-right">Kepatuhan (%)</th>
+                <th class="text-right">Target INM</th>
+                <th class="text-right">Selisih Target</th>
+                <th class="text-center">Status INM</th>
+                <th class="text-center">Predikat Penilaian</th>
+              </tr>
+            </thead>
+            <tbody id="table-moments-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TABEL ANALISIS 2 & 4: PROFESI & DISTRIBUSI METODE -->
+      <div class="grid-3-split">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">2. Penilaian Kepatuhan Berdasarkan Profesi Tenaga Kesehatan</div>
+              <div class="card-sub">Rekapitulasi 6 kelompok profesi di RSD Gunung Jati</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Profesi</th>
+                  <th class="text-right">Kesempatan (N)</th>
+                  <th class="text-right">Patuh (n)</th>
+                  <th class="text-right">Kepatuhan (%)</th>
+                  <th class="text-right">Selisih Target</th>
+                  <th class="text-center">Status INM</th>
+                </tr>
+              </thead>
+              <tbody id="table-professions-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">4. Distribusi Metode Kebersihan Tangan</div>
+              <div class="card-sub">Standar durasi WHO 6 Langkah</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metode</th>
+                  <th class="text-right">Jumlah</th>
+                  <th class="text-right">Proporsi (%)</th>
+                </tr>
+              </thead>
+              <tbody id="table-methods-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABEL ANALISIS 5: MATRIKS PENILAIAN SILANG PROFESI x 5 MOMEN WHO -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">5. Matriks Penilaian Kepatuhan Silang: Profesi &times; 5 Momen WHO (%)</div>
+            <div class="card-sub">Heatmap kondisional: Hijau (&ge;85% Tercapai), Kuning (75%–84.9% Cukup), Merah (&lt;75% Kurang)</div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Profesi Tenaga Kesehatan</th>
+                <th class="text-center">M1: Sblm Kontak Pasien</th>
+                <th class="text-center">M2: Sblm Tindakan Aseptik</th>
+                <th class="text-center">M3: Stlh Cairan Tubuh</th>
+                <th class="text-center">M4: Stlh Kontak Pasien</th>
+                <th class="text-center">M5: Stlh Lingk. Pasien</th>
+                <th class="text-center" style="background:var(--emerald-950);">Total Profesi (%)</th>
+              </tr>
+            </thead>
+            <tbody id="table-matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TABEL ANALISIS 3: REKAPITULASI 34 UNIT / RUANGAN RSD GUNUNG JATI -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. Rekapitulasi Kepatuhan per Unit / Ruangan — RSD Gunung Jati</div>
+            <div class="card-sub">Mencakup seluruh 34 unit master + evaluasi kecukupan sampel audit (Minimal 200 kesempatan sesuai pedoman INM/WHO)</div>
+          </div>
+          <input type="text" id="dashboard-unit-search" class="input-ctrl no-print" style="max-width:220px;padding:7px 12px;font-size:12px;" placeholder="Cari nama unit..." />
+        </div>
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:48px;">No</th>
+                <th>Nama Unit / Ruangan</th>
+                <th class="text-right">Kesempatan (N)</th>
+                <th class="text-right">Patuh (n)</th>
+                <th class="text-right">Kepatuhan (%)</th>
+                <th class="text-center">Status INM (&ge;85%)</th>
+                <th class="text-center">Kecukupan Sampel (Min 200)</th>
+              </tr>
+            </thead>
+            <tbody id="table-units-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: LOG OBSERVASI (INPUT M1–M5)                                  -->
+    <!-- =================================================================== -->
+    <section id="tab-log" class="tab-panel">
+
+      <div class="card">
+        <div class="card-header-emerald">
+          <div>
+            <div style="font-size:16px;font-weight:800;">Form Input Observasi Kebersihan Tangan (WHO 5 Moments)</div>
+            <div style="font-size:12px;color:#d1fae5;margin-top:2px;">Data langsung tersimpan ke Google Sheets Pusat &amp; terakumulasi otomatis di Dashboard Utama</div>
+          </div>
+          <span class="pill-badge pill-ppi">6 Langkah Cuci Tangan Tepat</span>
+        </div>
+        <div id="log-admin-notice" class="card-pad" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:12px;color:#475569;">
+          <strong>Catatan Akses:</strong> Form input observasi tetap dapat digunakan untuk mengirim data ke rekap &amp; Google Sheets pusat. Tabel <strong>Log Data Observasi Lapangan</strong> hanya ditampilkan saat <strong>Mode Admin Komite PPI</strong> aktif.
+        </div>
+
+        <form id="observation-form" class="card-pad" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="form-grid-4">
+            <div>
+              <label class="field-label" for="obs-date">Tanggal Observasi *</label>
+              <input type="date" id="obs-date" class="input-ctrl" required />
+            </div>
+
+            <div>
+              <label class="field-label" for="obs-unit">Unit / Ruangan *</label>
+              <select id="obs-unit" class="input-ctrl" required></select>
+            </div>
+
+            <div>
+              <label class="field-label" for="obs-shift">Shift Dinas *</label>
+              <select id="obs-shift" class="input-ctrl" required>
+                <option value="Pagi">Pagi (07.00 - 14.00)</option>
+                <option value="Sore">Sore (14.00 - 21.00)</option>
+                <option value="Malam">Malam (21.00 - 07.00)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="obs-auditor">Inisial / Nama Auditor *</label>
+              <input type="text" id="obs-auditor" class="input-ctrl" required placeholder="Contoh: IPCN-SR" />
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div>
+              <label class="field-label" for="obs-staff">Nama / Inisial Petugas Diaudit *</label>
+              <input type="text" id="obs-staff" class="input-ctrl" required placeholder="Contoh: Ns. Budi / dr. Ani" />
+            </div>
+
+            <div>
+              <label class="field-label" for="obs-profession">Profesi Tenaga Kesehatan *</label>
+              <select id="obs-profession" class="input-ctrl" required>
+                <option value="Perawat">Perawat</option>
+                <option value="Dokter">Dokter</option>
+                <option value="Bidan">Bidan</option>
+                <option value="Mahasiswa">Mahasiswa</option>
+                <option value="Nakes Lain">Nakes Lain</option>
+                <option value="POS / Umum">POS / Umum</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="obs-activity">Tindakan / Kegiatan Petugas *</label>
+              <input type="text" id="obs-activity" list="activity-suggestions" class="input-ctrl" required placeholder="Misal: Pasang Infus, Pemeriksaan Fisik..." />
+              <datalist id="activity-suggestions">
+                <option value="Pasang Infus / Terapi IV"></option>
+                <option value="Pemeriksaan Fisik / Visite"></option>
+                <option value="Injeksi Obat IV / IM"></option>
+                <option value="Perawatan Luka / Ganti Balutan"></option>
+                <option value="Pengambilan Sampel Darah"></option>
+                <option value="Pemasangan Kateter Urine"></option>
+                <option value="Suctioning / Perawatan Jalan Napas"></option>
+                <option value="Pengukuran Tanda-Tanda Vital (TTV)"></option>
+                <option value="Merapikan Tempat Tidur / Lingkungan Pasien"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <div class="moments-box">
+            <div class="moments-header">
+              <div>
+                <div style="font-size:13.5px;font-weight:800;color:var(--text-main);">Penilaian 5 Momen WHO (Pilih Status Tiap Momen)</div>
+                <div style="font-size:11.5px;color:var(--text-light);">Biarkan "Tidak Ada Momen" jika momen tersebut tidak muncul saat tindakan</div>
+              </div>
+              <div class="score-preview-pill">
+                <span class="text-muted">Pratinjau Skor:</span>
+                <strong>N = <span id="prev-n-opp">0</span></strong>
+                <span style="color:#cbd5e1;">|</span>
+                <strong class="text-green">Patuh = <span id="prev-n-comp">0</span></strong>
+                <span style="color:#cbd5e1;">|</span>
+                <strong id="prev-pct-badge" class="text-muted">0.0%</strong>
+              </div>
+            </div>
+
+            <div id="moments-selector-container" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+            <div style="flex:1;min-width:250px;">
+              <label class="field-label" for="obs-notes">Catatan / Kendala Lapangan (Opsional)</label>
+              <input type="text" id="obs-notes" class="input-ctrl" placeholder="Contoh: ABHR habis di bed 3, atau petugas langsung pakai sarung tangan tanpa cuci tangan" />
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="btn-reset-form" class="btn btn-outline">Reset Form</button>
+              <button type="submit" class="btn btn-primary">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                Simpan Observasi
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div id="admin-log-card" class="card hidden">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Log Data Observasi Lapangan (<span id="log-count-badge">0</span> Sesi)</div>
+            <div class="card-sub">Perhitungan otomatis: Jml Kesempatan (N), Jml Patuh (n), % Patuh, Handrub (HR), Handwash (HW), dan Tidak Patuh (TP)</div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <input type="text" id="log-search-input" class="input-ctrl" style="width:190px;padding:7px 11px;font-size:12px;" placeholder="Cari petugas / tindakan..." />
+            <select id="log-filter-unit" class="input-ctrl" style="width:165px;padding:7px 11px;font-size:12px;">
+              <option value="ALL">Semua Unit</option>
+            </select>
+            <select id="log-filter-prof" class="input-ctrl" style="width:140px;padding:7px 11px;font-size:12px;">
+              <option value="ALL">Semua Profesi</option>
+              <option value="Perawat">Perawat</option>
+              <option value="Dokter">Dokter</option>
+              <option value="Bidan">Bidan</option>
+              <option value="Mahasiswa">Mahasiswa</option>
+              <option value="Nakes Lain">Nakes Lain</option>
+              <option value="POS / Umum">POS / Umum</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Unit / Ruangan</th>
+                <th>Petugas &amp; Profesi</th>
+                <th>Shift &amp; Tindakan</th>
+                <th class="text-center">M1</th>
+                <th class="text-center">M2</th>
+                <th class="text-center">M3</th>
+                <th class="text-center">M4</th>
+                <th class="text-center">M5</th>
+                <th class="text-right">N</th>
+                <th class="text-right">n</th>
+                <th class="text-right">% Patuh</th>
+                <th class="text-right">HR</th>
+                <th class="text-right">HW</th>
+                <th class="text-right">TP</th>
+                <th id="th-log-action" class="text-center hidden">Aksi Admin</th>
+              </tr>
+            </thead>
+            <tbody id="table-log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: REKAP BULANAN & TREN                                         -->
+    <!-- =================================================================== -->
+    <section id="tab-monthly" class="tab-panel">
+      <div class="card card-pad">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+          <div>
+            <div class="card-title" style="font-size:16px;">Tren Kepatuhan Kebersihan Tangan Bulanan (Januari – Desember)</div>
+            <div class="card-sub">Perbandingan capaian bulanan RSD Gunung Jati terhadap Garis Target INM &ge; 85%</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="monthly-year-select" class="field-label" style="margin:0;">Tahun Laporan:</label>
+            <select id="monthly-year-select" class="input-ctrl" style="width:auto;padding:6px 12px;font-weight:700;">
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:290px;" id="wrap-chart-monthly">
+          <canvas id="chart-monthly-trend"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tabel Rekapitulasi Bulanan &amp; Evaluasi / Rencana Tindak Lanjut (RTL)</div>
+            <div class="card-sub">Ketik catatan Evaluasi / RTL pada masing-masing bulan, otomatis tersimpan di browser</div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th class="text-right">Kesempatan (N)</th>
+                <th class="text-right">Patuh (n)</th>
+                <th class="text-right">Handrub</th>
+                <th class="text-right">Handwash</th>
+                <th class="text-right">Tidak Patuh</th>
+                <th class="text-right">Capaian (%)</th>
+                <th class="text-center">Status INM</th>
+                <th style="min-width:240px;">Evaluasi / Rencana Tindak Lanjut (RTL)</th>
+              </tr>
+            </thead>
+            <tbody id="table-monthly-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: REFERENSI, STANDAR & MASTER UNIT                             -->
+    <!-- =================================================================== -->
+    <section id="tab-ref" class="tab-panel">
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Dasar Hukum &amp; Definisi Operasional Indikator Nasional Mutu (INM)</div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">Regulasi / Pedoman</th>
+                <th>Ketentuan &amp; Rumus Perhitungan</th>
+                <th style="width:180px;">Tautan Referensi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">Permenkes RI No. 30 Tahun 2022</td>
+                <td>
+                  <strong>Indikator Nasional Mutu (INM) Pelayanan Kesehatan:</strong> Kepatuhan Kebersihan Tangan dihitung dengan rumus:<br />
+                  <code style="background:#f1f5f9;padding:2px 6px;border-radius:6px;color:#065f46;font-weight:700;">(Jumlah tindakan kebersihan tangan tepat 6 langkah &divide; Jumlah total peluang kebersihan tangan) &times; 100%</code>.<br />
+                  <strong>Target Capaian INM: &ge; 85%</strong> dengan minimal sampel 200 peluang per unit/periode audit.
+                </td>
+                <td><a href="https://peraturan.bpk.go.id/Details/245542/permenkes-no-30-tahun-2022" target="_blank" rel="noopener" style="color:var(--emerald-700);font-weight:700;">BPK RI: PMK 30/2022 &rarr;</a></td>
+              </tr>
+              <tr>
+                <td class="font-bold">Permenkes RI No. 27 Tahun 2017</td>
+                <td>
+                  <strong>Pedoman Pencegahan dan Pengendalian Infeksi (PPI) di Fasilitas Pelayanan Kesehatan:</strong> Kebersihan tangan merupakan pilar utama Kewaspadaan Standar untuk mencegah <em>Healthcare-Associated Infections (HAIs)</em>.
+                </td>
+                <td><a href="https://peraturan.bpk.go.id/Details/112075/permenkes-no-27-tahun-2017" target="_blank" rel="noopener" style="color:var(--emerald-700);font-weight:700;">BPK RI: PMK 27/2017 &rarr;</a></td>
+              </tr>
+              <tr>
+                <td class="font-bold">WHO Guidelines on Hand Hygiene in Health Care</td>
+                <td>
+                  Standar internasional metode observasi langsung (<em>Direct Observation</em>) menggunakan konsep <strong>My 5 Moments for Hand Hygiene</strong> dan teknik 6 langkah pembersihan tangan menggunakan <em>Alcohol-Based Handrub (ABHR)</em> atau sabun antiseptik dan air mengalir.
+                </td>
+                <td><a href="https://www.who.int/publications/i/item/9789241597906" target="_blank" rel="noopener" style="color:var(--emerald-700);font-weight:700;">WHO Guidelines &rarr;</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">2. Rincian 5 Momen WHO &amp; 6 Langkah Kebersihan Tangan</div>
+          </div>
+          <div class="card-pad" style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px 14px;">
+              <strong style="color:#064e3b;">5 Momen Wajib Kebersihan Tangan (WHO):</strong>
+              <ol style="padding-left:20px;margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li><strong>Momen 1:</strong> Sebelum kontak dengan pasien.</li>
+                <li><strong>Momen 2:</strong> Sebelum melakukan tindakan aseptik / bersih.</li>
+                <li><strong>Momen 3:</strong> Setelah terpapar cairan tubuh pasien (risiko tinggi).</li>
+                <li><strong>Momen 4:</strong> Setelah kontak dengan pasien.</li>
+                <li><strong>Momen 5:</strong> Setelah kontak dengan lingkungan sekitar pasien.</li>
+              </ol>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;">
+              <strong>6 Langkah &amp; Standar Durasi:</strong>
+              <ol style="padding-left:20px;margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                <li>Ratakan cairan/sabun pada kedua telapak tangan (gosok memutar).</li>
+                <li>Gosok punggung dan sela-sela jari tangan kiri dengan tangan kanan dan sebaliknya.</li>
+                <li>Gosok kedua telapak tangan dan sela-sela jari.</li>
+                <li>Jari-jari sisi dalam kedua tangan saling mengunci.</li>
+                <li>Gosok ibu jari kiri berputar dalam genggaman tangan kanan dan sebaliknya.</li>
+                <li>Gosokkan dengan memutar ujung jari-jari tangan kanan di telapak tangan kiri dan sebaliknya.</li>
+              </ol>
+              <p style="margin-top:8px;font-weight:700;color:#065f46;">
+                &bull; Handrub (ABHR): 20 – 30 detik (tangan tidak tampak kotor)<br />
+                &bull; Handwash (Sabun &amp; Air Mengalir): 40 – 60 detik (tangan tampak kotor / terkena cairan tubuh)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">3. Aturan Penggunaan Sarung Tangan (Gloves) dalam Audit PPI</div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Situasi Lapangan</th>
+                  <th>Status Audit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Petugas melakukan Handrub/Handwash 6 langkah <strong>sebelum</strong> memakai sarung tangan steril/non-steril.</td>
+                  <td class="font-bold text-green">PATUH (HR / HW)</td>
+                </tr>
+                <tr>
+                  <td>Petugas langsung mengenakan sarung tangan tanpa kebersihan tangan terlebih dahulu pada Momen 1 atau Momen 2.</td>
+                  <td class="font-bold text-rose">TIDAK PATUH (Hanya Gloves)</td>
+                </tr>
+                <tr>
+                  <td>Petugas melepas sarung tangan setelah tindakan (Momen 3/4/5) namun <strong>tidak</strong> melakukan kebersihan tangan setelahnya.</td>
+                  <td class="font-bold text-rose">TIDAK PATUH (Hanya Gloves)</td>
+                </tr>
+                <tr>
+                  <td>Petugas memakai sarung tangan yang sama berpindah dari satu pasien ke pasien lainnya.</td>
+                  <td class="font-bold text-rose">TIDAK PATUH (Pelanggaran PPI)</td>
+                </tr>
+                <tr>
+                  <td>Kebersihan tangan dilakukan namun tidak lengkap 6 langkah atau durasi &lt; 15 detik.</td>
+                  <td class="font-bold text-rose">TIDAK PATUH</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">4. Kelola Daftar Master Unit / Ruangan RSD Gunung Jati (<span id="master-unit-count">34</span> Unit)</div>
+            <div class="card-sub">Daftar 34 unit standar RSD Gunung Jati + penambahan unit kustom baru</div>
+          </div>
+          <form id="form-add-unit" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="new-unit-name" class="input-ctrl" style="width:220px;padding:7px 11px;font-size:12px;text-transform:uppercase;" required placeholder="Nama Unit Baru (mis. POLI BEDAH)" />
+            <button type="submit" class="btn btn-primary" style="padding:7px 14px;font-size:12px;">+ Tambah Unit</button>
+          </form>
+        </div>
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:52px;">No</th>
+                <th>Nama Unit / Ruangan</th>
+                <th>Kategori</th>
+                <th class="text-right">Total Kesempatan Tercatat</th>
+              </tr>
+            </thead>
+            <tbody id="table-master-units-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    Komite Pencegahan dan Pengendalian Infeksi (PPI) — <strong>RSD Gunung Jati</strong> &bull; Standar Audit Kebersihan Tangan INM (Permenkes RI No. 30/2022 &amp; WHO 5 Moments)
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT TERSTRUKTUR & BERSIH                                       -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby2YiWA0DkKT17qyQnXxB0zwpVYGmAiZBQeMaBe4RPCgYGGUk78xYoU3BETKwd19uvxnA/exec';
+      var TARGET_INM = 85.0;
+      var ADMIN_PIN = '2027';
+
+      var DEFAULT_UNITS = [
+        'ARYA KEMUNING', 'ANSA', 'CAKRABUANA Lt 1', 'CAKRABUANA Lt 2', 'CATHLAB',
+        'DIALISIS', 'ENDANG GEULIS', 'HCU', 'HCU NEO', 'ICCU',
+        'ICU 1', 'ICU 2', 'ICU 3', 'IGD', 'IGD PONEK LT. 3',
+        'KIAN SANTANG', 'NGS 1', 'NGS 2', 'NGS 3', 'NGS 4',
+        'NGS 5', 'NICU', 'PANGERAN SUCIMANA', 'PANGERAN SURYA NEGARA', 'PICU',
+        'PS 1', 'PS 2', 'PS 3', 'PS 4', 'RAWAT BAYI',
+        'STROKE UNIT', 'SYARIFAH MUDAIM', 'SYEKH NURJATI', 'VK / BERSALIN'
+      ];
+
+      var PROFESSIONS = [
+        'Perawat', 'Dokter', 'Bidan', 'Mahasiswa', 'Nakes Lain', 'POS / Umum'
+      ];
+
+      var WHO_MOMENTS = [
+        { key: 'm1', label: '1. Sebelum kontak pasien' },
+        { key: 'm2', label: '2. Sebelum tindakan aseptik' },
+        { key: 'm3', label: '3. Setelah terpapar cairan tubuh' },
+        { key: 'm4', label: '4. Setelah kontak pasien' },
+        { key: 'm5', label: '5. Setelah kontak lingkungan pasien' }
+      ];
+
+      var MOMENT_OPTIONS = [
+        { value: '', label: 'Tidak Ada Momen', chipClass: 'chip-none', short: '-' },
+        { value: 'HR', label: 'Handrub (ABHR)', chipClass: 'chip-hr', short: 'HR' },
+        { value: 'HW', label: 'Handwash (Sabun & Air)', chipClass: 'chip-hw', short: 'HW' },
+        { value: 'TP_GLOVES', label: 'Tidak Patuh (Hanya Gloves)', chipClass: 'chip-gloves', short: 'Gloves' },
+        { value: 'TP', label: 'Tidak Patuh', chipClass: 'chip-tp', short: 'TP' }
+      ];
+
+      var MONTHS_ID = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+
+      function safeReadStorage(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      var isAdminMode = false;
+      var secretTapCount = 0;
+      var secretTapTimer = null;
+
+      var customUnits = safeReadStorage('rsdgj_hh_custom_units_v2', []);
+      var observations = safeReadStorage('rsdgj_hh_observations_v2', []).filter(function (o) {
+        return o && !o.isSim && String(o.id || '').indexOf('sim-') !== 0;
+      });
+      safeWriteStorage('rsdgj_hh_observations_v2', observations);
+
+      var offlineQueue = safeReadStorage('rsdgj_hh_offline_queue_v2', []);
+      var monthlyRtl = safeReadStorage('rsdgj_hh_monthly_rtl_v2', {});
+      var chartInstances = { moments: null, professions: null, methods: null, units: null, monthly: null };
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatPct(num) {
+        return Number(num || 0).toFixed(1) + '%';
+      }
+
+      function showToast(msg) {
+        var toastEl = document.getElementById('toast');
+        var msgEl = document.getElementById('toast-msg');
+        if (!toastEl || !msgEl) return;
+        msgEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 3200);
+      }
+
+      function openAdminPinPrompt() {
+        if (isAdminMode) return;
+        var pinModal = document.getElementById('admin-pin-modal');
+        var pinInput = document.getElementById('admin-pin-input');
+        pinInput.value = '';
+        pinModal.classList.remove('hidden');
+        setTimeout(function () { pinInput.focus(); }, 60);
+      }
+
+      function updateAdminUI() {
+        var lockBtn = document.getElementById('btn-admin-lock');
+        var thAction = document.getElementById('th-log-action');
+        var logCard = document.getElementById('admin-log-card');
+        var logNotice = document.getElementById('log-admin-notice');
+
+        if (isAdminMode) {
+          if (lockBtn) lockBtn.classList.remove('hidden');
+          if (thAction) thAction.classList.remove('hidden');
+          if (logCard) logCard.classList.remove('hidden');
+          if (logNotice) logNotice.classList.add('hidden');
+        } else {
+          if (lockBtn) lockBtn.classList.add('hidden');
+          if (thAction) thAction.classList.add('hidden');
+          if (logCard) logCard.classList.add('hidden');
+          if (logNotice) logNotice.classList.remove('hidden');
+          if (window.location.hash === '#admin' && window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        }
+        renderLogTable();
+      }
+
+      function getAllUnits() {
+        var combined = DEFAULT_UNITS.concat(customUnits);
+        var unique = [];
+        combined.forEach(function (u) {
+          var clean = String(u || '').trim();
+          if (clean && unique.indexOf(clean) === -1) {
+            unique.push(clean);
+          }
+        });
+        return unique;
+      }
+
+      function syncUnitDropdowns() {
+        var units = getAllUnits();
+        var globalSelect = document.getElementById('global-filter-unit');
+        var obsSelect = document.getElementById('obs-unit');
+        var logSelect = document.getElementById('log-filter-unit');
+
+        var prevGlobal = globalSelect ? globalSelect.value : 'ALL';
+        var prevObs = obsSelect ? obsSelect.value : '';
+        var prevLog = logSelect ? logSelect.value : 'ALL';
+
+        if (globalSelect) {
+          globalSelect.innerHTML = '<option value="ALL">Semua Unit (' + units.length + ')</option>' +
+            units.map(function (u) {
+              return '<option value="' + escapeHtml(u) + '">' + escapeHtml(u) + '</option>';
+            }).join('');
+          globalSelect.value = units.indexOf(prevGlobal) !== -1 ? prevGlobal : 'ALL';
+        }
+
+        if (obsSelect) {
+          obsSelect.innerHTML = units.map(function (u) {
+            return '<option value="' + escapeHtml(u) + '">' + escapeHtml(u) + '</option>';
+          }).join('');
+          if (units.indexOf(prevObs) !== -1) {
+            obsSelect.value = prevObs;
+          }
+        }
+
+        if (logSelect) {
+          logSelect.innerHTML = '<option value="ALL">Semua Unit</option>' +
+            units.map(function (u) {
+              return '<option value="' + escapeHtml(u) + '">' + escapeHtml(u) + '</option>';
+            }).join('');
+          logSelect.value = units.indexOf(prevLog) !== -1 ? prevLog : 'ALL';
+        }
+      }
+
+      function analyzeRow(obs) {
+        var vals = [obs.m1, obs.m2, obs.m3, obs.m4, obs.m5].filter(function (v) {
+          return v && v !== '';
+        });
+        var opportunities = vals.length;
+        var hr = vals.filter(function (v) { return v === 'HR'; }).length;
+        var hw = vals.filter(function (v) { return v === 'HW'; }).length;
+        var compliant = hr + hw;
+        var nonCompliant = vals.filter(function (v) { return v === 'TP' || v === 'TP_GLOVES'; }).length;
+        var pct = opportunities > 0 ? (compliant / opportunities) * 100 : 0;
+        return {
+          opportunities: opportunities,
+          compliant: compliant,
+          hr: hr,
+          hw: hw,
+          nonCompliant: nonCompliant,
+          pct: pct
+        };
+      }
+
+      function getFilteredObservations() {
+        var yearFilter = document.getElementById('global-filter-year').value;
+        var unitFilter = document.getElementById('global-filter-unit').value;
+
+        return observations.filter(function (obs) {
+          var yr = obs.date ? String(obs.date).slice(0, 4) : '';
+          var matchYear = yearFilter === 'ALL' || yr === yearFilter;
+          var matchUnit = unitFilter === 'ALL' || obs.unit === unitFilter;
+          return matchYear && matchUnit;
+        });
+      }
+
+      function mapMomentCodeToSheetLabel(code) {
+        if (code === 'HR') return 'Handrub (ABHR)';
+        if (code === 'HW') return 'Handwash (Sabun & Air)';
+        if (code === 'TP_GLOVES') return 'Tidak Patuh (Hanya Gloves)';
+        if (code === 'TP') return 'Tidak Patuh';
+        return '';
+      }
+
+      function mapSheetLabelToMomentCode(label) {
+        var s = String(label || '').trim();
+        if (s === 'Handrub (ABHR)' || s === 'HR') return 'HR';
+        if (s === 'Handwash (Sabun & Air)' || s === 'HW') return 'HW';
+        if (s === 'Tidak Patuh (Hanya Gloves)' || s === 'TP_GLOVES') return 'TP_GLOVES';
+        if (s === 'Tidak Patuh' || s === 'TP') return 'TP';
+        return '';
+      }
+
+      function normalizeDateFromSheet(rawVal) {
+        var s = String(rawVal || '').trim();
+        if (!s) return '';
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+          return s.slice(0, 10);
+        }
+        var d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          var yyyy = d.getFullYear();
+          var mm = String(d.getMonth() + 1).padStart(2, '0');
+          var dd = String(d.getDate()).padStart(2, '0');
+          return yyyy + '-' + mm + '-' + dd;
+        }
+        return s.slice(0, 10);
+      }
+
+      function getFieldIgnoreCase(obj, candidates) {
+        if (!obj) return '';
+        var keys = Object.keys(obj);
+        for (var i = 0; i < candidates.length; i++) {
+          var target = candidates[i].toLowerCase();
+          for (var j = 0; j < keys.length; j++) {
+            if (keys[j].toLowerCase().trim() === target) {
+              return obj[keys[j]];
+            }
+          }
+        }
+        return '';
+      }
+
+      function buildGasPayload(obs) {
+        return {
+          id: obs.id,
+          tanggal: obs.date,
+          unit: obs.unit,
+          auditor: obs.auditor,
+          petugas: obs.staff,
+          profesi: obs.profession,
+          shift: obs.shift,
+          tindakan: obs.activity,
+          m1: mapMomentCodeToSheetLabel(obs.m1),
+          m2: mapMomentCodeToSheetLabel(obs.m2),
+          m3: mapMomentCodeToSheetLabel(obs.m3),
+          m4: mapMomentCodeToSheetLabel(obs.m4),
+          m5: mapMomentCodeToSheetLabel(obs.m5),
+          catatan: obs.notes || ''
+        };
+      }
+
+      function updateGasBadge(state, customText) {
+        var badge = document.getElementById('gas-status-badge');
+        var dot = document.getElementById('gas-status-dot');
+        var text = document.getElementById('gas-status-text');
+        var queueBtn = document.getElementById('btn-offline-queue');
+        var queueCount = document.getElementById('offline-queue-count');
+
+        if (queueBtn && queueCount) {
+          if (offlineQueue.length > 0) {
+            queueBtn.classList.remove('hidden');
+            queueCount.textContent = offlineQueue.length;
+          } else {
+            queueBtn.classList.add('hidden');
+          }
+        }
+
+        if (!badge || !dot || !text) return;
+
+        if (state === 'connecting') {
+          badge.className = 'pill-badge pill-sync-busy';
+          dot.style.background = '#7dd3fc';
+          text.textContent = customText || 'Menyinkronkan ke Google Sheets...';
+        } else if (state === 'error') {
+          badge.className = 'pill-badge pill-sync-warn';
+          dot.style.background = '#fcd34d';
+          text.textContent = customText || 'Mode Offline / Antrean Lokal';
+        } else {
+          badge.className = 'pill-badge pill-sync-ok';
+          dot.style.background = '#6ee7b7';
+          text.textContent = customText || 'Terhubung ke Google Sheets Pusat';
+        }
+      }
+
+      function pushToGas(obs) {
+        updateGasBadge('connecting', 'Mengirim data ke Google Sheets...');
+        return fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(buildGasPayload(obs))
+        })
+          .then(function () {
+            obs.synced = true;
+            safeWriteStorage('rsdgj_hh_observations_v2', observations);
+            var nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('last-sync-text').textContent = '• Sinkron ' + nowStr + ' WIB';
+            updateGasBadge('connected', 'Terhubung ke Google Sheets Pusat');
+            showToast('Observasi tersimpan & terkirim ke Google Sheets Pusat');
+          })
+          .catch(function () {
+            offlineQueue.push(obs);
+            safeWriteStorage('rsdgj_hh_offline_queue_v2', offlineQueue);
+            updateGasBadge('error', 'Tersimpan Lokal (Antrean Offline)');
+            showToast('Jaringan terputus: data masuk Antrean Offline');
+          });
+      }
+
+      function deleteFromGas(obs) {
+        updateGasBadge('connecting', 'Menghapus baris di Google Sheets...');
+        return fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'delete',
+            id: obs.id,
+            tanggal: obs.date,
+            unit: obs.unit,
+            petugas: obs.staff,
+            auditor: obs.auditor
+          })
+        })
+          .then(function () {
+            var nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('last-sync-text').textContent = '• Update ' + nowStr + ' WIB';
+            updateGasBadge('connected', 'Terhubung ke Google Sheets Pusat');
+            showToast('Data dihapus dari aplikasi & perintah hapus dikirim ke Google Sheets');
+          })
+          .catch(function () {
+            updateGasBadge('error', 'Gagal terhubung ke Sheets saat menghapus');
+            showToast('Terhapus di tampilan lokal. Periksa koneksi untuk sinkronisasi ke Sheets.');
+          });
+      }
+
+      function syncOfflineQueue(notify) {
+        if (offlineQueue.length === 0) return Promise.resolve();
+        updateGasBadge('connecting', 'Mengirim ' + offlineQueue.length + ' antrean offline...');
+        var payloads = offlineQueue.map(buildGasPayload);
+        return fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ records: payloads })
+        })
+          .then(function () {
+            var sent = offlineQueue.length;
+            offlineQueue = [];
+            safeWriteStorage('rsdgj_hh_offline_queue_v2', offlineQueue);
+            updateGasBadge('connected', 'Terhubung ke Google Sheets Pusat');
+            if (notify) showToast(sent + ' data antrean offline berhasil terkirim');
+          })
+          .catch(function () {
+            updateGasBadge('error', 'Gagal kirim antrean offline');
+            if (notify) showToast('Gagal mengirim antrean offline. Periksa koneksi internet.');
+          });
+      }
+
+      function pullFromGas(notify) {
+        var spinner = document.getElementById('sync-spinner');
+        if (spinner) spinner.classList.add('spin');
+        updateGasBadge('connecting', 'Menarik data dari Google Sheets...');
+
+        return syncOfflineQueue(false)
+          .then(function () {
+            return fetch(GAS_WEB_APP_URL);
+          })
+          .then(function (res) {
+            return res.json();
+          })
+          .then(function (json) {
+            var rows = Array.isArray(json.data) ? json.data : (Array.isArray(json.rows) ? json.rows : null);
+            if ((json.status === 'success' || json.status === 'ok') && Array.isArray(rows)) {
+              var remoteObs = rows
+                .map(function (r, i) {
+                  var rawDate = getFieldIgnoreCase(r, ['tanggal', 'date']);
+                  var rawUnit = getFieldIgnoreCase(r, ['unit', 'unit / ruangan', 'ruangan']);
+                  var rawStaff = getFieldIgnoreCase(r, ['petugas', 'nama petugas', 'auditee']);
+                  return {
+                    id: String(getFieldIgnoreCase(r, ['id']) || ('gs-' + i)),
+                    synced: true,
+                    date: normalizeDateFromSheet(rawDate),
+                    unit: String(rawUnit || '').trim(),
+                    auditor: String(getFieldIgnoreCase(r, ['auditor', 'inisial auditor']) || '-').trim(),
+                    staff: String(rawStaff || '').trim(),
+                    profession: String(getFieldIgnoreCase(r, ['profesi', 'profession']) || 'Perawat').trim(),
+                    shift: String(getFieldIgnoreCase(r, ['shift']) || 'Pagi').trim(),
+                    activity: String(getFieldIgnoreCase(r, ['tindakan', 'kegiatan']) || '-').trim(),
+                    m1: mapSheetLabelToMomentCode(getFieldIgnoreCase(r, ['m1', 'momen 1'])),
+                    m2: mapSheetLabelToMomentCode(getFieldIgnoreCase(r, ['m2', 'momen 2'])),
+                    m3: mapSheetLabelToMomentCode(getFieldIgnoreCase(r, ['m3', 'momen 3'])),
+                    m4: mapSheetLabelToMomentCode(getFieldIgnoreCase(r, ['m4', 'momen 4'])),
+                    m5: mapSheetLabelToMomentCode(getFieldIgnoreCase(r, ['m5', 'momen 5'])),
+                    notes: String(getFieldIgnoreCase(r, ['catatan', 'notes']) || '').trim()
+                  };
+                })
+                .filter(function (item) {
+                  return item.date !== '' && item.unit !== '';
+                })
+                .reverse();
+
+              observations = remoteObs;
+              safeWriteStorage('rsdgj_hh_observations_v2', observations);
+              refreshAllViews();
+
+              var nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+              document.getElementById('last-sync-text').textContent = '• Sinkron ' + nowStr + ' WIB';
+              updateGasBadge('connected', 'Terhubung ke Google Sheets Pusat');
+              if (notify) {
+                showToast(remoteObs.length > 0
+                  ? 'Sinkronisasi berhasil (' + remoteObs.length + ' sesi dari Google Sheets)'
+                  : 'Terhubung ke Google Sheets Pusat (belum ada baris data di sheet)');
+              }
+            }
+          })
+          .catch(function () {
+            updateGasBadge('error', 'Mode Offline (Tersimpan Lokal)');
+            if (notify) showToast('Tidak dapat menarik data Sheets. Mode offline aktif.');
+          })
+          .finally(function () {
+            if (spinner) spinner.classList.remove('spin');
+          });
+      }
+
+      function getInmBadgeHtml(pct, opp) {
+        if (opp === 0) return '<span class="badge badge-gray">BELUM ADA DATA</span>';
+        if (pct >= TARGET_INM) return '<span class="badge badge-green">TERCAPAI (&ge;85%)</span>';
+        return '<span class="badge badge-rose">BELUM TERCAPAI</span>';
+      }
+
+      function getPredikatHtml(pct, opp) {
+        if (opp === 0) return '<span class="badge badge-gray">Belum Ada Data</span>';
+        if (pct >= 85) return '<span class="badge badge-green">Sangat Baik (&ge;85%)</span>';
+        if (pct >= 75) return '<span class="badge badge-amber">Cukup (75–84.9%)</span>';
+        return '<span class="badge badge-rose">Kurang (&lt;75%)</span>';
+      }
+
+      function renderDashboard() {
+        var filtered = getFilteredObservations();
+        var banner = document.getElementById('empty-data-banner');
+        if (filtered.length === 0) {
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        var totalOpp = 0;
+        var totalComp = 0;
+        var totalHR = 0;
+        var totalHW = 0;
+        var totalTP = 0;
+
+        filtered.forEach(function (obs) {
+          var s = analyzeRow(obs);
+          totalOpp += s.opportunities;
+          totalComp += s.compliant;
+          totalHR += s.hr;
+          totalHW += s.hw;
+          totalTP += s.nonCompliant;
+        });
+
+        var globalPct = totalOpp > 0 ? (totalComp / totalOpp) * 100 : 0;
+        var diffTarget = globalPct - TARGET_INM;
+
+        document.getElementById('kpi-compliance-pct').textContent = formatPct(globalPct);
+        var bar = document.getElementById('kpi-progress-bar');
+        bar.style.width = Math.min(globalPct, 100) + '%';
+        bar.style.background = totalOpp === 0 ? '#cbd5e1' : (globalPct >= TARGET_INM ? '#059669' : '#be123c');
+
+        var diffBadge = document.getElementById('kpi-diff-badge');
+        if (totalOpp === 0) {
+          diffBadge.textContent = 'Target ≥ 85.0%';
+          diffBadge.className = 'badge badge-gray';
+        } else {
+          var sign = diffTarget >= 0 ? '+' : '';
+          diffBadge.textContent = sign + diffTarget.toFixed(1) + '% vs Target';
+          diffBadge.className = diffTarget >= 0 ? 'badge badge-green' : 'badge badge-rose';
+        }
+
+        document.getElementById('kpi-total-opp').textContent = totalOpp.toLocaleString('id-ID');
+        document.getElementById('kpi-total-sessions').textContent = filtered.length.toLocaleString('id-ID') + ' sesi';
+        document.getElementById('kpi-total-compliant').textContent = totalComp.toLocaleString('id-ID');
+        document.getElementById('kpi-hr-hw-breakdown').textContent = 'Handrub: ' + totalHR + ' • Handwash: ' + totalHW;
+
+        var inmStatusEl = document.getElementById('kpi-inm-status');
+        if (totalOpp === 0) {
+          inmStatusEl.textContent = 'BELUM ADA DATA';
+          inmStatusEl.className = 'badge badge-gray';
+        } else if (globalPct >= TARGET_INM) {
+          inmStatusEl.textContent = 'TERCAPAI (≥ 85%)';
+          inmStatusEl.className = 'badge badge-green';
+        } else {
+          inmStatusEl.textContent = 'BELUM TERCAPAI (< 85%)';
+          inmStatusEl.className = 'badge badge-rose';
+        }
+
+        var momentStats = WHO_MOMENTS.map(function (m) {
+          var opp = 0;
+          var comp = 0;
+          filtered.forEach(function (obs) {
+            var val = obs[m.key];
+            if (val && val !== '') {
+              opp++;
+              if (val === 'HR' || val === 'HW') comp++;
+            }
+          });
+          return {
+            key: m.key,
+            label: m.label,
+            opp: opp,
+            comp: comp,
+            pct: opp > 0 ? (comp / opp) * 100 : 0
+          };
+        });
+
+        var momentsBody = document.getElementById('table-moments-body');
+        momentsBody.innerHTML = momentStats.map(function (m) {
+          var diff = m.opp > 0 ? (m.pct - TARGET_INM) : 0;
+          var diffStr = m.opp > 0 ? ((diff >= 0 ? '+' : '') + diff.toFixed(1) + '%') : '-';
+          return '<tr>' +
+            '<td class="font-bold">' + escapeHtml(m.label) + '</td>' +
+            '<td class="text-right">' + m.opp + '</td>' +
+            '<td class="text-right font-bold text-green">' + m.comp + '</td>' +
+            '<td class="text-right font-bold">' + formatPct(m.pct) + '</td>' +
+            '<td class="text-right text-muted">85.0%</td>' +
+            '<td class="text-right font-bold ' + (diff >= 0 ? 'text-green' : 'text-rose') + '">' + diffStr + '</td>' +
+            '<td class="text-center">' + getInmBadgeHtml(m.pct, m.opp) + '</td>' +
+            '<td class="text-center">' + getPredikatHtml(m.pct, m.opp) + '</td>' +
+          '</tr>';
+        }).join('') +
+        '<tr class="row-total">' +
+          '<td>TOTAL 5 MOMEN WHO</td>' +
+          '<td class="text-right">' + totalOpp + '</td>' +
+          '<td class="text-right text-green">' + totalComp + '</td>' +
+          '<td class="text-right">' + formatPct(globalPct) + '</td>' +
+          '<td class="text-right">85.0%</td>' +
+          '<td class="text-right ' + (diffTarget >= 0 ? 'text-green' : 'text-rose') + '">' + (totalOpp > 0 ? ((diffTarget >= 0 ? '+' : '') + diffTarget.toFixed(1) + '%') : '-') + '</td>' +
+          '<td class="text-center">' + getInmBadgeHtml(globalPct, totalOpp) + '</td>' +
+          '<td class="text-center">' + getPredikatHtml(globalPct, totalOpp) + '</td>' +
+        '</tr>';
+
+        var profStats = PROFESSIONS.map(function (prof) {
+          var opp = 0;
+          var comp = 0;
+          var pm = { m1: { o: 0, c: 0 }, m2: { o: 0, c: 0 }, m3: { o: 0, c: 0 }, m4: { o: 0, c: 0 }, m5: { o: 0, c: 0 } };
+          filtered.filter(function (o) { return o.profession === prof; }).forEach(function (obs) {
+            WHO_MOMENTS.forEach(function (m) {
+              var val = obs[m.key];
+              if (val && val !== '') {
+                opp++;
+                pm[m.key].o++;
+                if (val === 'HR' || val === 'HW') {
+                  comp++;
+                  pm[m.key].c++;
+                }
+              }
+            });
+          });
+          return {
+            prof: prof,
+            opp: opp,
+            comp: comp,
+            pct: opp > 0 ? (comp / opp) * 100 : 0,
+            pm: pm
+          };
+        });
+
+        document.getElementById('table-professions-body').innerHTML = profStats.map(function (p) {
+          var diff = p.opp > 0 ? (p.pct - TARGET_INM) : 0;
+          return '<tr>' +
+            '<td class="font-bold">' + escapeHtml(p.prof) + '</td>' +
+            '<td class="text-right">' + p.opp + '</td>' +
+            '<td class="text-right font-bold text-green">' + p.comp + '</td>' +
+            '<td class="text-right font-bold">' + formatPct(p.pct) + '</td>' +
+            '<td class="text-right font-bold ' + (diff >= 0 ? 'text-green' : 'text-rose') + '">' + (p.opp > 0 ? ((diff >= 0 ? '+' : '') + diff.toFixed(1) + '%') : '-') + '</td>' +
+            '<td class="text-center">' + getInmBadgeHtml(p.pct, p.opp) + '</td>' +
+          '</tr>';
+        }).join('') +
+        '<tr class="row-total">' +
+          '<td>TOTAL SEMUA PROFESI</td>' +
+          '<td class="text-right">' + totalOpp + '</td>' +
+          '<td class="text-right text-green">' + totalComp + '</td>' +
+          '<td class="text-right">' + formatPct(globalPct) + '</td>' +
+          '<td class="text-right ' + (diffTarget >= 0 ? 'text-green' : 'text-rose') + '">' + (totalOpp > 0 ? ((diffTarget >= 0 ? '+' : '') + diffTarget.toFixed(1) + '%') : '-') + '</td>' +
+          '<td class="text-center">' + getInmBadgeHtml(globalPct, totalOpp) + '</td>' +
+        '</tr>';
+
+        var methodsList = [
+          { name: 'Handrub (ABHR) [20–30 detik]', count: totalHR, cls: 'text-green font-bold' },
+          { name: 'Handwash (Sabun & Air) [40–60 detik]', count: totalHW, cls: 'text-green font-bold' },
+          { name: 'Tidak Patuh (Total)', count: totalTP, cls: 'text-rose font-bold' }
+        ];
+        document.getElementById('table-methods-body').innerHTML = methodsList.map(function (md) {
+          var prop = totalOpp > 0 ? (md.count / totalOpp) * 100 : 0;
+          return '<tr>' +
+            '<td>' + md.name + '</td>' +
+            '<td class="text-right ' + md.cls + '">' + md.count + '</td>' +
+            '<td class="text-right font-bold">' + formatPct(prop) + '</td>' +
+          '</tr>';
+        }).join('') +
+        '<tr class="row-total">' +
+          '<td>Total Kesempatan</td>' +
+          '<td class="text-right">' + totalOpp + '</td>' +
+          '<td class="text-right">' + (totalOpp > 0 ? '100.0%' : '0.0%') + '</td>' +
+        '</tr>';
+
+        function renderMatrixCell(o, c) {
+          if (o === 0) return '<td class="text-center hm-empty">-</td>';
+          var pct = (c / o) * 100;
+          var cls = pct >= 85 ? 'hm-green' : (pct >= 75 ? 'hm-amber' : 'hm-rose');
+          return '<td class="text-center ' + cls + '">' + pct.toFixed(1) + '%<div style="font-size:10px;font-weight:500;">(' + c + '/' + o + ')</div></td>';
+        }
+
+        document.getElementById('table-matrix-body').innerHTML = profStats.map(function (p) {
+          return '<tr>' +
+            '<td class="font-bold">' + escapeHtml(p.prof) + '</td>' +
+            renderMatrixCell(p.pm.m1.o, p.pm.m1.c) +
+            renderMatrixCell(p.pm.m2.o, p.pm.m2.c) +
+            renderMatrixCell(p.pm.m3.o, p.pm.m3.c) +
+            renderMatrixCell(p.pm.m4.o, p.pm.m4.c) +
+            renderMatrixCell(p.pm.m5.o, p.pm.m5.c) +
+            renderMatrixCell(p.opp, p.comp) +
+          '</tr>';
+        }).join('');
+
+        renderUnitsTable();
+        renderCharts(momentStats, profStats, totalHR, totalHW, totalTP);
+      }
+
+      function renderUnitsTable() {
+        var filtered = getFilteredObservations();
+        var q = (document.getElementById('dashboard-unit-search').value || '').toLowerCase().trim();
+        var units = getAllUnits().filter(function (u) {
+          return u.toLowerCase().indexOf(q) !== -1;
+        });
+
+        document.getElementById('table-units-body').innerHTML = units.map(function (unit, idx) {
+          var opp = 0;
+          var comp = 0;
+          filtered.filter(function (o) { return o.unit === unit; }).forEach(function (obs) {
+            var s = analyzeRow(obs);
+            opp += s.opportunities;
+            comp += s.compliant;
+          });
+          var pct = opp > 0 ? (comp / opp) * 100 : 0;
+          var sampleHtml = opp >= 200
+            ? '<span class="badge badge-green">Memenuhi (&ge;200)</span>'
+            : '<span class="badge badge-amber">Kurang (&lt;200)</span>';
+
+          return '<tr>' +
+            '<td class="text-center text-muted">' + (idx + 1) + '</td>' +
+            '<td class="font-bold">' + escapeHtml(unit) + '</td>' +
+            '<td class="text-right">' + opp + '</td>' +
+            '<td class="text-right font-bold text-green">' + comp + '</td>' +
+            '<td class="text-right font-bold">' + formatPct(pct) + '</td>' +
+            '<td class="text-center">' + getInmBadgeHtml(pct, opp) + '</td>' +
+            '<td class="text-center">' + sampleHtml + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderCharts(momentStats, profStats, hr, hw, tp) {
+        if (typeof window.Chart === 'undefined') {
+          ['wrap-chart-moments', 'wrap-chart-professions', 'wrap-chart-methods', 'wrap-chart-units'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.innerHTML = '<div class="chart-fallback">Grafik interaktif memerlukan koneksi internet untuk memuat pustaka Chart.js. Seluruh tabel perhitungan di bawah tetap aktif 100%.</div>';
+          });
+          return;
+        }
+
+        var c1 = document.getElementById('chart-moments');
+        if (c1) {
+          if (chartInstances.moments) chartInstances.moments.destroy();
+          chartInstances.moments = new Chart(c1.getContext('2d'), {
+            data: {
+              labels: ['M1: Sblm Kontak', 'M2: Sblm Aseptik', 'M3: Stlh Cairan', 'M4: Stlh Kontak', 'M5: Stlh Lingk.'],
+              datasets: [
+                {
+                  type: 'bar',
+                  label: 'Kepatuhan (%)',
+                  data: momentStats.map(function (m) { return Number(m.pct.toFixed(1)); }),
+                  backgroundColor: momentStats.map(function (m) { return m.pct >= 85 ? '#059669' : (m.opp === 0 ? '#cbd5e1' : '#f59e0b'); }),
+                  borderRadius: 6
+                },
+                {
+                  type: 'line',
+                  label: 'Target INM (85%)',
+                  data: [85, 85, 85, 85, 85],
+                  borderColor: '#be123c',
+                  borderWidth: 2,
+                  borderDash: [5, 4],
+                  pointRadius: 0
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true, max: 100 } },
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+          });
+        }
+
+        var c2 = document.getElementById('chart-professions');
+        if (c2) {
+          if (chartInstances.professions) chartInstances.professions.destroy();
+          chartInstances.professions = new Chart(c2.getContext('2d'), {
+            data: {
+              labels: profStats.map(function (p) { return p.prof; }),
+              datasets: [
+                {
+                  type: 'bar',
+                  label: 'Kepatuhan (%)',
+                  data: profStats.map(function (p) { return Number(p.pct.toFixed(1)); }),
+                  backgroundColor: profStats.map(function (p) { return p.pct >= 85 ? '#047857' : (p.opp === 0 ? '#cbd5e1' : '#0284c7'); }),
+                  borderRadius: 6
+                },
+                {
+                  type: 'line',
+                  label: 'Target INM (85%)',
+                  data: profStats.map(function () { return 85; }),
+                  borderColor: '#be123c',
+                  borderWidth: 2,
+                  borderDash: [5, 4],
+                  pointRadius: 0
+                }
+              ]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { x: { beginAtZero: true, max: 100 } },
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+          });
+        }
+
+        var c3 = document.getElementById('chart-methods');
+        if (c3) {
+          if (chartInstances.methods) chartInstances.methods.destroy();
+          var hasAny = (hr + hw + tp) > 0;
+          chartInstances.methods = new Chart(c3.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Handrub (ABHR)', 'Handwash (Sabun & Air)', 'Tidak Patuh'],
+              datasets: [{
+                data: hasAny ? [hr, hw, tp] : [1, 0, 0],
+                backgroundColor: hasAny ? ['#059669', '#0f766e', '#be123c'] : ['#e2e8f0', '#e2e8f0', '#e2e8f0'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+          });
+        }
+
+        updateUnitChart();
+      }
+
+      function updateUnitChart() {
+        if (typeof window.Chart === 'undefined') return;
+        var c4 = document.getElementById('chart-units');
+        if (!c4) return;
+
+        var filtered = getFilteredObservations();
+        var mode = document.getElementById('chart-unit-mode').value;
+        var unitRows = getAllUnits().map(function (unit) {
+          var opp = 0;
+          var comp = 0;
+          filtered.filter(function (o) { return o.unit === unit; }).forEach(function (obs) {
+            var s = analyzeRow(obs);
+            opp += s.opportunities;
+            comp += s.compliant;
+          });
+          return { unit: unit, opp: opp, pct: opp > 0 ? Number(((comp / opp) * 100).toFixed(1)) : 0 };
+        });
+
+        if (mode === 'filled') {
+          unitRows = unitRows.filter(function (u) { return u.opp > 0; });
+        }
+
+        if (chartInstances.units) chartInstances.units.destroy();
+        chartInstances.units = new Chart(c4.getContext('2d'), {
+          data: {
+            labels: unitRows.map(function (u) { return u.unit; }),
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Kepatuhan Unit (%)',
+                data: unitRows.map(function (u) { return u.pct; }),
+                backgroundColor: unitRows.map(function (u) { return u.pct >= 85 ? '#059669' : '#f59e0b'; }),
+                borderRadius: 5
+              },
+              {
+                type: 'line',
+                label: 'Target INM (85%)',
+                data: unitRows.map(function () { return 85; }),
+                borderColor: '#be123c',
+                borderWidth: 2,
+                borderDash: [5, 4],
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100 },
+              x: { ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 25 } }
+            },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      function buildMomentsSelector() {
+        var container = document.getElementById('moments-selector-container');
+        container.innerHTML = WHO_MOMENTS.map(function (m) {
+          var pills = MOMENT_OPTIONS.map(function (opt, idx) {
+            return '<label class="pill-option-label">' +
+              '<input type="radio" name="radio-' + m.key + '" value="' + opt.value + '"' + (idx === 0 ? ' checked' : '') + ' />' +
+              '<span class="pill-option-span">' + opt.label + '</span>' +
+            '</label>';
+          }).join('');
+
+          return '<div class="moment-row">' +
+            '<div class="moment-title">' + escapeHtml(m.label) + '</div>' +
+            '<div class="pill-options">' + pills + '</div>' +
+          '</div>';
+        }).join('');
+
+        container.addEventListener('change', updateLiveFormPreview);
+        updateLiveFormPreview();
+      }
+
+      function updateLiveFormPreview() {
+        var vals = WHO_MOMENTS.map(function (m) {
+          var checked = document.querySelector('input[name="radio-' + m.key + '"]:checked');
+          return checked ? checked.value : '';
+        }).filter(function (v) { return v !== ''; });
+
+        var opp = vals.length;
+        var comp = vals.filter(function (v) { return v === 'HR' || v === 'HW'; }).length;
+        var pct = opp > 0 ? ((comp / opp) * 100).toFixed(1) : '0.0';
+
+        document.getElementById('prev-n-opp').textContent = opp;
+        document.getElementById('prev-n-comp').textContent = comp;
+        var pctEl = document.getElementById('prev-pct-badge');
+        pctEl.textContent = pct + '%';
+        pctEl.className = opp === 0 ? 'text-muted' : (Number(pct) >= 85 ? 'text-green' : 'text-rose');
+      }
+
+      function resetObservationForm() {
+        document.getElementById('obs-staff').value = '';
+        document.getElementById('obs-activity').value = '';
+        document.getElementById('obs-notes').value = '';
+        WHO_MOMENTS.forEach(function (m) {
+          var defRadio = document.querySelector('input[name="radio-' + m.key + '"][value=""]');
+          if (defRadio) defRadio.checked = true;
+        });
+        updateLiveFormPreview();
+      }
+
+      function handleObservationSubmit(e) {
+        e.preventDefault();
+        var date = document.getElementById('obs-date').value;
+        var unit = document.getElementById('obs-unit').value;
+        var shift = document.getElementById('obs-shift').value;
+        var auditor = document.getElementById('obs-auditor').value.trim();
+        var staff = document.getElementById('obs-staff').value.trim();
+        var profession = document.getElementById('obs-profession').value;
+        var activity = document.getElementById('obs-activity').value.trim();
+        var notes = document.getElementById('obs-notes').value.trim();
+
+        var m1 = document.querySelector('input[name="radio-m1"]:checked').value;
+        var m2 = document.querySelector('input[name="radio-m2"]:checked').value;
+        var m3 = document.querySelector('input[name="radio-m3"]:checked').value;
+        var m4 = document.querySelector('input[name="radio-m4"]:checked').value;
+        var m5 = document.querySelector('input[name="radio-m5"]:checked').value;
+
+        if (!m1 && !m2 && !m3 && !m4 && !m5) {
+          showToast('Pilih minimal satu momen (M1–M5) yang diamati!');
+          return;
+        }
+
+        try {
+          localStorage.setItem('rsdgj_hh_last_auditor', auditor);
+          localStorage.setItem('rsdgj_hh_last_unit', unit);
+        } catch (err) {}
+
+        var newObs = {
+          id: 'obs-' + Date.now(),
+          synced: false,
+          date: date,
+          unit: unit,
+          shift: shift,
+          auditor: auditor,
+          staff: staff,
+          profession: profession,
+          activity: activity,
+          m1: m1,
+          m2: m2,
+          m3: m3,
+          m4: m4,
+          m5: m5,
+          notes: notes
+        };
+
+        observations.unshift(newObs);
+        safeWriteStorage('rsdgj_hh_observations_v2', observations);
+
+        document.getElementById('obs-staff').value = '';
+        document.getElementById('obs-notes').value = '';
+        WHO_MOMENTS.forEach(function (m) {
+          var defRadio = document.querySelector('input[name="radio-' + m.key + '"][value=""]');
+          if (defRadio) defRadio.checked = true;
+        });
+        updateLiveFormPreview();
+        refreshAllViews();
+
+        pushToGas(newObs);
+      }
+
+      function renderMomentChip(val) {
+        var found = MOMENT_OPTIONS.find(function (o) { return o.value === val; }) || MOMENT_OPTIONS[0];
+        return '<span class="moment-chip ' + found.chipClass + '">' + found.short + '</span>';
+      }
+
+      function renderLogTable() {
+        if (!isAdminMode) {
+          var hiddenBody = document.getElementById('table-log-body');
+          var hiddenBadge = document.getElementById('log-count-badge');
+          if (hiddenBody) hiddenBody.innerHTML = '';
+          if (hiddenBadge) hiddenBadge.textContent = '0';
+          return;
+        }
+        var q = (document.getElementById('log-search-input').value || '').toLowerCase().trim();
+        var unitF = document.getElementById('log-filter-unit').value || 'ALL';
+        var profF = document.getElementById('log-filter-prof').value || 'ALL';
+        var base = getFilteredObservations();
+
+        var rows = base.filter(function (o) {
+          var matchUnit = unitF === 'ALL' || o.unit === unitF;
+          var matchProf = profF === 'ALL' || o.profession === profF;
+          var matchQ = !q ||
+            o.staff.toLowerCase().indexOf(q) !== -1 ||
+            o.unit.toLowerCase().indexOf(q) !== -1 ||
+            o.activity.toLowerCase().indexOf(q) !== -1 ||
+            o.auditor.toLowerCase().indexOf(q) !== -1;
+          return matchUnit && matchProf && matchQ;
+        });
+
+        document.getElementById('log-count-badge').textContent = rows.length;
+        var tbody = document.getElementById('table-log-body');
+        var colSpan = isAdminMode ? 16 : 15;
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="text-center text-muted" style="padding:28px;">Belum ada data log observasi pada filter ini. Klik "Sinkronkan Sekarang" untuk menarik data terbaru dari Google Sheets.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function (o) {
+          var s = analyzeRow(o);
+          var adminCell = isAdminMode
+            ? '<td class="text-center"><button type="button" class="btn btn-soft-rose" data-del-id="' + escapeHtml(o.id) + '" style="padding:4px 8px;font-size:11px;">Hapus</button></td>'
+            : '';
+
+          return '<tr>' +
+            '<td style="white-space:nowrap;">' + escapeHtml(o.date) + '</td>' +
+            '<td class="font-bold" style="white-space:nowrap;">' + escapeHtml(o.unit) + '</td>' +
+            '<td><div class="font-bold">' + escapeHtml(o.staff) + '</div><div style="font-size:11px;color:#64748b;">' + escapeHtml(o.profession) + ' • Aud: ' + escapeHtml(o.auditor) + '</div></td>' +
+            '<td><div>' + escapeHtml(o.activity) + '</div><div style="font-size:11px;color:#64748b;">Shift ' + escapeHtml(o.shift) + '</div></td>' +
+            '<td class="text-center">' + renderMomentChip(o.m1) + '</td>' +
+            '<td class="text-center">' + renderMomentChip(o.m2) + '</td>' +
+            '<td class="text-center">' + renderMomentChip(o.m3) + '</td>' +
+            '<td class="text-center">' + renderMomentChip(o.m4) + '</td>' +
+            '<td class="text-center">' + renderMomentChip(o.m5) + '</td>' +
+            '<td class="text-right font-bold">' + s.opportunities + '</td>' +
+            '<td class="text-right font-bold text-green">' + s.compliant + '</td>' +
+            '<td class="text-right font-bold ' + (s.pct >= 85 ? 'text-green' : 'text-rose') + '">' + formatPct(s.pct) + '</td>' +
+            '<td class="text-right text-green">' + s.hr + '</td>' +
+            '<td class="text-right text-green">' + s.hw + '</td>' +
+            '<td class="text-right text-rose">' + s.nonCompliant + '</td>' +
+            adminCell +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderMonthlyView() {
+        var year = document.getElementById('monthly-year-select').value;
+        var unitFilter = document.getElementById('global-filter-unit').value;
+
+        var yearObs = observations.filter(function (o) {
+          var matchY = o.date && String(o.date).indexOf(year) === 0;
+          var matchU = unitFilter === 'ALL' || o.unit === unitFilter;
+          return matchY && matchU;
+        });
+
+        var sumOpp = 0, sumComp = 0, sumHR = 0, sumHW = 0, sumTP = 0;
+
+        var monthlyStats = MONTHS_ID.map(function (mName, mIdx) {
+          var prefix = year + '-' + String(mIdx + 1).padStart(2, '0');
+          var opp = 0, comp = 0, hr = 0, hw = 0, tp = 0;
+
+          yearObs.filter(function (o) { return String(o.date).indexOf(prefix) === 0; }).forEach(function (obs) {
+            var s = analyzeRow(obs);
+            opp += s.opportunities;
+            comp += s.compliant;
+            hr += s.hr;
+            hw += s.hw;
+            tp += s.nonCompliant;
+          });
+
+          sumOpp += opp; sumComp += comp; sumHR += hr; sumHW += hw; sumTP += tp;
+          return {
+            monthName: mName,
+            mIdx: mIdx,
+            opp: opp,
+            comp: comp,
+            hr: hr,
+            hw: hw,
+            tp: tp,
+            pct: opp > 0 ? (comp / opp) * 100 : null
+          };
+        });
+
+        var tbody = document.getElementById('table-monthly-body');
+        tbody.innerHTML = monthlyStats.map(function (ms) {
+          var rtlKey = year + '-' + ms.mIdx;
+          var savedRtl = monthlyRtl[rtlKey] || '';
+          return '<tr>' +
+            '<td class="font-bold">' + ms.monthName + ' ' + year + '</td>' +
+            '<td class="text-right">' + ms.opp + '</td>' +
+            '<td class="text-right font-bold text-green">' + ms.comp + '</td>' +
+            '<td class="text-right">' + ms.hr + '</td>' +
+            '<td class="text-right">' + ms.hw + '</td>' +
+            '<td class="text-right text-rose">' + ms.tp + '</td>' +
+            '<td class="text-right font-bold">' + (ms.pct !== null ? formatPct(ms.pct) : '-') + '</td>' +
+            '<td class="text-center">' + getInmBadgeHtml(ms.pct || 0, ms.opp) + '</td>' +
+            '<td><input type="text" class="input-ctrl rtl-input" data-rtl-key="' + rtlKey + '" value="' + escapeHtml(savedRtl) + '" placeholder="Ketik evaluasi / RTL..." style="padding:6px 10px;font-size:12px;" /></td>' +
+          '</tr>';
+        }).join('') +
+        '<tr class="row-total">' +
+          '<td>TOTAL TAHUN ' + year + '</td>' +
+          '<td class="text-right">' + sumOpp + '</td>' +
+          '<td class="text-right text-green">' + sumComp + '</td>' +
+          '<td class="text-right">' + sumHR + '</td>' +
+          '<td class="text-right">' + sumHW + '</td>' +
+          '<td class="text-right text-rose">' + sumTP + '</td>' +
+          '<td class="text-right">' + (sumOpp > 0 ? formatPct((sumComp / sumOpp) * 100) : '0.0%') + '</td>' +
+          '<td class="text-center">' + getInmBadgeHtml(sumOpp > 0 ? (sumComp / sumOpp) * 100 : 0, sumOpp) + '</td>' +
+          '<td class="text-muted" style="font-weight:500;">Rekap Tahunan RSD Gunung Jati</td>' +
+        '</tr>';
+
+        if (typeof window.Chart !== 'undefined') {
+          var cMonthly = document.getElementById('chart-monthly-trend');
+          if (cMonthly) {
+            if (chartInstances.monthly) chartInstances.monthly.destroy();
+            chartInstances.monthly = new Chart(cMonthly.getContext('2d'), {
+              type: 'line',
+              data: {
+                labels: MONTHS_ID,
+                datasets: [
+                  {
+                    label: 'Capaian Kepatuhan ' + year + ' (%)',
+                    data: monthlyStats.map(function (m) { return m.pct !== null ? Number(m.pct.toFixed(1)) : null; }),
+                    borderColor: '#059669',
+                    backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                    borderWidth: 3,
+                    pointRadius: 5,
+                    spanGaps: true,
+                    fill: true,
+                    tension: 0.25
+                  },
+                  {
+                    label: 'Target INM (85%)',
+                    data: MONTHS_ID.map(function () { return 85; }),
+                    borderColor: '#be123c',
+                    borderWidth: 2,
+                    borderDash: [6, 4],
+                    pointRadius: 0
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100 } },
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+              }
+            });
+          }
+        }
+      }
+
+      function renderMasterUnitsTable() {
+        var units = getAllUnits();
+        document.getElementById('master-unit-count').textContent = units.length;
+        var tbody = document.getElementById('table-master-units-body');
+
+        tbody.innerHTML = units.map(function (u, idx) {
+          var isDefault = DEFAULT_UNITS.indexOf(u) !== -1;
+          var totalOpp = 0;
+          observations.filter(function (o) { return o.unit === u; }).forEach(function (obs) {
+            totalOpp += analyzeRow(obs).opportunities;
+          });
+
+          return '<tr>' +
+            '<td class="text-center text-muted">' + (idx + 1) + '</td>' +
+            '<td class="font-bold">' + escapeHtml(u) + '</td>' +
+            '<td>' + (isDefault ? '<span class="badge badge-green">Master RS (34)</span>' : '<span class="badge badge-amber">Unit Tambahan</span>') + '</td>' +
+            '<td class="text-right font-bold">' + totalOpp + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function exportAllCSV() {
+        if (observations.length === 0) {
+          showToast('Belum ada data observasi untuk diekspor ke CSV');
+          return;
+        }
+        var headers = [
+          'No', 'Tanggal', 'Unit / Ruangan', 'Inisial Auditor', 'Nama Petugas',
+          'Profesi', 'Shift', 'Tindakan', 'M1', 'M2', 'M3', 'M4', 'M5',
+          'Jml Kesempatan', 'Jml Patuh', '% Patuh', 'Handrub', 'Handwash', 'Tidak Patuh', 'Catatan'
+        ];
+        var lines = [headers.join(',')];
+        observations.forEach(function (o, idx) {
+          var s = analyzeRow(o);
+          var row = [
+            idx + 1, o.date, o.unit, o.auditor, o.staff, o.profession, o.shift, o.activity,
+            mapMomentCodeToSheetLabel(o.m1), mapMomentCodeToSheetLabel(o.m2),
+            mapMomentCodeToSheetLabel(o.m3), mapMomentCodeToSheetLabel(o.m4), mapMomentCodeToSheetLabel(o.m5),
+            s.opportunities, s.compliant, s.pct.toFixed(2), s.hr, s.hw, s.nonCompliant, o.notes || ''
+          ].map(function (v) {
+            return '"' + String(v).replace(/"/g, '""') + '"';
+          });
+          lines.push(row.join(','));
+        });
+
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'audit_kebersihan_tangan_rsdgj_' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File CSV rekap audit berhasil diunduh');
+      }
+
+      function backupJSON() {
+        var payload = {
+          exportedAt: new Date().toISOString(),
+          hospital: 'RSD Gunung Jati',
+          customUnits: customUnits,
+          observations: observations,
+          monthlyRtl: monthlyRtl
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'backup_audit_hh_rsdgj_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON berhasil diunduh');
+      }
+
+      function restoreJSON(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed.observations)) {
+              observations = parsed.observations;
+              customUnits = Array.isArray(parsed.customUnits) ? parsed.customUnits : customUnits;
+              monthlyRtl = parsed.monthlyRtl || monthlyRtl;
+              safeWriteStorage('rsdgj_hh_observations_v2', observations);
+              safeWriteStorage('rsdgj_hh_custom_units_v2', customUnits);
+              safeWriteStorage('rsdgj_hh_monthly_rtl_v2', monthlyRtl);
+              syncUnitDropdowns();
+              refreshAllViews();
+              showToast('Data backup JSON berhasil dipulihkan (' + observations.length + ' sesi)');
+            } else {
+              showToast('Format file JSON tidak valid');
+            }
+          } catch (err) {
+            showToast('Gagal membaca file JSON');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      }
+
+      function switchTab(tabId) {
+        var panels = document.querySelectorAll('.tab-panel');
+        panels.forEach(function (p) {
+          p.classList.remove('active');
+        });
+        var targetPanel = document.getElementById(tabId);
+        if (targetPanel) targetPanel.classList.add('active');
+
+        var btns = document.querySelectorAll('.tab-btn');
+        btns.forEach(function (b) {
+          if (b.getAttribute('data-tab') === tabId) {
+            b.classList.add('active');
+          } else {
+            b.classList.remove('active');
+          }
+        });
+
+        refreshAllViews();
+      }
+
+      function refreshAllViews() {
+        renderDashboard();
+        renderLogTable();
+        renderMonthlyView();
+        renderMasterUnitsTable();
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        var todayIso = new Date().toISOString().slice(0, 10);
+        document.getElementById('obs-date').value = todayIso;
+
+        try {
+          var lastAud = localStorage.getItem('rsdgj_hh_last_auditor');
+          var lastUnit = localStorage.getItem('rsdgj_hh_last_unit');
+          if (lastAud) document.getElementById('obs-auditor').value = lastAud;
+          syncUnitDropdowns();
+          if (lastUnit && getAllUnits().indexOf(lastUnit) !== -1) {
+            document.getElementById('obs-unit').value = lastUnit;
+          }
+        } catch (err) {
+          syncUnitDropdowns();
+        }
+
+        buildMomentsSelector();
+
+        var pinModal = document.getElementById('admin-pin-modal');
+        var pinInput = document.getElementById('admin-pin-input');
+
+        if (window.location.hash === '#admin') {
+          openAdminPinPrompt();
+        }
+
+        window.addEventListener('hashchange', function () {
+          if (window.location.hash === '#admin') {
+            openAdminPinPrompt();
+          }
+        });
+
+        document.getElementById('secret-admin-trigger').addEventListener('click', function () {
+          secretTapCount++;
+          clearTimeout(secretTapTimer);
+          secretTapTimer = setTimeout(function () {
+            secretTapCount = 0;
+          }, 2000);
+
+          if (secretTapCount >= 5) {
+            secretTapCount = 0;
+            openAdminPinPrompt();
+          }
+        });
+
+        document.getElementById('btn-admin-lock').addEventListener('click', function () {
+          isAdminMode = false;
+          updateAdminUI();
+          showToast('Mode Admin dikunci kembali');
+        });
+
+        document.getElementById('btn-cancel-pin').addEventListener('click', function () {
+          pinModal.classList.add('hidden');
+          if (window.location.hash === '#admin' && window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        });
+
+        document.getElementById('admin-pin-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (pinInput.value.trim() === ADMIN_PIN) {
+            isAdminMode = true;
+            pinModal.classList.add('hidden');
+            updateAdminUI();
+            showToast('Mode Admin Komite PPI AKTIF — Anda dapat menghapus data pada Log Observasi');
+          } else {
+            showToast('PIN Admin salah! Coba lagi.');
+            pinInput.value = '';
+            pinInput.focus();
+          }
+        });
+
+        document.getElementById('table-log-body').addEventListener('click', function (e) {
+          var delBtn = e.target.closest('[data-del-id]');
+          if (!delBtn || !isAdminMode) return;
+          var targetId = delBtn.getAttribute('data-del-id');
+          var targetObs = observations.find(function (o) { return o.id === targetId; });
+          if (!targetObs) return;
+
+          var ok = window.confirm('Hapus data observasi petugas "' + targetObs.staff + '" (' + targetObs.unit + ' - ' + targetObs.date + ')?');
+          if (!ok) return;
+
+          observations = observations.filter(function (o) { return o.id !== targetId; });
+          safeWriteStorage('rsdgj_hh_observations_v2', observations);
+          refreshAllViews();
+          deleteFromGas(targetObs);
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        document.getElementById('btn-sync-now').addEventListener('click', function () { pullFromGas(true); });
+        document.getElementById('btn-offline-queue').addEventListener('click', function () { syncOfflineQueue(true); });
+        document.getElementById('btn-export-csv').addEventListener('click', exportAllCSV);
+        document.getElementById('btn-backup-json').addEventListener('click', backupJSON);
+        document.getElementById('input-restore-json').addEventListener('change', restoreJSON);
+        document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+
+        document.getElementById('global-filter-year').addEventListener('change', refreshAllViews);
+        document.getElementById('global-filter-unit').addEventListener('change', refreshAllViews);
+
+        document.getElementById('btn-sync-banner').addEventListener('click', function () { pullFromGas(true); });
+        document.getElementById('btn-goto-input-banner').addEventListener('click', function () { switchTab('tab-log'); });
+
+        document.getElementById('chart-unit-mode').addEventListener('change', updateUnitChart);
+        document.getElementById('dashboard-unit-search').addEventListener('input', renderUnitsTable);
+
+        document.getElementById('observation-form').addEventListener('submit', handleObservationSubmit);
+        document.getElementById('btn-reset-form').addEventListener('click', resetObservationForm);
+        document.getElementById('log-search-input').addEventListener('input', renderLogTable);
+        document.getElementById('log-filter-unit').addEventListener('change', renderLogTable);
+        document.getElementById('log-filter-prof').addEventListener('change', renderLogTable);
+
+        document.getElementById('monthly-year-select').addEventListener('change', renderMonthlyView);
+        document.getElementById('table-monthly-body').addEventListener('change', function (e) {
+          if (e.target.classList.contains('rtl-input')) {
+            var key = e.target.getAttribute('data-rtl-key');
+            monthlyRtl[key] = e.target.value;
+            safeWriteStorage('rsdgj_hh_monthly_rtl_v2', monthlyRtl);
+            showToast('Catatan Evaluasi / RTL tersimpan');
+          }
+        });
+
+        document.getElementById('form-add-unit').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inputEl = document.getElementById('new-unit-name');
+          var newName = inputEl.value.trim().toUpperCase();
+          if (!newName) return;
+          if (getAllUnits().indexOf(newName) !== -1) {
+            showToast('Unit "' + newName + '" sudah terdaftar');
+            return;
+          }
+          customUnits.push(newName);
+          safeWriteStorage('rsdgj_hh_custom_units_v2', customUnits);
+          inputEl.value = '';
+          syncUnitDropdowns();
+          refreshAllViews();
+          showToast('Unit "' + newName + '" ditambahkan ke Master Unit');
+        });
+
+        updateAdminUI();
+        refreshAllViews();
+        pullFromGas(false);
+      });
+    })();
+  </script>
+</body>
+</html>

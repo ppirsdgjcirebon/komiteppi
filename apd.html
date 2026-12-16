@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Kepatuhan APD — RSD Gunung Jati</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --emerald-950: #022c22;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --teal-800: #115e59;
+      --amber-100: #fef3c7;
+      --amber-800: #92400e;
+      --rose-100: #ffe4e6;
+      --rose-700: #be123c;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 55%, var(--teal-800) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 0 16px; }
+    .header-inner { padding: 20px 0 16px; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .brand-group { display: flex; align-items: flex-start; gap: 14px; max-width: 780px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .pill-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
+    .pill-ppi { background: rgba(16, 185, 129, 0.28); color: #d1fae5; border: 1px solid rgba(110, 231, 183, 0.35); text-transform: uppercase; user-select: none; cursor: pointer; }
+    .pill-sync-ok { background: rgba(52, 211, 153, 0.22); color: #ecfdf5; border: 1px solid rgba(167, 243, 208, 0.4); }
+    .pill-sync-busy { background: rgba(56, 189, 248, 0.25); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.45); }
+    .pill-sync-warn { background: rgba(251, 191, 36, 0.25); color: #fef3c7; border: 1px solid rgba(253, 224, 71, 0.45); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; display: inline-block; }
+
+    .app-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+    @media (min-width: 640px) { .app-title { font-size: 1.45rem; } }
+    .app-subtitle { font-size: 0.8rem; color: #d1fae5; margin-top: 4px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn-sync { background: #34d399; color: #022c22; }
+    .btn-sync:hover { background: #6ee7b7; }
+    .btn-queue { background: #fbbf24; color: #1e293b; }
+    .btn-admin-on { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
+    .btn-glass { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-white { background: #ffffff; color: var(--emerald-900); }
+    .btn-primary { background: var(--emerald-700); color: #ffffff; padding: 10px 18px; font-size: 13px; }
+    .btn-primary:hover { background: var(--emerald-800); }
+    .btn-outline { background: #ffffff; color: var(--text-main); border-color: var(--border-strong); padding: 9px 14px; font-size: 13px; }
+    .btn-soft-rose { background: #fff1f2; color: var(--rose-700); border-color: #fecdd3; }
+
+    .nav-bar {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .tab-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      border: none; cursor: pointer; background: transparent; color: #d1fae5; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .tab-btn.active { background: #ffffff; color: var(--emerald-900); box-shadow: var(--shadow-sm); }
+
+    .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-box {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px; padding: 5px 10px; font-size: 12px;
+    }
+    .filter-box span { color: #a7f3d0; font-weight: 600; }
+    .filter-box select { background: transparent; color: #ffffff; font-weight: 700; font-size: 12px; border: none; outline: none; cursor: pointer; max-width: 190px; }
+    .filter-box select option { color: var(--text-main); background: #ffffff; }
+
+    .main-content { flex: 1; padding: 22px 0 40px; }
+    .tab-panel { display: none; flex-direction: column; gap: 20px; }
+    .tab-panel.active { display: flex; }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .card-pad { padding: 18px 20px; }
+    .card-header { padding: 14px 20px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-header-emerald { background: var(--emerald-900); color: #ffffff; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .card-sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 16px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 18px; }
+    @media (min-width: 1024px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 18px 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-light); }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin-top: 6px; line-height: 1.1; }
+    .kpi-letter { width: 38px; height: 38px; border-radius: 10px; background: var(--emerald-50); color: var(--emerald-700); font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .progress-track { width: 100%; height: 9px; background: #e2e8f0; border-radius: 9999px; overflow: hidden; margin-top: 14px; }
+    .progress-fill { height: 100%; background: var(--emerald-600); border-radius: 9999px; transition: width 0.4s ease; }
+    .kpi-footer { margin-top: 14px; padding-top: 10px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
+
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-green { background: var(--emerald-100); color: var(--emerald-800); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-800); }
+    .badge-rose { background: var(--rose-100); color: var(--rose-700); }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    .chart-wrap { position: relative; height: 255px; width: 100%; }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    .table-scroll-tall { max-height: 520px; overflow-y: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    thead th { background: var(--emerald-900); color: #ffffff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 11px 14px; white-space: nowrap; }
+    .sticky-head thead th { position: sticky; top: 0; z-index: 5; }
+    tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:hover { background: #f8fafc; }
+    .row-total td { background: #ecfdf5; font-weight: 800; border-top: 2px solid #a7f3d0; }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .font-bold { font-weight: 700; }
+    .text-green { color: var(--emerald-700); }
+    .text-rose { color: var(--rose-700); }
+    .text-muted { color: var(--text-light); }
+
+    .form-grid-4 { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 14px; }
+    @media (min-width: 640px) { .form-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .form-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .apd-checklist-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 640px) { .apd-checklist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .apd-checklist-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .apd-item-box {
+      border: 1px solid var(--border-strong); border-radius: 12px; padding: 11px 13px; background: #f8fafc;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .apd-item-title { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+    .apd-radio-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .apd-radio-pill {
+      flex: 1; text-align: center; padding: 5px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--border-strong); background: #ffffff; cursor: pointer; user-select: none;
+    }
+    .apd-radio-pill input { display: none; }
+    .apd-radio-pill.sel-patuh { background: #d1fae5; color: #065f46; border-color: #10b981; }
+    .apd-radio-pill.sel-tidak { background: #ffe4e6; color: #be123c; border-color: #f43f5e; }
+    .apd-radio-pill.sel-na { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
+
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .input-ctrl { width: 100%; padding: 9px 12px; font-size: 13px; border: 1px solid var(--border-strong); border-radius: 10px; background: #ffffff; color: var(--text-main); outline: none; }
+    .input-ctrl:focus { border-color: var(--emerald-600); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+
+    .alert-banner { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { background: #ffffff; border-radius: 16px; max-width: 400px; width: 100%; padding: 22px; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25); border: 1px solid var(--border); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 999; background: #0f172a; color: #ffffff;
+      padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); border: 1px solid #334155;
+      display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+    .app-footer { background: #ffffff; border-top: 1px solid var(--border); padding: 16px; text-align: center; font-size: 12px; color: var(--text-light); }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+    @media print { .no-print { display: none !important; } body { background: #ffffff; } }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span style="width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+    <span id="toast-msg">Data berhasil disimpan</span>
+  </div>
+
+  <!-- Modal Pengaturan URL Apps Script APD -->
+  <div id="gas-config-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="font-size:16px;font-weight:800;color:var(--emerald-900);margin-bottom:4px;">Koneksi Web App Google Apps Script APD</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">Tempel URL Web App Google Apps Script dari spreadsheet <strong>Dashboard Kepatuhan APD RSD Gunung Jati</strong> agar data otomatis tersinkronisasi dua arah.</p>
+      <form id="gas-config-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label class="field-label" for="gas-url-input">URL Web App (https://script.google.com/macros/s/.../exec)</label>
+          <input type="url" id="gas-url-input" class="input-ctrl" placeholder="https://script.google.com/macros/s/.../exec" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" id="btn-cancel-gas" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan &amp; Sinkronkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal PIN Admin -->
+  <div id="admin-pin-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size:16px;font-weight:800;color:var(--emerald-900);margin-bottom:4px;">Verifikasi Admin Komite PPI</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">Masukkan PIN Admin Komite PPI untuk membuka hak akses hapus data audit APD.</p>
+      <form id="admin-pin-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label class="field-label" for="admin-pin-input">PIN Admin</label>
+          <input type="password" id="admin-pin-input" class="input-ctrl" inputmode="numeric" maxlength="10" placeholder="Masukkan PIN..." required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" id="btn-cancel-pin" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Buka Akses Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="26" height="26" fill="none" stroke="#a7f3d0" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <div class="badge-row">
+              <span id="secret-admin-trigger" class="pill-badge pill-ppi">Komite PPI</span>
+              <span id="gas-status-badge" class="pill-badge pill-sync-ok">
+                <span id="gas-status-dot" class="status-dot" style="background:#6ee7b7;"></span>
+                <span id="gas-status-text">Terhubung ke Google Sheets APD</span>
+              </span>
+              <span id="last-sync-text" style="font-size:11px;color:#a7f3d0;"></span>
+            </div>
+            <h1 class="app-title">DASHBOARD KEPATUHAN PENGGUNAAN APD — RSD GUNUNG JATI</h1>
+            <p class="app-subtitle">
+              Indikator Nasional Mutu (INM) Kemenkes RI &bull; Permenkes No. 27/2017 &amp; PMK No. 30/2022 (Target Kepatuhan &ge; 100% / Standar Mutu &ge; 85%)
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions no-print">
+          <button type="button" id="btn-admin-lock" class="btn btn-admin-on hidden">Mode Admin: AKTIF (Kunci)</button>
+          <button type="button" id="btn-config-gas" class="btn btn-glass">Atur URL Sheets</button>
+          <button type="button" id="btn-sync-now" class="btn btn-sync">
+            <svg id="sync-spinner" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Sinkronkan Sekarang
+          </button>
+          <button type="button" id="btn-offline-queue" class="btn btn-queue hidden">Kirim Antrean (<span id="offline-queue-count">0</span>)</button>
+          <button type="button" id="btn-export-csv" class="btn btn-glass">Export CSV</button>
+          <button type="button" id="btn-backup-json" class="btn btn-glass">Backup JSON</button>
+          <label class="btn btn-glass" style="cursor:pointer;">
+            Restore JSON
+            <input type="file" id="input-restore-json" accept=".json" class="hidden" />
+          </label>
+          <button type="button" id="btn-print" class="btn btn-white">Cetak</button>
+        </div>
+      </div>
+
+      <!-- NAVIGASI 4 TAB & FILTER GLOBAL -->
+      <div class="nav-bar no-print">
+        <nav class="tab-list" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="tab-dashboard">1. Dashboard Kepatuhan APD</button>
+          <button type="button" class="tab-btn" data-tab="tab-input">2. Input &amp; Log Observasi APD</button>
+          <button type="button" class="tab-btn" data-tab="tab-monthly">3. Rekap Bulanan &amp; Transmisi</button>
+          <button type="button" class="tab-btn" data-tab="tab-ref">4. Panduan APD &amp; Master Unit</button>
+        </nav>
+
+        <div class="filter-group">
+          <div class="filter-box">
+            <span>Tahun:</span>
+            <select id="global-filter-year">
+              <option value="ALL" selected>Semua Tahun</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+          <div class="filter-box">
+            <span>Unit:</span>
+            <select id="global-filter-unit">
+              <option value="ALL">Semua Unit</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="container main-content">
+
+    <!-- TAB 1: DASHBOARD KEPATUHAN APD -->
+    <section id="tab-dashboard" class="tab-panel active">
+
+      <div id="gas-setup-banner" class="alert-banner hidden no-print">
+        <div>
+          <strong style="font-size:13.5px;color:#78350f;">Hubungkan ke Spreadsheet Dashboard Kepatuhan APD RSD Gunung Jati</strong>
+          <p style="font-size:12px;color:#92400e;margin-top:2px;">Pasang kode Google Apps Script pada spreadsheet APD Anda, lalu klik tombol di samping untuk menempelkan URL Web App-nya.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-open-gas-banner" class="btn btn-queue">Pasang URL Apps Script</button>
+          <button type="button" id="btn-goto-input-banner" class="btn btn-primary">+ Input Observasi APD</button>
+        </div>
+      </div>
+
+      <!-- 4 KARTU KPI UTAMA -->
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Jumlah Audit (Sesi)</div>
+              <div id="kpi-total-audits" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-letter">SESI</div>
+          </div>
+          <div class="kpi-footer">
+            <span>Audit Patuh Penuh (100%):</span>
+            <strong id="kpi-audit-patuh-pct" class="text-green">0.0% (0)</strong>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Item APD Dinilai</div>
+              <div id="kpi-total-items" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-letter">ITEM</div>
+          </div>
+          <div class="kpi-footer">
+            <span>Item Patuh / Tidak Patuh:</span>
+            <strong><span id="kpi-item-patuh" class="text-green">0</span> / <span id="kpi-item-tidak" class="text-rose">0</span></strong>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Kepatuhan APD (%)</div>
+              <div id="kpi-compliance-pct" class="kpi-value">0.0%</div>
+            </div>
+            <span id="kpi-target-badge" class="badge badge-gray">Target &ge; 85%</span>
+          </div>
+          <div>
+            <div class="progress-track">
+              <div id="kpi-compliance-bar" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <div class="kpi-footer" style="border-top:none;padding-top:6px;margin-top:4px;">
+              <span>Rumus: Item Patuh &divide; Dinilai</span>
+              <span>Standar: 85%–100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Audit Tidak Patuh</div>
+              <div id="kpi-noncompliant-audits" class="kpi-value" style="color:var(--rose-700);">0</div>
+            </div>
+            <span id="kpi-noncompliant-badge" class="badge badge-gray">0.0%</span>
+          </div>
+          <div class="kpi-footer">
+            <span>Unit Terobservasi:</span>
+            <strong id="kpi-units-count" style="color:var(--text-main);">0 Unit</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 GRAFIK CHART.JS -->
+      <div class="grid-2">
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Kepatuhan APD Berdasarkan Kewaspadaan Transmisi</div>
+            <div class="card-sub">Perbandingan capaian kepatuhan pada isolasi Kontak, Droplet, dan Airborne</div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-transmisi"></canvas></div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Kepatuhan APD Berdasarkan Profesi Tenaga Kesehatan</div>
+            <div class="card-sub">Dokter, Perawat, Bidan, Radiografer, Analis Lab, Farmasi, CS, dll.</div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-profesi"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <div>
+            <div class="card-title">Capaian Kepatuhan APD per Unit / Ruangan RSD Gunung Jati</div>
+            <div class="card-sub">Garis merah putus-putus menandakan batas target minimal 85%</div>
+          </div>
+          <select id="chart-unit-mode" class="input-ctrl" style="width:auto;padding:5px 10px;font-size:12px;">
+            <option value="filled">Hanya Unit Terobservasi</option>
+            <option value="all">Seluruh Unit Master</option>
+          </select>
+        </div>
+        <div class="chart-wrap" style="height:280px;"><canvas id="chart-units"></canvas></div>
+      </div>
+
+      <!-- TABEL REKAP TRANSMISI & PROFESI -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">1. Rekapitulasi Menurut Kewaspadaan Transmisi</div>
+              <div class="card-sub">Sesuai struktur sheet Rekap APD</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kewaspadaan Transmisi</th>
+                  <th class="text-right">Jml Audit</th>
+                  <th class="text-right">Item Patuh</th>
+                  <th class="text-right">Tdk Patuh</th>
+                  <th class="text-right">Dinilai</th>
+                  <th class="text-right">Kepatuhan (%)</th>
+                </tr>
+              </thead>
+              <tbody id="table-transmisi-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">2. Rekapitulasi Menurut Profesi</div>
+              <div class="card-sub">Distribusi audit &amp; kepatuhan tiap kelompok profesi</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Profesi</th>
+                  <th class="text-right">Jml Audit</th>
+                  <th class="text-right">Item Patuh</th>
+                  <th class="text-right">Tdk Patuh</th>
+                  <th class="text-right">Dinilai</th>
+                  <th class="text-right">Kepatuhan (%)</th>
+                </tr>
+              </thead>
+              <tbody id="table-profesi-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABEL ANALISIS PER UNIT -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. Rekapitulasi Kepatuhan APD per Unit / Ruangan</div>
+            <div class="card-sub">Monitoring jumlah sesi audit, item dinilai, dan status capaian unit</div>
+          </div>
+          <input type="text" id="dashboard-unit-search" class="input-ctrl no-print" style="max-width:220px;padding:7px 12px;font-size:12px;" placeholder="Cari nama unit..." />
+        </div>
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:48px;">No</th>
+                <th>Nama Unit / Ruangan</th>
+                <th class="text-right">Jml Audit</th>
+                <th class="text-right">Item Patuh</th>
+                <th class="text-right">Item Tdk Patuh</th>
+                <th class="text-right">Total Dinilai</th>
+                <th class="text-right">Kepatuhan (%)</th>
+                <th class="text-center">Status (&ge;85%)</th>
+              </tr>
+            </thead>
+            <tbody id="table-units-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORM INPUT & LOG OBSERVASI APD -->
+    <section id="tab-input" class="tab-panel">
+      <div class="card">
+        <div class="card-header-emerald">
+          <div>
+            <div style="font-size:16px;font-weight:800;">Formulir Observasi Kepatuhan Penggunaan APD</div>
+            <div style="font-size:12px;color:#d1fae5;margin-top:2px;">Selaras dengan kolom sheet Data Olahan APD &amp; Google Form Komite PPI RSD Gunung Jati</div>
+          </div>
+          <span id="live-score-pill" class="pill-badge" style="background:rgba(255,255,255,0.2);color:#fff;">Skor Live: 0/0 (0.0%)</span>
+        </div>
+
+        <form id="apd-form" class="card-pad" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="form-grid-4">
+            <div>
+              <label class="field-label" for="apd-date">Tanggal Observasi *</label>
+              <input type="date" id="apd-date" class="input-ctrl" required />
+            </div>
+            <div>
+              <label class="field-label" for="apd-auditor">Nama Auditor (IPCN / IPCLN) *</label>
+              <input type="text" id="apd-auditor" class="input-ctrl" required placeholder="Contoh: Yusfi Indra Gunawan" />
+            </div>
+            <div>
+              <label class="field-label" for="apd-auditee">Inisial Auditee *</label>
+              <input type="text" id="apd-auditee" class="input-ctrl" required placeholder="Contoh: A / Ny. S" />
+            </div>
+            <div>
+              <label class="field-label" for="apd-profesi">Profesi *</label>
+              <select id="apd-profesi" class="input-ctrl" required>
+                <option value="Perawat">Perawat</option>
+                <option value="Dokter">Dokter</option>
+                <option value="Bidan">Bidan</option>
+                <option value="Radiografer">Radiografer</option>
+                <option value="Analis Lab">Analis Lab</option>
+                <option value="Farmasi">Farmasi</option>
+                <option value="Cleaning Servis">Cleaning Servis</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-4">
+            <div>
+              <label class="field-label" for="apd-unit">Unit / Ruangan *</label>
+              <select id="apd-unit" class="input-ctrl" required></select>
+            </div>
+            <div>
+              <label class="field-label" for="apd-transmisi">Kewaspadaan Transmisi *</label>
+              <select id="apd-transmisi" class="input-ctrl" required>
+                <option value="Kontak">Kontak</option>
+                <option value="Droplet">Droplet</option>
+                <option value="Airborne">Airborne</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="apd-tindakan">Jenis Tindakan (Opsional)</label>
+              <input type="text" id="apd-tindakan" class="input-ctrl" placeholder="Contoh: Pemasangan infus / suction" />
+            </div>
+            <div>
+              <label class="field-label" for="apd-catatan">Catatan Temuan (Opsional)</label>
+              <input type="text" id="apd-catatan" class="input-ctrl" placeholder="Catatan ketidakpatuhan / edukasi..." />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Penilaian Item Penggunaan APD (Pilih Patuh / Tidak Patuh sesuai indikasi tindakan):</label>
+            <div id="apd-checklist-container" class="apd-checklist-grid"></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid var(--border);">
+            <div id="live-audit-summary" style="font-size:13px;font-weight:700;color:var(--text-muted);">
+              Pilih minimal 1 item APD yang dinilai untuk menghitung kepatuhan.
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="btn-reset-form" class="btn btn-outline">Reset</button>
+              <button type="submit" class="btn btn-primary">Simpan Data Audit APD</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- TABEL LOG OBSERVASI APD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Log Data Observasi Kepatuhan APD (<span id="log-count-badge">0</span> Sesi)</div>
+            <div class="card-sub">Menampilkan data hasil sinkronisasi sheet Data Olahan APD &amp; input lokal</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input type="text" id="log-search-input" class="input-ctrl" style="width:190px;padding:7px 11px;font-size:12px;" placeholder="Cari Auditor / Unit / Profesi..." />
+            <select id="log-filter-status" class="input-ctrl" style="width:145px;padding:7px 11px;font-size:12px;">
+              <option value="ALL">Semua Status</option>
+              <option value="Patuh">Patuh (100%)</option>
+              <option value="Tidak Patuh">Tidak Patuh (&lt;100%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Unit / Ruangan</th>
+                <th>Auditee &amp; Profesi</th>
+                <th>Transmisi</th>
+                <th class="text-center">Patuh / Dinilai</th>
+                <th class="text-center">Kepatuhan (%)</th>
+                <th class="text-center">Status Audit</th>
+                <th>Auditor &amp; Catatan</th>
+                <th id="th-log-action" class="text-center hidden">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REKAP BULANAN -->
+    <section id="tab-monthly" class="tab-panel">
+      <div class="card card-pad">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+          <div>
+            <div class="card-title" style="font-size:16px;">Tren Bulanan Kepatuhan Penggunaan APD</div>
+            <div class="card-sub">Grafik tren persentase kepatuhan item APD &amp; jumlah sesi audit (Januari – Desember)</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="monthly-year-select" class="field-label" style="margin:0;">Tahun Laporan:</label>
+            <select id="monthly-year-select" class="input-ctrl" style="width:auto;padding:6px 12px;font-weight:700;">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:290px;"><canvas id="chart-monthly-trend"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tabel Rekapitulasi Bulanan &amp; Evaluasi Komite PPI</div>
+            <div class="card-sub">Ketik catatan Evaluasi / Rencana Tindak Lanjut (RTL) per bulan</div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th class="text-right">Jml Audit</th>
+                <th class="text-right">Item Patuh</th>
+                <th class="text-right">Item Tdk Patuh</th>
+                <th class="text-right">Total Dinilai</th>
+                <th class="text-right">Kepatuhan APD</th>
+                <th class="text-right">Audit Tdk Patuh</th>
+                <th class="text-right">% Audit Patuh</th>
+                <th style="min-width:220px;">Evaluasi / RTL</th>
+              </tr>
+            </thead>
+            <tbody id="table-monthly-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PANDUAN & MASTER UNIT -->
+    <section id="tab-ref" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Standar Penilaian Kepatuhan APD (INM Kemenkes &amp; PMK 27/2017)</div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">Komponen</th>
+                <th>Ketentuan Komite PPI RSD Gunung Jati</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">Rumus Kepatuhan Item APD</td>
+                <td><strong>(Jumlah Item APD yang Dipakai Patuh &divide; Total Item APD yang Dinilai Sesuai Indikasi) &times; 100%</strong>.</td>
+              </tr>
+              <tr>
+                <td class="font-bold">Status Audit Sesi</td>
+                <td><strong>Patuh:</strong> Seluruh item APD yang dipersyaratkan pada sesi observasi tersebut dipakai lengkap dan benar (Item Tidak Patuh = 0).<br /><strong>Tidak Patuh:</strong> Terdapat &ge; 1 item APD tidak dipakai atau tidak sesuai indikasi.</td>
+              </tr>
+              <tr>
+                <td class="font-bold">Kewaspadaan Transmisi</td>
+                <td><strong>Kontak:</strong> Sarung tangan &amp; gaun/apron (+ masker/alas kaki sesuai indikasi).<br /><strong>Droplet:</strong> Masker bedah &amp; pelindung wajah/goggles.<br /><strong>Airborne:</strong> Respirator N95, pelindung mata, gaun, &amp; sarung tangan.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">2. Daftar Master Unit / Ruangan (<span id="master-unit-count">37</span> Unit)</div>
+            <div class="card-sub">Mencakup 34 unit rawat standar RSD Gunung Jati + unit penunjang (Radiologi, Laboratorium, IBS/OK)</div>
+          </div>
+          <form id="form-add-unit" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="new-unit-name" class="input-ctrl" style="width:220px;padding:7px 11px;font-size:12px;" required placeholder="Nama Unit Baru..." />
+            <button type="submit" class="btn btn-primary" style="padding:7px 14px;font-size:12px;">+ Tambah Unit</button>
+          </form>
+        </div>
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:52px;">No</th>
+                <th>Nama Unit / Ruangan</th>
+                <th>Kategori</th>
+                <th class="text-right">Jumlah Sesi Audit</th>
+              </tr>
+            </thead>
+            <tbody id="table-master-units-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    Komite Pencegahan dan Pengendalian Infeksi (PPI) — <strong>RSD Gunung Jati</strong> &bull; Audit Kepatuhan Penggunaan APD (Permenkes RI No. 27/2017 &amp; PMK No. 30/2022)
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TARGET_APD = 85.0;
+      var ADMIN_PIN = '2027';
+      var DEFAULT_GAS_APD_URL = 'https://script.google.com/macros/s/AKfycbw7jgJpeY9nng6bAKRMsdAVawpNnRU61hXRF_saZJfODs7QFsSYsGpuLcLizCYI1uRexQ/exec';
+
+      var DEFAULT_UNITS = [
+        'ARYA KEMUNING', 'ANSA', 'CAKRABUANA Lt 1', 'CAKRABUANA Lt 2', 'CATHLAB',
+        'DIALISIS', 'ENDANG GEULIS', 'HCU', 'HCU NEO', 'IBS / KAMAR OPERASI',
+        'ICCU', 'ICU 1', 'ICU 2', 'ICU 3', 'IGD',
+        'IGD PONEK LT. 3', 'KIAN SANTANG', 'LABORATORIUM', 'NGS 1', 'NGS 2',
+        'NGS 3', 'NGS 4', 'NGS 5', 'NICU', 'PANGERAN SUCIMANA',
+        'PANGERAN SURYA NEGARA', 'PICU', 'PS 1', 'PS 2', 'PS 3',
+        'PS 4', 'RADIOLOGI', 'RAWAT BAYI', 'STROKE UNIT', 'SYARIFAH MUDAIM',
+        'SYEKH NURJATI', 'VK / BERSALIN'
+      ];
+
+      var TRANSMISI_LIST = ['Kontak', 'Droplet', 'Airborne'];
+      var PROFESI_LIST = ['Perawat', 'Dokter', 'Bidan', 'Radiografer', 'Analis Lab', 'Farmasi', 'Cleaning Servis', 'Lainnya'];
+      var APD_ITEMS = [
+        { key: 'masker_bedah', label: 'Masker Bedah' },
+        { key: 'sarung_tangan', label: 'Sarung Tangan' },
+        { key: 'gaun_apron', label: 'Gaun / Apron' },
+        { key: 'alas_kaki', label: 'Alas Kaki Tertutup' },
+        { key: 'faceshield', label: 'Faceshield / Goggles' },
+        { key: 'masker_n95', label: 'Masker N95' }
+      ];
+      var MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+      function safeRead(key, fb) { try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+      function safeWrite(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+      var gasApdUrl = localStorage.getItem('rsdgj_apd_gas_url_v1') || DEFAULT_GAS_APD_URL;
+      var isAdminMode = false;
+      var secretTapCount = 0;
+      var secretTapTimer = null;
+
+      var customUnits = safeRead('rsdgj_apd_custom_units_v1', []);
+      var apdRecords = safeRead('rsdgj_apd_records_v1', []);
+      var offlineQueue = safeRead('rsdgj_apd_offline_queue_v1', []);
+      var monthlyRtl = safeRead('rsdgj_apd_monthly_rtl_v1', {});
+      var itemSelections = {};
+      var charts = { transmisi: null, profesi: null, units: null, monthly: null };
+
+      function esc(s) {
+        if (s === null || s === undefined) return '';
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function fmtPct(n) { return Number(n || 0).toFixed(1) + '%'; }
+
+      function showToast(msg) {
+        var t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window.__apdT);
+        window.__apdT = setTimeout(function () { t.classList.remove('show'); }, 3200);
+      }
+
+      function normalizeUnitName(raw) {
+        var u = String(raw || '').trim();
+        if (!u) return '';
+        var all = getAllUnits();
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].toLowerCase() === u.toLowerCase()) return all[i];
+        }
+        return u;
+      }
+
+      function getAllUnits() {
+        var out = [];
+        DEFAULT_UNITS.concat(customUnits).forEach(function (u) {
+          var c = String(u || '').trim();
+          if (c && !out.some(function (x) { return x.toLowerCase() === c.toLowerCase(); })) out.push(c);
+        });
+        apdRecords.forEach(function (r) {
+          var c = String(r.unit || '').trim();
+          if (c && !out.some(function (x) { return x.toLowerCase() === c.toLowerCase(); })) out.push(c);
+        });
+        return out;
+      }
+
+      function syncUnitDropdowns() {
+        var units = getAllUnits();
+        var gSel = document.getElementById('global-filter-unit');
+        var aSel = document.getElementById('apd-unit');
+        var pG = gSel.value, pA = aSel.value;
+
+        gSel.innerHTML = '<option value="ALL">Semua Unit (' + units.length + ')</option>' +
+          units.map(function (u) { return '<option value="' + esc(u) + '">' + esc(u) + '</option>'; }).join('');
+        gSel.value = units.indexOf(pG) !== -1 ? pG : 'ALL';
+
+        aSel.innerHTML = '<option value="">-- Pilih Unit / Ruangan (' + units.length + ') --</option>' +
+          units.map(function (u) { return '<option value="' + esc(u) + '">' + esc(u) + '</option>'; }).join('');
+        if (units.indexOf(pA) !== -1) aSel.value = pA;
+      }
+
+      function renderChecklistUI() {
+        var box = document.getElementById('apd-checklist-container');
+        box.innerHTML = APD_ITEMS.map(function (it) {
+          var val = itemSelections[it.key] || 'NA';
+          return '<div class="apd-item-box">' +
+            '<div class="apd-item-title">' + esc(it.label) + '</div>' +
+            '<div class="apd-radio-row">' +
+              '<label class="apd-radio-pill ' + (val === 'Patuh' ? 'sel-patuh' : '') + '">' +
+                '<input type="radio" name="apd_' + it.key + '" value="Patuh" ' + (val === 'Patuh' ? 'checked' : '') + ' />Patuh' +
+              '</label>' +
+              '<label class="apd-radio-pill ' + (val === 'Tidak Patuh' ? 'sel-tidak' : '') + '">' +
+                '<input type="radio" name="apd_' + it.key + '" value="Tidak Patuh" ' + (val === 'Tidak Patuh' ? 'checked' : '') + ' />Tdk Patuh' +
+              '</label>' +
+              '<label class="apd-radio-pill ' + (val === 'NA' ? 'sel-na' : '') + '">' +
+                '<input type="radio" name="apd_' + it.key + '" value="NA" ' + (val === 'NA' ? 'checked' : '') + ' />Tdk Dinilai' +
+              '</label>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        updateLiveScore();
+      }
+
+      function calcChecklistCounts() {
+        var patuh = 0, tidak = 0;
+        APD_ITEMS.forEach(function (it) {
+          var v = itemSelections[it.key] || 'NA';
+          if (v === 'Patuh') patuh++;
+          else if (v === 'Tidak Patuh') tidak++;
+        });
+        var total = patuh + tidak;
+        var pct = total > 0 ? (patuh / total) * 100 : 0;
+        return { patuh: patuh, tidak: tidak, total: total, pct: pct };
+      }
+
+      function updateLiveScore() {
+        var c = calcChecklistCounts();
+        document.getElementById('live-score-pill').textContent = 'Skor Live: ' + c.patuh + '/' + c.total + ' (' + fmtPct(c.pct) + ')';
+        var sumEl = document.getElementById('live-audit-summary');
+        if (c.total === 0) {
+          sumEl.textContent = 'Pilih minimal 1 item APD yang dinilai untuk menghitung kepatuhan.';
+          sumEl.style.color = '#475569';
+        } else {
+          var st = c.tidak === 0 ? 'PATUH PENUH (100%)' : 'TIDAK PATUH (' + c.tidak + ' item terlewat)';
+          sumEl.textContent = 'Item Patuh: ' + c.patuh + ' | Tidak Patuh: ' + c.tidak + ' | Dinilai: ' + c.total + ' — Status: ' + st;
+          sumEl.style.color = c.tidak === 0 ? '#047857' : '#be123c';
+        }
+      }
+
+      function getFilteredRecords() {
+        var yrF = document.getElementById('global-filter-year').value;
+        var unF = document.getElementById('global-filter-unit').value;
+        return apdRecords.filter(function (r) {
+          var yr = r.date ? String(r.date).slice(0, 4) : '';
+          return (yrF === 'ALL' || yr === yrF) && (unF === 'ALL' || r.unit === unF);
+        });
+      }
+
+      function updateGasBadge(state, txt) {
+        var badge = document.getElementById('gas-status-badge');
+        var dot = document.getElementById('gas-status-dot');
+        var text = document.getElementById('gas-status-text');
+        var qBtn = document.getElementById('btn-offline-queue');
+        var qCnt = document.getElementById('offline-queue-count');
+        var setupBanner = document.getElementById('gas-setup-banner');
+
+        if (gasApdUrl) setupBanner.classList.add('hidden');
+        else setupBanner.classList.remove('hidden');
+
+        if (offlineQueue.length > 0) {
+          qBtn.classList.remove('hidden');
+          qCnt.textContent = offlineQueue.length;
+        } else {
+          qBtn.classList.add('hidden');
+        }
+
+        if (!gasApdUrl) {
+          badge.className = 'pill-badge pill-sync-warn';
+          dot.style.background = '#fcd34d';
+          text.textContent = 'Atur URL Google Sheets APD';
+          return;
+        }
+
+        if (state === 'connecting') {
+          badge.className = 'pill-badge pill-sync-busy';
+          dot.style.background = '#7dd3fc';
+          text.textContent = txt || 'Menyinkronkan ke Google Sheets APD...';
+        } else if (state === 'error') {
+          badge.className = 'pill-badge pill-sync-warn';
+          dot.style.background = '#fcd34d';
+          text.textContent = txt || 'Mode Offline / Antrean Lokal';
+        } else {
+          badge.className = 'pill-badge pill-sync-ok';
+          dot.style.background = '#6ee7b7';
+          text.textContent = txt || 'Terhubung ke Google Sheets APD';
+        }
+      }
+
+      function buildGasPayload(rec) {
+        return {
+          id: rec.id,
+          tanggal: rec.date,
+          auditor: rec.auditor,
+          auditee: rec.auditee,
+          profesi: rec.profesi,
+          unit: rec.unit,
+          tindakan: rec.tindakan || '',
+          kewaspadaan_transmisi: rec.transmisi,
+          masker_bedah: rec.items.masker_bedah || '',
+          sarung_tangan: rec.items.sarung_tangan || '',
+          gaun_apron: rec.items.gaun_apron || '',
+          alas_kaki: rec.items.alas_kaki || '',
+          faceshield: rec.items.faceshield || '',
+          masker_n95: rec.items.masker_n95 || '',
+          item_patuh: rec.itemPatuh,
+          item_tidak_patuh: rec.itemTidakPatuh,
+          total_dinilai: rec.totalDinilai,
+          kepatuhan_pct: rec.compliancePct,
+          status_audit: rec.statusAudit,
+          catatan: rec.catatan || ''
+        };
+      }
+
+      function pushToGas(rec) {
+        if (!gasApdUrl) {
+          offlineQueue.push(rec);
+          safeWrite('rsdgj_apd_offline_queue_v1', offlineQueue);
+          updateGasBadge('error', 'Tersimpan Lokal (URL Sheets Belum Diatur)');
+          showToast('Data tersimpan di perangkat (atur URL Sheets untuk sinkron)');
+          return Promise.resolve();
+        }
+        updateGasBadge('connecting', 'Mengirim data ke Google Sheets APD...');
+        return fetch(gasApdUrl, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(buildGasPayload(rec))
+        })
+          .then(function () {
+            rec.synced = true;
+            safeWrite('rsdgj_apd_records_v1', apdRecords);
+            var nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('last-sync-text').textContent = '• Sinkron ' + nowStr + ' WIB';
+            updateGasBadge('connected', 'Terhubung ke Google Sheets APD');
+            showToast('Data Audit APD tersimpan & terkirim ke Google Sheets');
+          })
+          .catch(function () {
+            offlineQueue.push(rec);
+            safeWrite('rsdgj_apd_offline_queue_v1', offlineQueue);
+            updateGasBadge('error', 'Tersimpan Lokal (Antrean Offline)');
+            showToast('Koneksi terputus: data masuk Antrean Offline');
+          });
+      }
+
+      function syncOfflineQueue(notify) {
+        if (!gasApdUrl || offlineQueue.length === 0) return Promise.resolve();
+        updateGasBadge('connecting', 'Mengirim ' + offlineQueue.length + ' antrean...');
+        return Promise.all(offlineQueue.map(function (item) {
+          return fetch(gasApdUrl, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(buildGasPayload(item))
+          });
+        }))
+          .then(function () {
+            var n = offlineQueue.length;
+            offlineQueue = [];
+            safeWrite('rsdgj_apd_offline_queue_v1', offlineQueue);
+            updateGasBadge('connected', 'Terhubung ke Google Sheets APD');
+            if (notify) showToast(n + ' antrean berhasil dikirim ke Google Sheets');
+          })
+          .catch(function () { updateGasBadge('error', 'Gagal kirim antrean offline'); });
+      }
+
+      function getFieldCI(obj, keys) {
+        if (!obj) return '';
+        var oKeys = Object.keys(obj);
+        for (var i = 0; i < keys.length; i++) {
+          var t = keys[i].toLowerCase();
+          for (var j = 0; j < oKeys.length; j++) {
+            if (oKeys[j].toLowerCase().trim() === t) return obj[oKeys[j]];
+          }
+        }
+        return '';
+      }
+
+      function normDate(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return '';
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        var d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        return s.slice(0, 10);
+      }
+
+      function pullFromGas(notify) {
+        if (!gasApdUrl) {
+          if (notify) document.getElementById('gas-config-modal').classList.remove('hidden');
+          return Promise.resolve();
+        }
+        var sp = document.getElementById('sync-spinner');
+        if (sp) sp.classList.add('spin');
+        updateGasBadge('connecting', 'Menarik data dari Google Sheets APD...');
+
+        return syncOfflineQueue(false)
+          .then(function () { return fetch(gasApdUrl); })
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            var rows = Array.isArray(json.data) ? json.data : (Array.isArray(json.rows) ? json.rows : null);
+            if (Array.isArray(rows)) {
+              var parsed = rows.map(function (r, idx) {
+                var dt = normDate(getFieldCI(r, ['tanggal', 'timestamp', 'date']));
+                var unitRaw = getFieldCI(r, ['unit/ruangan', 'unit / ruangan', 'unit', 'ruangan']);
+                var unitNorm = normalizeUnitName(unitRaw);
+                var pCnt = Number(getFieldCI(r, ['item patuh', 'item_patuh', 'patuh']) || 0);
+                var tCnt = Number(getFieldCI(r, ['item tidak patuh', 'item_tidak_patuh', 'tidak patuh']) || 0);
+                var tot = Number(getFieldCI(r, ['total item dinilai', 'total_dinilai']) || (pCnt + tCnt));
+                var pct = tot > 0 ? (pCnt / tot) * 100 : 0;
+                var stRaw = String(getFieldCI(r, ['status audit', 'status_audit']) || '').trim();
+                var st = stRaw || (tCnt === 0 && tot > 0 ? 'Patuh' : 'Tidak Patuh');
+
+                return {
+                  id: String(getFieldCI(r, ['id']) || ('apd-gs-' + idx)),
+                  synced: true,
+                  date: dt,
+                  auditor: String(getFieldCI(r, ['auditor']) || '-').trim(),
+                  auditee: String(getFieldCI(r, ['auditee', 'auditee (boleh inisial)']) || '-').trim(),
+                  profesi: String(getFieldCI(r, ['profesi']) || 'Perawat').trim(),
+                  unit: unitNorm,
+                  tindakan: String(getFieldCI(r, ['tindakan']) || '').trim(),
+                  transmisi: String(getFieldCI(r, ['kewaspadaan transmisi', 'kewaspadaan_transmisi', 'transmisi']) || 'Kontak').trim(),
+                  itemPatuh: pCnt,
+                  itemTidakPatuh: tCnt,
+                  totalDinilai: tot,
+                  compliancePct: pct,
+                  statusAudit: st,
+                  catatan: String(getFieldCI(r, ['catatan']) || '').trim(),
+                  items: {}
+                };
+              }).filter(function (x) { return x.date !== '' && x.unit !== '' && x.totalDinilai > 0; }).reverse();
+
+              apdRecords = parsed;
+              safeWrite('rsdgj_apd_records_v1', apdRecords);
+              syncUnitDropdowns();
+              refreshAllViews();
+
+              var nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+              document.getElementById('last-sync-text').textContent = '• Sinkron ' + nowStr + ' WIB';
+              updateGasBadge('connected', 'Terhubung ke Google Sheets APD');
+              if (notify) showToast('Sinkronisasi berhasil (' + parsed.length + ' sesi audit APD)');
+            }
+          })
+          .catch(function () {
+            updateGasBadge('error', 'Mode Offline (Data Lokal)');
+            if (notify) showToast('Gagal menarik data Sheets. Periksa URL Web App.');
+          })
+          .finally(function () { if (sp) sp.classList.remove('spin'); });
+      }
+
+      function renderDashboard() {
+        var filtered = getFilteredRecords();
+        var totalAudits = filtered.length;
+        var sumPatuh = 0, sumTidak = 0, sumDinilai = 0, auditPatuhCount = 0;
+        var unitsSet = {};
+
+        filtered.forEach(function (r) {
+          unitsSet[r.unit] = true;
+          sumPatuh += Number(r.itemPatuh || 0);
+          sumTidak += Number(r.itemTidakPatuh || 0);
+          sumDinilai += Number(r.totalDinilai || 0);
+          if (r.statusAudit === 'Patuh' || Number(r.itemTidakPatuh || 0) === 0) auditPatuhCount++;
+        });
+
+        var auditTidakPatuhCount = totalAudits - auditPatuhCount;
+        var itemCompliancePct = sumDinilai > 0 ? (sumPatuh / sumDinilai) * 100 : 0;
+        var auditPatuhPct = totalAudits > 0 ? (auditPatuhCount / totalAudits) * 100 : 0;
+        var auditTidakPatuhPct = totalAudits > 0 ? (auditTidakPatuhCount / totalAudits) * 100 : 0;
+
+        document.getElementById('kpi-total-audits').textContent = totalAudits;
+        document.getElementById('kpi-audit-patuh-pct').textContent = fmtPct(auditPatuhPct) + ' (' + auditPatuhCount + ')';
+
+        document.getElementById('kpi-total-items').textContent = sumDinilai;
+        document.getElementById('kpi-item-patuh').textContent = sumPatuh;
+        document.getElementById('kpi-item-tidak').textContent = sumTidak;
+
+        document.getElementById('kpi-compliance-pct').textContent = fmtPct(itemCompliancePct);
+        var bar = document.getElementById('kpi-compliance-bar');
+        bar.style.width = Math.min(itemCompliancePct, 100) + '%';
+        bar.style.background = totalAudits === 0 ? '#cbd5e1' : (itemCompliancePct >= TARGET_APD ? '#059669' : '#be123c');
+
+        var tBadge = document.getElementById('kpi-target-badge');
+        if (totalAudits === 0) {
+          tBadge.textContent = 'Target ≥ 85%';
+          tBadge.className = 'badge badge-gray';
+        } else {
+          var diff = itemCompliancePct - TARGET_APD;
+          tBadge.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '% vs 85%';
+          tBadge.className = diff >= 0 ? 'badge badge-green' : 'badge badge-rose';
+        }
+
+        document.getElementById('kpi-noncompliant-audits').textContent = auditTidakPatuhCount;
+        var ncBadge = document.getElementById('kpi-noncompliant-badge');
+        ncBadge.textContent = fmtPct(auditTidakPatuhPct);
+        ncBadge.className = auditTidakPatuhCount === 0 ? 'badge badge-gray' : 'badge badge-rose';
+        document.getElementById('kpi-units-count').textContent = Object.keys(unitsSet).length + ' Unit';
+
+        // Rekap Transmisi
+        var trStats = TRANSMISI_LIST.map(function (tr) {
+          var list = filtered.filter(function (r) { return r.transmisi.toLowerCase() === tr.toLowerCase(); });
+          var p = list.reduce(function (a, x) { return a + Number(x.itemPatuh || 0); }, 0);
+          var t = list.reduce(function (a, x) { return a + Number(x.itemTidakPatuh || 0); }, 0);
+          var d = p + t;
+          return { name: tr, audits: list.length, p: p, t: t, d: d, pct: d > 0 ? (p / d) * 100 : 0 };
+        });
+
+        document.getElementById('table-transmisi-body').innerHTML = trStats.map(function (s) {
+          return '<tr>' +
+            '<td class="font-bold">' + esc(s.name) + '</td>' +
+            '<td class="text-right">' + s.audits + '</td>' +
+            '<td class="text-right text-green font-bold">' + s.p + '</td>' +
+            '<td class="text-right text-rose">' + s.t + '</td>' +
+            '<td class="text-right font-bold">' + s.d + '</td>' +
+            '<td class="text-right font-bold ' + (s.d > 0 ? (s.pct >= 85 ? 'text-green' : 'text-rose') : 'text-muted') + '">' + (s.d > 0 ? fmtPct(s.pct) : '-') + '</td>' +
+          '</tr>';
+        }).join('') +
+        '<tr class="row-total">' +
+          '<td>TOTAL SEMUA TRANSMISI</td>' +
+          '<td class="text-right">' + totalAudits + '</td>' +
+          '<td class="text-right">' + sumPatuh + '</td>' +
+          '<td class="text-right text-rose">' + sumTidak + '</td>' +
+          '<td class="text-right">' + sumDinilai + '</td>' +
+          '<td class="text-right">' + (sumDinilai > 0 ? fmtPct(itemCompliancePct) : '-') + '</td>' +
+        '</tr>';
+
+        // Rekap Profesi
+        var profSet = PROFESI_LIST.slice();
+        filtered.forEach(function (r) {
+          if (r.profesi && !profSet.some(function (x) { return x.toLowerCase() === r.profesi.toLowerCase(); })) profSet.push(r.profesi);
+        });
+        var prStats = profSet.map(function (pr) {
+          var list = filtered.filter(function (r) { return r.profesi.toLowerCase() === pr.toLowerCase(); });
+          var p = list.reduce(function (a, x) { return a + Number(x.itemPatuh || 0); }, 0);
+          var t = list.reduce(function (a, x) { return a + Number(x.itemTidakPatuh || 0); }, 0);
+          var d = p + t;
+          return { name: pr, audits: list.length, p: p, t: t, d: d, pct: d > 0 ? (p / d) * 100 : 0 };
+        });
+
+        document.getElementById('table-profesi-body').innerHTML = prStats.map(function (s) {
+          return '<tr>' +
+            '<td class="font-bold">' + esc(s.name) + '</td>' +
+            '<td class="text-right">' + s.audits + '</td>' +
+            '<td class="text-right text-green font-bold">' + s.p + '</td>' +
+            '<td class="text-right text-rose">' + s.t + '</td>' +
+            '<td class="text-right font-bold">' + s.d + '</td>' +
+            '<td class="text-right font-bold ' + (s.d > 0 ? (s.pct >= 85 ? 'text-green' : 'text-rose') : 'text-muted') + '">' + (s.d > 0 ? fmtPct(s.pct) : '-') + '</td>' +
+          '</tr>';
+        }).join('');
+
+        renderUnitsTable();
+        renderCharts(trStats, prStats);
+      }
+
+      function renderUnitsTable() {
+        var filtered = getFilteredRecords();
+        var q = (document.getElementById('dashboard-unit-search').value || '').toLowerCase().trim();
+        var units = getAllUnits().filter(function (u) { return u.toLowerCase().indexOf(q) !== -1; });
+
+        document.getElementById('table-units-body').innerHTML = units.map(function (unit, idx) {
+          var list = filtered.filter(function (r) { return r.unit.toLowerCase() === unit.toLowerCase(); });
+          var p = list.reduce(function (a, x) { return a + Number(x.itemPatuh || 0); }, 0);
+          var t = list.reduce(function (a, x) { return a + Number(x.itemTidakPatuh || 0); }, 0);
+          var d = p + t;
+          var pct = d > 0 ? (p / d) * 100 : 0;
+          var stHtml = d === 0
+            ? '<span class="badge badge-gray">Belum Ada Data</span>'
+            : (pct >= 85 ? '<span class="badge badge-green">TERCAPAI (&ge;85%)</span>' : '<span class="badge badge-rose">BELUM TERCAPAI</span>');
+
+          return '<tr>' +
+            '<td class="text-center text-muted">' + (idx + 1) + '</td>' +
+            '<td class="font-bold">' + esc(unit) + '</td>' +
+            '<td class="text-right">' + list.length + '</td>' +
+            '<td class="text-right text-green font-bold">' + p + '</td>' +
+            '<td class="text-right text-rose">' + t + '</td>' +
+            '<td class="text-right font-bold">' + d + '</td>' +
+            '<td class="text-right font-bold">' + (d > 0 ? fmtPct(pct) : '-') + '</td>' +
+            '<td class="text-center">' + stHtml + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderCharts(trStats, prStats) {
+        if (typeof window.Chart === 'undefined') return;
+
+        var c1 = document.getElementById('chart-transmisi');
+        if (c1) {
+          if (charts.transmisi) charts.transmisi.destroy();
+          charts.transmisi = new Chart(c1.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: trStats.map(function (s) { return s.name; }),
+              datasets: [{
+                label: 'Kepatuhan APD (%)',
+                data: trStats.map(function (s) { return Number(s.pct.toFixed(1)); }),
+                backgroundColor: trStats.map(function (s) { return s.pct >= 85 ? '#059669' : '#be123c'; }),
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + '%'; } } } },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+
+        var c2 = document.getElementById('chart-profesi');
+        if (c2) {
+          if (charts.profesi) charts.profesi.destroy();
+          var activePr = prStats.filter(function (s) { return s.audits > 0; });
+          if (activePr.length === 0) activePr = prStats.slice(0, 5);
+          charts.profesi = new Chart(c2.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: activePr.map(function (s) { return s.name; }),
+              datasets: [{
+                label: 'Kepatuhan APD (%)',
+                data: activePr.map(function (s) { return Number(s.pct.toFixed(1)); }),
+                backgroundColor: '#0284c7',
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + '%'; } } } },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+
+        updateUnitChart();
+      }
+
+      function updateUnitChart() {
+        if (typeof window.Chart === 'undefined') return;
+        var c3 = document.getElementById('chart-units');
+        if (!c3) return;
+        var filtered = getFilteredRecords();
+        var mode = document.getElementById('chart-unit-mode').value;
+        var rows = getAllUnits().map(function (u) {
+          var list = filtered.filter(function (r) { return r.unit.toLowerCase() === u.toLowerCase(); });
+          var p = list.reduce(function (a, x) { return a + Number(x.itemPatuh || 0); }, 0);
+          var d = list.reduce(function (a, x) { return a + Number(x.totalDinilai || 0); }, 0);
+          return { unit: u, pct: d > 0 ? (p / d) * 100 : 0, d: d };
+        });
+        if (mode === 'filled') rows = rows.filter(function (r) { return r.d > 0; });
+
+        if (charts.units) charts.units.destroy();
+        charts.units = new Chart(c3.getContext('2d'), {
+          data: {
+            labels: rows.map(function (r) { return r.unit; }),
+            datasets: [
+              {
+                type: 'line', label: 'Target 85%',
+                data: rows.map(function () { return TARGET_APD; }),
+                borderColor: '#be123c', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false
+              },
+              {
+                type: 'bar', label: 'Kepatuhan APD (%)',
+                data: rows.map(function (r) { return Number(r.pct.toFixed(1)); }),
+                backgroundColor: rows.map(function (r) { return r.d === 0 ? '#cbd5e1' : (r.pct >= 85 ? '#059669' : '#f59e0b'); }),
+                borderRadius: 5
+              }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + '%'; } } },
+              x: { ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 25 } }
+            },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      function renderLogTable() {
+        var q = (document.getElementById('log-search-input').value || '').toLowerCase().trim();
+        var stF = document.getElementById('log-filter-status').value || 'ALL';
+        var base = getFilteredRecords();
+
+        var rows = base.filter(function (r) {
+          var matchSt = stF === 'ALL' || r.statusAudit === stF;
+          var matchQ = !q || r.auditor.toLowerCase().indexOf(q) !== -1 || r.auditee.toLowerCase().indexOf(q) !== -1 ||
+            r.unit.toLowerCase().indexOf(q) !== -1 || r.profesi.toLowerCase().indexOf(q) !== -1;
+          return matchSt && matchQ;
+        });
+
+        document.getElementById('log-count-badge').textContent = rows.length;
+        var tbody = document.getElementById('table-log-body');
+        var colSpan = isAdminMode ? 9 : 8;
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="text-center text-muted" style="padding:26px;">Belum ada data observasi APD pada filter ini.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.slice(0, 250).map(function (r) {
+          var adminCell = isAdminMode
+            ? '<td class="text-center"><button type="button" class="btn btn-soft-rose" data-del-id="' + esc(r.id) + '" style="padding:4px 8px;font-size:11px;">Hapus</button></td>'
+            : '';
+          var isPatuh = r.statusAudit === 'Patuh';
+          return '<tr>' +
+            '<td style="white-space:nowrap;">' + esc(r.date) + '</td>' +
+            '<td class="font-bold" style="white-space:nowrap;">' + esc(r.unit) + '</td>' +
+            '<td><div class="font-bold">' + esc(r.auditee) + '</div><div style="font-size:11px;color:#64748b;">' + esc(r.profesi) + '</div></td>' +
+            '<td><span class="badge badge-gray">' + esc(r.transmisi) + '</span></td>' +
+            '<td class="text-center font-bold">' + r.itemPatuh + ' / ' + r.totalDinilai + '</td>' +
+            '<td class="text-center font-bold ' + (r.compliancePct >= 85 ? 'text-green' : 'text-rose') + '">' + fmtPct(r.compliancePct) + '</td>' +
+            '<td class="text-center">' + (isPatuh ? '<span class="badge badge-green">Patuh</span>' : '<span class="badge badge-rose">Tidak Patuh</span>') + '</td>' +
+            '<td><div style="font-size:11.5px;font-weight:600;">' + esc(r.auditor) + '</div><div style="font-size:11px;color:#64748b;">' + esc(r.catatan) + '</div></td>' +
+            adminCell +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderMonthlyView() {
+        var year = document.getElementById('monthly-year-select').value;
+        var unitF = document.getElementById('global-filter-unit').value;
+        var yearRecs = apdRecords.filter(function (r) {
+          return r.date && String(r.date).indexOf(year) === 0 && (unitF === 'ALL' || r.unit === unitF);
+        });
+
+        var totA = 0, totP = 0, totT = 0, totD = 0, totNc = 0;
+        var stats = MONTHS_ID.map(function (mName, mIdx) {
+          var prefix = year + '-' + String(mIdx + 1).padStart(2, '0');
+          var list = yearRecs.filter(function (r) { return String(r.date).indexOf(prefix) === 0; });
+          var p = list.reduce(function (a, x) { return a + Number(x.itemPatuh || 0); }, 0);
+          var t = list.reduce(function (a, x) { return a + Number(x.itemTidakPatuh || 0); }, 0);
+          var d = p + t;
+          var nc = list.filter(function (x) { return x.statusAudit !== 'Patuh'; }).length;
+          var ap = list.length - nc;
+          totA += list.length; totP += p; totT += t; totD += d; totNc += nc;
+          return {
+            monthName: mName, mIdx: mIdx, audits: list.length, p: p, t: t, d: d, nc: nc,
+            pct: d > 0 ? (p / d) * 100 : null,
+            auditPatuhPct: list.length > 0 ? (ap / list.length) * 100 : null
+          };
+        });
+
+        document.getElementById('table-monthly-body').innerHTML = stats.map(function (ms) {
+          var rtlKey = year + '-' + ms.mIdx;
+          var savedRtl = monthlyRtl[rtlKey] || '';
+          return '<tr>' +
+            '<td class="font-bold">' + ms.monthName + ' ' + year + '</td>' +
+            '<td class="text-right">' + ms.audits + '</td>' +
+            '<td class="text-right text-green font-bold">' + ms.p + '</td>' +
+            '<td class="text-right text-rose">' + ms.t + '</td>' +
+            '<td class="text-right font-bold">' + ms.d + '</td>' +
+            '<td class="text-right font-bold ' + (ms.pct !== null ? (ms.pct >= 85 ? 'text-green' : 'text-rose') : 'text-muted') + '">' + (ms.pct !== null ? fmtPct(ms.pct) : '-') + '</td>' +
+            '<td class="text-right text-rose">' + ms.nc + '</td>' +
+            '<td class="text-right">' + (ms.auditPatuhPct !== null ? fmtPct(ms.auditPatuhPct) : '-') + '</td>' +
+            '<td><input type="text" class="input-ctrl rtl-input" data-rtl-key="' + rtlKey + '" value="' + esc(savedRtl) + '" placeholder="Ketik evaluasi / RTL..." style="padding:6px 10px;font-size:12px;" /></td>' +
+          '</tr>';
+        }).join('') +
+        '<tr class="row-total">' +
+          '<td>TOTAL TAHUN ' + year + '</td>' +
+          '<td class="text-right">' + totA + '</td>' +
+          '<td class="text-right">' + totP + '</td>' +
+          '<td class="text-right text-rose">' + totT + '</td>' +
+          '<td class="text-right">' + totD + '</td>' +
+          '<td class="text-right">' + (totD > 0 ? fmtPct((totP / totD) * 100) : '-') + '</td>' +
+          '<td class="text-right text-rose">' + totNc + '</td>' +
+          '<td class="text-right">' + (totA > 0 ? fmtPct(((totA - totNc) / totA) * 100) : '-') + '</td>' +
+          '<td class="text-muted">Rekap Tahunan APD RSD Gunung Jati</td>' +
+        '</tr>';
+
+        if (typeof window.Chart !== 'undefined') {
+          var cm = document.getElementById('chart-monthly-trend');
+          if (cm) {
+            if (charts.monthly) charts.monthly.destroy();
+            charts.monthly = new Chart(cm.getContext('2d'), {
+              data: {
+                labels: MONTHS_ID,
+                datasets: [
+                  {
+                    type: 'line', label: 'Kepatuhan Item APD (%)',
+                    data: stats.map(function (s) { return s.pct !== null ? Number(s.pct.toFixed(1)) : null; }),
+                    borderColor: '#059669', backgroundColor: '#059669', borderWidth: 3, tension: 0.25, spanGaps: true, yAxisID: 'y'
+                  },
+                  {
+                    type: 'bar', label: 'Jumlah Sesi Audit',
+                    data: stats.map(function (s) { return s.audits; }),
+                    backgroundColor: 'rgba(2, 132, 199, 0.25)', borderColor: '#0284c7', borderWidth: 1, borderRadius: 4, yAxisID: 'y1'
+                  }
+                ]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: {
+                  y: { type: 'linear', position: 'left', beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + '%'; } } },
+                  y1: { type: 'linear', position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { precision: 0 } }
+                },
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+              }
+            });
+          }
+        }
+      }
+
+      function renderMasterUnitsTable() {
+        var units = getAllUnits();
+        document.getElementById('master-unit-count').textContent = units.length;
+        document.getElementById('table-master-units-body').innerHTML = units.map(function (u, idx) {
+          var isDef = DEFAULT_UNITS.some(function (x) { return x.toLowerCase() === u.toLowerCase(); });
+          var cnt = apdRecords.filter(function (r) { return r.unit.toLowerCase() === u.toLowerCase(); }).length;
+          return '<tr>' +
+            '<td class="text-center text-muted">' + (idx + 1) + '</td>' +
+            '<td class="font-bold">' + esc(u) + '</td>' +
+            '<td>' + (isDef ? '<span class="badge badge-green">Standar RS</span>' : '<span class="badge badge-amber">Unit Tambahan / Sheet</span>') + '</td>' +
+            '<td class="text-right font-bold">' + cnt + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function exportCSV() {
+        if (apdRecords.length === 0) { showToast('Belum ada data APD untuk diekspor'); return; }
+        var headers = ['No', 'Tanggal', 'Auditor', 'Auditee', 'Profesi', 'Unit/Ruangan', 'Kewaspadaan Transmisi', 'Item Patuh', 'Item Tidak Patuh', 'Total Item Dinilai', 'Kepatuhan (%)', 'Status Audit', 'Catatan'];
+        var lines = [headers.join(',')];
+        apdRecords.forEach(function (r, i) {
+          var row = [i + 1, r.date, r.auditor, r.auditee, r.profesi, r.unit, r.transmisi, r.itemPatuh, r.itemTidakPatuh, r.totalDinilai, Number(r.compliancePct).toFixed(1) + '%', r.statusAudit, r.catatan]
+            .map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; });
+          lines.push(row.join(','));
+        });
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'kepatuhan_apd_rsdgj_' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File CSV Kepatuhan APD berhasil diunduh');
+      }
+
+      function backupJSON() {
+        var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), apdRecords: apdRecords, customUnits: customUnits, monthlyRtl: monthlyRtl }, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'backup_apd_rsdgj_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON APD berhasil diunduh');
+      }
+
+      function restoreJSON(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var p = JSON.parse(ev.target.result);
+            if (Array.isArray(p.apdRecords)) {
+              apdRecords = p.apdRecords;
+              customUnits = Array.isArray(p.customUnits) ? p.customUnits : customUnits;
+              monthlyRtl = p.monthlyRtl || monthlyRtl;
+              safeWrite('rsdgj_apd_records_v1', apdRecords);
+              safeWrite('rsdgj_apd_custom_units_v1', customUnits);
+              safeWrite('rsdgj_apd_monthly_rtl_v1', monthlyRtl);
+              syncUnitDropdowns();
+              refreshAllViews();
+              showToast('Backup JSON berhasil dipulihkan (' + apdRecords.length + ' sesi)');
+            }
+          } catch (err) { showToast('Format file JSON tidak valid'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+        document.getElementById(tabId).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+        });
+        refreshAllViews();
+      }
+
+      function refreshAllViews() {
+        renderDashboard();
+        renderLogTable();
+        renderMonthlyView();
+        renderMasterUnitsTable();
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('apd-date').value = new Date().toISOString().slice(0, 10);
+        syncUnitDropdowns();
+        renderChecklistUI();
+        updateGasBadge(gasApdUrl ? 'connected' : 'error');
+
+        document.getElementById('apd-checklist-container').addEventListener('change', function (e) {
+          if (e.target && e.target.type === 'radio') {
+            var k = e.target.name.replace('apd_', '');
+            itemSelections[k] = e.target.value;
+            renderChecklistUI();
+          }
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+        });
+
+        document.getElementById('apd-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var c = calcChecklistCounts();
+          if (c.total === 0) {
+            showToast('Pilih minimal 1 item APD yang dinilai!');
+            return;
+          }
+
+          var newRec = {
+            id: 'apd-' + Date.now(),
+            synced: false,
+            date: document.getElementById('apd-date').value,
+            auditor: document.getElementById('apd-auditor').value.trim(),
+            auditee: document.getElementById('apd-auditee').value.trim(),
+            profesi: document.getElementById('apd-profesi').value,
+            unit: document.getElementById('apd-unit').value,
+            tindakan: document.getElementById('apd-tindakan').value.trim(),
+            transmisi: document.getElementById('apd-transmisi').value,
+            items: Object.assign({}, itemSelections),
+            itemPatuh: c.patuh,
+            itemTidakPatuh: c.tidak,
+            totalDinilai: c.total,
+            compliancePct: c.pct,
+            statusAudit: c.tidak === 0 ? 'Patuh' : 'Tidak Patuh',
+            catatan: document.getElementById('apd-catatan').value.trim()
+          };
+
+          apdRecords.unshift(newRec);
+          safeWrite('rsdgj_apd_records_v1', apdRecords);
+
+          document.getElementById('apd-auditee').value = '';
+          document.getElementById('apd-tindakan').value = '';
+          document.getElementById('apd-catatan').value = '';
+          itemSelections = {};
+          renderChecklistUI();
+          refreshAllViews();
+          pushToGas(newRec);
+        });
+
+        document.getElementById('btn-reset-form').addEventListener('click', function () {
+          document.getElementById('apd-auditee').value = '';
+          document.getElementById('apd-tindakan').value = '';
+          document.getElementById('apd-catatan').value = '';
+          itemSelections = {};
+          renderChecklistUI();
+        });
+
+        // Modal URL GAS
+        function openGasModal() {
+          document.getElementById('gas-url-input').value = gasApdUrl;
+          document.getElementById('gas-config-modal').classList.remove('hidden');
+        }
+        document.getElementById('btn-config-gas').addEventListener('click', openGasModal);
+        document.getElementById('btn-open-gas-banner').addEventListener('click', openGasModal);
+        document.getElementById('btn-cancel-gas').addEventListener('click', function () {
+          document.getElementById('gas-config-modal').classList.add('hidden');
+        });
+        document.getElementById('gas-config-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          gasApdUrl = document.getElementById('gas-url-input').value.trim();
+          localStorage.setItem('rsdgj_apd_gas_url_v1', gasApdUrl);
+          document.getElementById('gas-config-modal').classList.add('hidden');
+          updateGasBadge('connecting');
+          pullFromGas(true);
+        });
+
+        // Admin mode
+        document.getElementById('secret-admin-trigger').addEventListener('click', function () {
+          secretTapCount++;
+          clearTimeout(secretTapTimer);
+          secretTapTimer = setTimeout(function () { secretTapCount = 0; }, 2000);
+          if (secretTapCount >= 5) {
+            secretTapCount = 0;
+            if (!isAdminMode) {
+              document.getElementById('admin-pin-input').value = '';
+              document.getElementById('admin-pin-modal').classList.remove('hidden');
+            }
+          }
+        });
+        document.getElementById('btn-cancel-pin').addEventListener('click', function () {
+          document.getElementById('admin-pin-modal').classList.add('hidden');
+        });
+        document.getElementById('admin-pin-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (document.getElementById('admin-pin-input').value.trim() === ADMIN_PIN) {
+            isAdminMode = true;
+            document.getElementById('admin-pin-modal').classList.add('hidden');
+            document.getElementById('btn-admin-lock').classList.remove('hidden');
+            document.getElementById('th-log-action').classList.remove('hidden');
+            renderLogTable();
+            showToast('Mode Admin APD AKTIF');
+          } else {
+            showToast('PIN Admin salah!');
+          }
+        });
+        document.getElementById('btn-admin-lock').addEventListener('click', function () {
+          isAdminMode = false;
+          document.getElementById('btn-admin-lock').classList.add('hidden');
+          document.getElementById('th-log-action').classList.add('hidden');
+          renderLogTable();
+          showToast('Mode Admin dikunci kembali');
+        });
+
+        document.getElementById('table-log-body').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-del-id]');
+          if (!btn || !isAdminMode) return;
+          if (!window.confirm('Hapus data observasi APD ini dari daftar lokal?')) return;
+          var id = btn.getAttribute('data-del-id');
+          apdRecords = apdRecords.filter(function (r) { return r.id !== id; });
+          safeWrite('rsdgj_apd_records_v1', apdRecords);
+          refreshAllViews();
+          showToast('Data dihapus dari daftar');
+        });
+
+        document.getElementById('btn-sync-now').addEventListener('click', function () { pullFromGas(true); });
+        document.getElementById('btn-goto-input-banner').addEventListener('click', function () { switchTab('tab-input'); });
+        document.getElementById('btn-offline-queue').addEventListener('click', function () { syncOfflineQueue(true); });
+        document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+        document.getElementById('btn-backup-json').addEventListener('click', backupJSON);
+        document.getElementById('input-restore-json').addEventListener('change', restoreJSON);
+        document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+
+        document.getElementById('global-filter-year').addEventListener('change', refreshAllViews);
+        document.getElementById('global-filter-unit').addEventListener('change', refreshAllViews);
+        document.getElementById('chart-unit-mode').addEventListener('change', updateUnitChart);
+        document.getElementById('dashboard-unit-search').addEventListener('input', renderUnitsTable);
+        document.getElementById('log-search-input').addEventListener('input', renderLogTable);
+        document.getElementById('log-filter-status').addEventListener('change', renderLogTable);
+        document.getElementById('monthly-year-select').addEventListener('change', renderMonthlyView);
+
+        document.getElementById('table-monthly-body').addEventListener('change', function (e) {
+          if (e.target.classList.contains('rtl-input')) {
+            monthlyRtl[e.target.getAttribute('data-rtl-key')] = e.target.value;
+            safeWrite('rsdgj_apd_monthly_rtl_v1', monthlyRtl);
+            showToast('Catatan Evaluasi / RTL tersimpan');
+          }
+        });
+
+        document.getElementById('form-add-unit').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inp = document.getElementById('new-unit-name');
+          var nm = inp.value.trim().toUpperCase();
+          if (!nm) return;
+          if (getAllUnits().some(function (x) { return x.toLowerCase() === nm.toLowerCase(); })) { showToast('Unit sudah terdaftar'); return; }
+          customUnits.push(nm);
+          safeWrite('rsdgj_apd_custom_units_v1', customUnits);
+          inp.value = '';
+          syncUnitDropdowns();
+          refreshAllViews();
+          showToast('Unit "' + nm + '" ditambahkan');
+        });
+
+        refreshAllViews();
+        if (gasApdUrl) pullFromGas(false);
+      });
+    })();
+  </script>
+</body>
+</html>

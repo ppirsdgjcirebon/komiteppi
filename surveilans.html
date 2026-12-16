@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Surveilans HAIs & PPI — RSD Gunung Jati</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --emerald-950: #022c22;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --teal-800: #115e59;
+      --amber-100: #fef3c7;
+      --amber-800: #92400e;
+      --rose-100: #ffe4e6;
+      --rose-700: #be123c;
+      --sky-100: #e0f2fe;
+      --sky-800: #075985;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 55%, var(--teal-800) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .container { max-width: 1340px; width: 100%; margin: 0 auto; padding: 0 16px; }
+    .header-inner { padding: 20px 0 16px; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .brand-group { display: flex; align-items: flex-start; gap: 14px; max-width: 780px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .pill-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
+    .pill-ppi { background: rgba(16, 185, 129, 0.28); color: #d1fae5; border: 1px solid rgba(110, 231, 183, 0.35); text-transform: uppercase; user-select: none; cursor: pointer; }
+    .pill-sync-ok { background: rgba(52, 211, 153, 0.22); color: #ecfdf5; border: 1px solid rgba(167, 243, 208, 0.4); }
+    .pill-sync-busy { background: rgba(56, 189, 248, 0.25); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.45); }
+    .pill-sync-warn { background: rgba(251, 191, 36, 0.25); color: #fef3c7; border: 1px solid rgba(253, 224, 71, 0.45); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; display: inline-block; }
+
+    .app-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+    @media (min-width: 640px) { .app-title { font-size: 1.45rem; } }
+    .app-subtitle { font-size: 0.8rem; color: #d1fae5; margin-top: 4px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn-sync { background: #34d399; color: #022c22; }
+    .btn-sync:hover { background: #6ee7b7; }
+    .btn-excel { background: #fde68a; color: #78350f; }
+    .btn-excel:hover { background: #fcd34d; }
+    .btn-queue { background: #fbbf24; color: #1e293b; }
+    .btn-admin-on { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
+    .btn-glass { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-white { background: #ffffff; color: var(--emerald-900); }
+    .btn-primary { background: var(--emerald-700); color: #ffffff; padding: 10px 18px; font-size: 13px; }
+    .btn-primary:hover { background: var(--emerald-800); }
+    .btn-outline { background: #ffffff; color: var(--text-main); border-color: var(--border-strong); padding: 9px 14px; font-size: 13px; }
+    .btn-soft-rose { background: #fff1f2; color: var(--rose-700); border-color: #fecdd3; }
+
+    .nav-bar {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .tab-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      border: none; cursor: pointer; background: transparent; color: #d1fae5; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .tab-btn.active { background: #ffffff; color: var(--emerald-900); box-shadow: var(--shadow-sm); }
+
+    .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-box {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px; padding: 5px 10px; font-size: 12px;
+    }
+    .filter-box span { color: #a7f3d0; font-weight: 600; }
+    .filter-box select { background: transparent; color: #ffffff; font-weight: 700; font-size: 12px; border: none; outline: none; cursor: pointer; max-width: 185px; }
+    .filter-box select option { color: var(--text-main); background: #ffffff; }
+
+    .main-content { flex: 1; padding: 22px 0 40px; }
+    .tab-panel { display: none; flex-direction: column; gap: 20px; }
+    .tab-panel.active { display: flex; }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .card-pad { padding: 18px 20px; }
+    .card-header { padding: 14px 20px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-header-emerald { background: var(--emerald-900); color: #ffffff; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .card-sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+    .grid-6 { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 14px; }
+    @media (min-width: 640px) { .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1280px) { .grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 18px; }
+    @media (min-width: 1024px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 16px 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-light); }
+    .kpi-value { font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin-top: 6px; line-height: 1.1; }
+    .kpi-letter { width: 34px; height: 34px; border-radius: 10px; background: var(--emerald-50); color: var(--emerald-700); font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kpi-footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-muted); }
+
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-green { background: var(--emerald-100); color: var(--emerald-800); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-800); }
+    .badge-rose { background: var(--rose-100); color: var(--rose-700); }
+    .badge-sky { background: var(--sky-100); color: var(--sky-800); }
+    .badge-gray { background: #f1f5f9; color: #475569; }
+
+    .chart-wrap { position: relative; height: 255px; width: 100%; }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    .table-scroll-tall { max-height: 540px; overflow-y: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    thead th { background: var(--emerald-900); color: #ffffff; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 10px 11px; white-space: nowrap; }
+    .sticky-head thead th { position: sticky; top: 0; z-index: 5; }
+    tbody td { padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+    tbody tr:hover { background: #f8fafc; }
+    .row-total td { background: #ecfdf5; font-weight: 800; border-top: 2px solid #a7f3d0; }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .font-bold { font-weight: 700; }
+    .text-green { color: var(--emerald-700); }
+    .text-rose { color: var(--rose-700); }
+    .text-muted { color: var(--text-light); }
+
+    .form-section-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--emerald-900); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .form-grid-6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 768px) { .form-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .form-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+    .form-grid-5 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 768px) { .form-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+    .form-grid-4 { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 640px) { .form-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .form-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .field-label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .input-ctrl { width: 100%; padding: 8px 11px; font-size: 13px; border: 1px solid var(--border-strong); border-radius: 10px; background: #ffffff; color: var(--text-main); outline: none; }
+    .input-ctrl:focus { border-color: var(--emerald-600); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+
+    .alert-banner { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { background: #ffffff; border-radius: 16px; max-width: 440px; width: 100%; padding: 22px; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25); border: 1px solid var(--border); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 999; background: #0f172a; color: #ffffff;
+      padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); border: 1px solid #334155;
+      display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+    .app-footer { background: #ffffff; border-top: 1px solid var(--border); padding: 16px; text-align: center; font-size: 12px; color: var(--text-light); }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+    @media print { .no-print { display: none !important; } body { background: #ffffff; } }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span style="width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+    <span id="toast-msg">Data berhasil disimpan</span>
+  </div>
+
+  <!-- Modal Pengaturan URL Apps Script Surveilans -->
+  <div id="gas-config-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="font-size:16px;font-weight:800;color:var(--emerald-900);margin-bottom:4px;">Koneksi Web App Google Apps Script Surveilans</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">Tempel URL Web App Google Apps Script dari spreadsheet <strong>Dashboard Surveilans PPI RSD Gunung Jati</strong> agar entri harian unit tersinkronisasi dua arah.</p>
+      <form id="gas-config-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label class="field-label" for="gas-url-input">URL Web App (https://script.google.com/macros/s/.../exec)</label>
+          <input type="url" id="gas-url-input" class="input-ctrl" placeholder="https://script.google.com/macros/s/.../exec" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" id="btn-cancel-gas" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan &amp; Sinkronkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal PIN Admin -->
+  <div id="admin-pin-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size:16px;font-weight:800;color:var(--emerald-900);margin-bottom:4px;">Verifikasi Admin Komite PPI</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">Masukkan PIN Admin Komite PPI untuk membuka hak akses hapus/reset data surveilans.</p>
+      <form id="admin-pin-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label class="field-label" for="admin-pin-input">PIN Admin</label>
+          <input type="password" id="admin-pin-input" class="input-ctrl" inputmode="numeric" maxlength="10" placeholder="Masukkan PIN..." required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" id="btn-cancel-pin" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Buka Akses Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <input type="file" id="excel-file-input" accept=".xlsx,.xls" class="hidden" />
+
+  <!-- HEADER UTAMA -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="26" height="26" fill="none" stroke="#a7f3d0" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h2l2.5-7 4 12 3-8 2.5 3H21" />
+            </svg>
+          </div>
+          <div>
+            <div class="badge-row">
+              <span id="secret-admin-trigger" class="pill-badge pill-ppi">Komite PPI</span>
+              <span id="gas-status-badge" class="pill-badge pill-sync-warn">
+                <span id="gas-status-dot" class="status-dot" style="background:#fcd34d;"></span>
+                <span id="gas-status-text">Mode Lokal / Import Excel</span>
+              </span>
+              <span id="last-sync-text" style="font-size:11px;color:#a7f3d0;"></span>
+            </div>
+            <h1 class="app-title">DASHBOARD SURVEILANS HAIs &amp; PPI — RSD GUNUNG JATI</h1>
+            <p class="app-subtitle">
+              Surveilans Aktif Infeksi Terkait Pelayanan Kesehatan (IADP, ISK, VAP, IDO, HAP, Plebitis &amp; Dekubitus) &bull; Permenkes No. 27/2017 &amp; STARKES
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions no-print">
+          <button type="button" id="btn-admin-lock" class="btn btn-admin-on hidden">Mode Admin: AKTIF (Kunci)</button>
+          <button type="button" id="btn-import-excel" class="btn btn-excel">Import Excel (.xlsx)</button>
+          <button type="button" id="btn-config-gas" class="btn btn-glass">Atur URL Sheets</button>
+          <button type="button" id="btn-sync-now" class="btn btn-sync">
+            <svg id="sync-spinner" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Sinkronkan
+          </button>
+          <button type="button" id="btn-retry-queue" class="btn btn-queue hidden">Kirim Antrean (<span id="queue-count">0</span>)</button>
+          <button type="button" id="btn-print" class="btn btn-white">Cetak PDF</button>
+        </div>
+      </div>
+
+      <!-- NAVIGASI 4 TAB & FILTER GLOBAL -->
+      <div class="nav-bar no-print">
+        <nav class="tab-list" role="tablist">
+          <button type="button" class="tab-btn" data-tab="tab-dashboard">1. Dashboard HAIs &amp; PPI</button>
+          <button type="button" class="tab-btn" data-tab="tab-rekap">2. Rekapitulasi 34 Unit</button>
+          <button type="button" class="tab-btn active" data-tab="tab-input">3. Input Harian &amp; Data</button>
+          <button type="button" class="tab-btn" data-tab="tab-ref">4. Panduan &amp; Master Unit</button>
+        </nav>
+
+        <div class="filter-group">
+          <div class="filter-box">
+            <span>Unit:</span>
+            <select id="filter-unit" aria-label="Filter Unit"></select>
+          </div>
+          <div class="filter-box">
+            <span>Indikator:</span>
+            <select id="filter-indicator" aria-label="Filter Indikator">
+              <option value="IADP">IADP (/1.000 CVL+CDL)</option>
+              <option value="ISK">ISK (/1.000 UC)</option>
+              <option value="VAP">VAP (/1.000 ETT)</option>
+              <option value="IDO">IDO (/100 Operasi)</option>
+              <option value="HAP">HAP (/1.000 Pasien-Hari)</option>
+              <option value="PLEBITIS" selected>PLEBITIS (/1.000 IVL)</option>
+              <option value="DEKUBITUS">DEKUBITUS (/100 Tirah Baring)</option>
+            </select>
+          </div>
+          <div class="filter-box">
+            <span>Bulan:</span>
+            <select id="filter-month" aria-label="Filter Bulan">
+              <option value="ALL">Semua Bulan</option>
+              <option value="01" selected>Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div class="filter-box">
+            <span>Tahun:</span>
+            <select id="filter-year" aria-label="Filter Tahun">
+              <option value="2027" selected>2027</option>
+              <option value="2026">2026</option>
+              <option value="ALL">Semua</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="container main-content">
+
+    <!-- TAB 1: DASHBOARD SURVEILANS HAIs & PPI -->
+    <section id="tab-dashboard" class="tab-panel">
+
+      <div id="empty-alert-banner" class="alert-banner no-print">
+        <div>
+          <strong style="font-size:13.5px;color:#78350f;">Siap Memuat Data Workbook Surveilans PPI RSD Gunung Jati</strong>
+          <p style="font-size:12px;color:#92400e;margin-top:2px;">Klik <strong>Import Excel (.xlsx)</strong> untuk membaca langsung file <em>Dashboard_Surveilans_PPI_RSD_Gunung_Jati READY.xlsx</em> (34 unit), isi entri harian pada Tab 3, atau hubungkan ke Google Sheets.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-import-banner" class="btn btn-excel">Import File Excel (.xlsx)</button>
+          <button type="button" id="btn-goto-input-banner" class="btn btn-primary">+ Input Surveilans Harian</button>
+        </div>
+      </div>
+
+      <!-- 6 KARTU KPI UTAMA -->
+      <div class="grid-6">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Pasien-Hari</div>
+                <div id="kpi-pasien-hari" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-letter">PH</div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span id="kpi-period-label">Januari 2027</span>
+            <span id="kpi-unit-badge" class="badge badge-sky">SEMUA UNIT</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Kasus <span id="kpi-ind-name-1">PLEBITIS</span></div>
+                <div id="kpi-kasus" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-letter">KS</div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span>Numerator aktif</span>
+            <span id="kpi-kasus-badge" class="badge badge-green">0 Kasus</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Penyebut Indikator</div>
+                <div id="kpi-penyebut" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-letter">DN</div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span id="kpi-penyebut-desc">Hari pemasangan IVL</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Angka Kejadian</div>
+                <div id="kpi-rate" class="kpi-value">0,00</div>
+              </div>
+              <div class="kpi-letter">‰/%</div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span id="kpi-satuan">per 1.000 hari IVL</span>
+            <span id="kpi-rate-badge" class="badge badge-gray">Nihil</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Unit Dengan Kasus</div>
+                <div id="kpi-unit-kasus" class="kpi-value">0</div>
+              </div>
+              <div class="kpi-letter">UN</div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span>Dari 34 unit pelayanan</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Unit Lengkap Input</div>
+                <div id="kpi-unit-lengkap" class="kpi-value">0 / 34</div>
+              </div>
+              <div class="kpi-letter">OK</div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span id="kpi-belum-lengkap-txt">34 unit belum lengkap</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RINGKASAN SELURUH 7 INDIKATOR HAIs -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Ringkasan Seluruh Indikator HAIs &amp; PPI</div>
+            <div class="card-sub">Perhitungan otomatis numerator, denominator, dan angka kejadian sesuai standar Permenkes No. 27 Tahun 2017</div>
+          </div>
+          <span id="summary-active-context" class="badge badge-green">Unit Aktif: SEMUA UNIT</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Indikator</th>
+                <th>Deskripsi Infeksi / Kejadian</th>
+                <th class="text-right">Jumlah Kasus</th>
+                <th class="text-right">Penyebut (Denominator)</th>
+                <th class="text-center">Faktor Pengali</th>
+                <th class="text-right">Angka Kejadian</th>
+                <th>Satuan Pelaporan</th>
+                <th class="text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-indicators-summary"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GRAFIK HARIAN & PERBANDINGAN INDIKATOR -->
+      <div class="grid-2">
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Tren Kasus Harian: <span id="chart-daily-title">PLEBITIS</span></div>
+            <div class="card-sub">Distribusi kasus harian tanggal 1 – 31 pada unit &amp; periode terpilih</div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-daily"></canvas></div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Distribusi Derajat Plebitis (Grade I – Grade V)</div>
+            <div class="card-sub">Klasifikasi derajat keparahan flebitis sesuai skala VIP / Visual Infusion Phlebitis</div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-plebitis"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Perbandingan Angka Kejadian Seluruh Indikator HAIs</div>
+            <div class="card-sub">Rate terstandar (per 1.000 hari alat atau per 100 tindakan/berisiko)</div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-rates"></canvas></div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="margin-bottom:12px;">
+            <div class="card-title">Top 10 Unit Berdasarkan Kasus Indikator Aktif (<span id="chart-top-unit-ind">PLEBITIS</span>)</div>
+            <div class="card-sub">Peringkat unit dengan jumlah temuan kasus tertinggi pada periode terpilih</div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-top-units"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REKAPITULASI 34 UNIT -->
+    <section id="tab-rekap" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rekapitulasi Surveilans HAIs &amp; PPI Seluruh 34 Unit Pelayanan</div>
+            <div class="card-sub">Selaras dengan sheet <strong>REKAP</strong> pada workbook <em>Dashboard_Surveilans_PPI_RSD_Gunung_Jati READY.xlsx</em></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <input type="text" id="rekap-search" class="input-ctrl" style="width:200px;padding:6px 10px;font-size:12px;" placeholder="Cari nama unit..." />
+            <select id="rekap-status-filter" class="input-ctrl" style="width:170px;padding:6px 10px;font-size:12px;">
+              <option value="ALL">Semua Status Input</option>
+              <option value="LENGKAP">Lengkap</option>
+              <option value="BELUM LENGKAP">Belum Lengkap</option>
+              <option value="BELUM DIISI">Belum Diisi</option>
+            </select>
+            <button type="button" id="btn-export-rekap-csv" class="btn btn-outline" style="padding:6px 12px;font-size:12px;">Ekspor CSV Rekap</button>
+          </div>
+        </div>
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center">No</th>
+                <th>Unit Pelayanan</th>
+                <th class="text-right">Pasien-Hari</th>
+                <th class="text-right">IVL</th>
+                <th class="text-right">CVL</th>
+                <th class="text-right">CDL</th>
+                <th class="text-right">UC</th>
+                <th class="text-right">ETT</th>
+                <th class="text-right">OP</th>
+                <th class="text-right">IADP</th>
+                <th class="text-right">Rate IADP</th>
+                <th class="text-right">ISK</th>
+                <th class="text-right">Rate ISK</th>
+                <th class="text-right">VAP</th>
+                <th class="text-right">Rate VAP</th>
+                <th class="text-right">IDO</th>
+                <th class="text-right">Rate IDO</th>
+                <th class="text-right">HAP</th>
+                <th class="text-right">Rate HAP</th>
+                <th class="text-right">Pleb I</th>
+                <th class="text-right">Pleb II</th>
+                <th class="text-right">Pleb III</th>
+                <th class="text-right">Pleb IV</th>
+                <th class="text-right">Pleb V</th>
+                <th class="text-right">Tirah Baring</th>
+                <th class="text-right">Dekubitus</th>
+                <th class="text-right">Kultur</th>
+                <th class="text-right">Pasien GV</th>
+                <th class="text-right">Alat GV</th>
+                <th>Status Input</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-rekap-34"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INPUT HARIAN UNIT & IMPORT/EKSPOR DATA -->
+    <section id="tab-input" class="tab-panel active">
+      <div class="card">
+        <div class="card-header-emerald">
+          <div>
+            <div style="font-size:16px;font-weight:800;">Formulir Input Surveilans Harian Unit — RSD Gunung Jati</div>
+            <div style="font-size:12px;color:#d1fae5;margin-top:2px;">Struktur identik dengan 34 tab formulir unit pada Excel Surveilans PPI (otomatis memperbarui Rekap &amp; Dashboard)</div>
+          </div>
+          <span class="badge badge-green">PMK No. 27/2017</span>
+        </div>
+
+        <form id="surv-form" class="card-pad" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="form-grid-4">
+            <div>
+              <label class="field-label" for="inp-unit">Unit / Ruangan *</label>
+              <select id="inp-unit" class="input-ctrl" required></select>
+            </div>
+            <div>
+              <label class="field-label" for="inp-date">Tanggal Surveilans *</label>
+              <input type="date" id="inp-date" class="input-ctrl" required />
+            </div>
+            <div>
+              <label class="field-label" for="inp-pasien">Jumlah Pasien (Pasien-Hari) *</label>
+              <input type="number" id="inp-pasien" class="input-ctrl" min="0" value="0" required />
+            </div>
+            <div>
+              <label class="field-label" for="inp-kultur">Jumlah Hasil Kultur</label>
+              <input type="number" id="inp-kultur" class="input-ctrl" min="0" value="0" />
+            </div>
+          </div>
+
+          <div>
+            <div class="form-section-title">1. Paparan Alat &amp; Tindakan Operasi (Denominator)</div>
+            <div class="form-grid-6">
+              <div>
+                <label class="field-label" for="inp-ivl">Hari IVL (Infus Perifer)</label>
+                <input type="number" id="inp-ivl" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-cvl">Hari CVL (Vena Sentral)</label>
+                <input type="number" id="inp-cvl" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-cdl">Hari CDL (Hemodialisis)</label>
+                <input type="number" id="inp-cdl" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-uc">Hari UC (Kateter Urine)</label>
+                <input type="number" id="inp-uc" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-ett">Hari ETT (Ventilator)</label>
+                <input type="number" id="inp-ett" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-op">Jumlah Tindakan Operasi (OP)</label>
+                <input type="number" id="inp-op" class="input-ctrl" min="0" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="form-section-title">2. Kasus Infeksi Rumah Sakit / HAIs (Numerator Utama)</div>
+            <div class="form-grid-5">
+              <div>
+                <label class="field-label" for="inp-iadp">Kasus IADP</label>
+                <input type="number" id="inp-iadp" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-isk">Kasus ISK</label>
+                <input type="number" id="inp-isk" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-vap">Kasus VAP</label>
+                <input type="number" id="inp-vap" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-ido">Kasus IDO</label>
+                <input type="number" id="inp-ido" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-hap">Kasus HAP</label>
+                <input type="number" id="inp-hap" class="input-ctrl" min="0" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="form-section-title">3. Kasus Plebitis Berdasarkan Derajat (Grade I – Grade V)</div>
+            <div class="form-grid-5">
+              <div>
+                <label class="field-label" for="inp-pleb1">Plebitis Grade I</label>
+                <input type="number" id="inp-pleb1" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-pleb2">Plebitis Grade II</label>
+                <input type="number" id="inp-pleb2" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-pleb3">Plebitis Grade III</label>
+                <input type="number" id="inp-pleb3" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-pleb4">Plebitis Grade IV</label>
+                <input type="number" id="inp-pleb4" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-pleb5">Plebitis Grade V</label>
+                <input type="number" id="inp-pleb5" class="input-ctrl" min="0" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="form-section-title">4. Surveilans Lain &amp; Keterangan Klinis</div>
+            <div class="form-grid-6">
+              <div>
+                <label class="field-label" for="inp-tirah">Tirah Baring (Hari)</label>
+                <input type="number" id="inp-tirah" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-dekubitus">Kasus Dekubitus</label>
+                <input type="number" id="inp-dekubitus" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-pasien-gv">Pasien yang GV</label>
+                <input type="number" id="inp-pasien-gv" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-alat-gv">Alat GV</label>
+                <input type="number" id="inp-alat-gv" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-cpap">CPAP (Khusus Neo/Bayi)</label>
+                <input type="number" id="inp-cpap" class="input-ctrl" min="0" value="0" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-ket">Keterangan Kasus / Kultur</label>
+                <input type="text" id="inp-ket" class="input-ctrl" placeholder="Inisial/isolat/catatan..." />
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--border);">
+            <span style="font-size:12px;color:var(--text-muted);">Jika unit &amp; tanggal yang sama sudah ada, data akan diperbarui (upsert).</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="reset" class="btn btn-outline">Reset Angka</button>
+              <button type="submit" class="btn btn-primary">Simpan Data Harian Unit</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- LOG ENTRI HARIAN & MANAJEMEN DATA -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Log Entri Surveilans Harian (<span id="log-count-badge">0</span> Baris)</div>
+            <div class="card-sub">Data dari import workbook Excel, input form web, maupun sinkronisasi Google Sheets</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-import-excel-2" class="btn btn-excel" style="padding:7px 12px;">Import Excel (.xlsx)</button>
+            <button type="button" id="btn-export-csv" class="btn btn-outline" style="padding:7px 12px;font-size:12px;">Ekspor CSV</button>
+            <button type="button" id="btn-export-json" class="btn btn-outline" style="padding:7px 12px;font-size:12px;">Backup JSON</button>
+            <label class="btn btn-outline" style="padding:7px 12px;font-size:12px;cursor:pointer;">
+              Restore JSON
+              <input type="file" id="import-json-input" accept=".json" style="display:none;" />
+            </label>
+            <button type="button" id="btn-clear-all-admin" class="btn btn-soft-rose hidden" style="padding:7px 12px;font-size:12px;">Kosongkan Semua Data</button>
+          </div>
+        </div>
+        <div class="table-scroll table-scroll-tall sticky-head">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Unit</th>
+                <th class="text-right">Pasien</th>
+                <th class="text-right">IVL</th>
+                <th class="text-right">CVL+CDL</th>
+                <th class="text-right">UC</th>
+                <th class="text-right">ETT</th>
+                <th class="text-right">OP</th>
+                <th class="text-right">IADP</th>
+                <th class="text-right">ISK</th>
+                <th class="text-right">VAP</th>
+                <th class="text-right">IDO</th>
+                <th class="text-right">HAP</th>
+                <th class="text-right">Plebitis</th>
+                <th class="text-right">Dekubitus</th>
+                <th>Keterangan</th>
+                <th id="th-aksi-admin" class="text-center hidden">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-daily-log"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PANDUAN INDIKATOR HAIs & MASTER 34 UNIT -->
+    <section id="tab-ref" class="tab-panel">
+      <div class="card card-pad">
+        <div class="card-title" style="margin-bottom:4px;">1. Definisi Operasional &amp; Rumus Perhitungan Indikator Surveilans HAIs (PMK No. 27/2017)</div>
+        <div class="card-sub" style="margin-bottom:14px;">Acuan baku perhitungan numerator, denominator, dan faktor pengali pada Komite PPI RSD Gunung Jati</div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Indikator</th>
+                <th>Numerator (Kasus)</th>
+                <th>Denominator (Penyebut)</th>
+                <th class="text-center">Faktor</th>
+                <th>Satuan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">IADP (Infeksi Aliran Darah Primer)</td>
+                <td>Jumlah kasus IADP</td>
+                <td>Jumlah hari pemasangan kateter vena sentral (CVL + CDL)</td>
+                <td class="text-center font-bold">1.000</td>
+                <td>per 1.000 hari CVL/CDL</td>
+              </tr>
+              <tr>
+                <td class="font-bold">ISK (Infeksi Saluran Kemih)</td>
+                <td>Jumlah kasus ISK terkait kateter</td>
+                <td>Jumlah hari pemasangan kateter urine menetap (UC)</td>
+                <td class="text-center font-bold">1.000</td>
+                <td>per 1.000 hari UC</td>
+              </tr>
+              <tr>
+                <td class="font-bold">VAP (Ventilator Associated Pneumonia)</td>
+                <td>Jumlah kasus VAP</td>
+                <td>Jumlah hari pemasangan ventilator / ETT</td>
+                <td class="text-center font-bold">1.000</td>
+                <td>per 1.000 hari ETT</td>
+              </tr>
+              <tr>
+                <td class="font-bold">IDO (Infeksi Daerah Operasi)</td>
+                <td>Jumlah kasus IDO</td>
+                <td>Jumlah tindakan operasi (OP)</td>
+                <td class="text-center font-bold">100</td>
+                <td>per 100 operasi</td>
+              </tr>
+              <tr>
+                <td class="font-bold">HAP (Hospital Acquired Pneumonia)</td>
+                <td>Jumlah kasus HAP (non-ventilator)</td>
+                <td>Jumlah hari rawat pasien (Pasien-Hari)</td>
+                <td class="text-center font-bold">1.000</td>
+                <td>per 1.000 pasien-hari</td>
+              </tr>
+              <tr>
+                <td class="font-bold">PLEBITIS (Grade I – Grade V)</td>
+                <td>Jumlah kejadian plebitis seluruh derajat (I + II + III + IV + V)</td>
+                <td>Jumlah hari pemasangan infus intravena perifer (IVL)</td>
+                <td class="text-center font-bold">1.000</td>
+                <td>per 1.000 hari IVL</td>
+              </tr>
+              <tr>
+                <td class="font-bold">DEKUBITUS (Luka Tekan)</td>
+                <td>Jumlah kasus dekubitus baru selama perawatan</td>
+                <td>Jumlah hari pasien tirah baring berisiko</td>
+                <td class="text-center font-bold">100</td>
+                <td>per 100 hari tirah baring</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-title" style="margin-bottom:4px;">2. Pemetaan Master 34 Unit Pelayanan &amp; Nama Sheet Excel</div>
+        <div class="card-sub" style="margin-bottom:14px;">Daftar resmi 34 unit sesuai sheet <strong>PENGATURAN</strong> workbook Surveilans PPI RSD Gunung Jati</div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:60px;">No</th>
+                <th>Nama Unit di Rekap &amp; Dashboard</th>
+                <th>Nama Tab Sheet Excel</th>
+                <th class="text-right">Total Hari Terinput</th>
+                <th class="text-right">Total Pasien-Hari</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-master-units"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    Komite Pencegahan dan Pengendalian Infeksi (PPI) — <strong>RSD Gunung Jati Kota Cirebon</strong> &bull; Surveilans Aktif HAIs &amp; PPI (Permenkes RI No. 27/2017)
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var ADMIN_PIN = '2027';
+
+      // Master 34 Unit sesuai sheet PENGATURAN Dashboard_Surveilans_PPI_RSD_Gunung_Jati READY.xlsx
+      var UNIT_MAP = [
+        { sheet: 'Arya Kemuning', name: 'ARYA KEMUNING' },
+        { sheet: 'ANSA', name: 'ANSA' },
+        { sheet: 'Cakrabuana Lt 1', name: 'CAKRABUANA Lt 1' },
+        { sheet: 'Cakrabuana Lt 2', name: 'CAKRABUANA Lt 2' },
+        { sheet: 'Cathlab', name: 'CATHLAB' },
+        { sheet: 'Dialisis', name: 'DIALISIS' },
+        { sheet: 'Endang Geulis', name: 'ENDANG GEULIS' },
+        { sheet: 'HCU', name: 'HCU' },
+        { sheet: 'HCU Neo', name: 'HCU NEO' },
+        { sheet: 'ICCU', name: 'ICCU' },
+        { sheet: 'ICU 1', name: 'ICU 1' },
+        { sheet: 'ICU2', name: 'ICU 2' },
+        { sheet: 'ICU3', name: 'ICU 3' },
+        { sheet: 'IGD', name: 'IGD' },
+        { sheet: 'IGD PONEK', name: 'IGD PONEK LT. 3' },
+        { sheet: 'KIAN SANTANG', name: 'KIAN SANTANG' },
+        { sheet: 'NGS 1', name: 'NGS 1' },
+        { sheet: 'NGS 2', name: 'NGS 2' },
+        { sheet: 'NGS 3', name: 'NGS 3' },
+        { sheet: 'NGS 4', name: 'NGS 4' },
+        { sheet: 'NGS 5', name: 'NGS 5' },
+        { sheet: 'NICU', name: 'NICU' },
+        { sheet: 'PSM', name: 'PANGERAN SUCIMANA' },
+        { sheet: 'PSN', name: 'PANGERAN SURYA NEGARA' },
+        { sheet: 'PICU', name: 'PICU' },
+        { sheet: 'PS 1', name: 'PS 1' },
+        { sheet: 'PS 2', name: 'PS 2' },
+        { sheet: 'PS 3', name: 'PS 3' },
+        { sheet: 'PS 4', name: 'PS 4' },
+        { sheet: 'Rawat Bayi', name: 'RAWAT BAYI' },
+        { sheet: 'Stroke Unit', name: 'STROKE UNIT' },
+        { sheet: 'Syarifah Mudaim', name: 'SYARIFAH MUDAIM' },
+        { sheet: 'Syekh Nurjati', name: 'SYEKH NURJATI' },
+        { sheet: 'VK Bersalin', name: 'VK / BERSALIN' }
+      ];
+
+      var INDICATORS = [
+        { key: 'IADP', label: 'IADP', desc: 'Infeksi Aliran Darah Primer', factor: 1000, unit: 'per 1.000 hari CVL/CDL', denomLabel: 'Hari CVL + CDL' },
+        { key: 'ISK', label: 'ISK', desc: 'Infeksi Saluran Kemih Terkait Kateter', factor: 1000, unit: 'per 1.000 hari UC', denomLabel: 'Hari kateter urine (UC)' },
+        { key: 'VAP', label: 'VAP', desc: 'Ventilator Associated Pneumonia', factor: 1000, unit: 'per 1.000 hari ETT', denomLabel: 'Hari ventilator (ETT)' },
+        { key: 'IDO', label: 'IDO', desc: 'Infeksi Daerah Operasi', factor: 100, unit: 'per 100 operasi', denomLabel: 'Jumlah tindakan operasi' },
+        { key: 'HAP', label: 'HAP', desc: 'Hospital Acquired Pneumonia', factor: 1000, unit: 'per 1.000 pasien-hari', denomLabel: 'Jumlah pasien-hari' },
+        { key: 'PLEBITIS', label: 'PLEBITIS', desc: 'Flebitis Terkait Infus Perifer (Grade I–V)', factor: 1000, unit: 'per 1.000 hari IVL', denomLabel: 'Hari pemasangan IVL' },
+        { key: 'DEKUBITUS', label: 'DEKUBITUS', desc: 'Luka Tekan / Dekubitus Tirah Baring', factor: 100, unit: 'per 100 hari tirah baring', denomLabel: 'Hari tirah baring berisiko' }
+      ];
+
+      var MONTH_NAMES = {
+        '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+        '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+        '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+      };
+
+      function safeRead(k, fb) {
+        try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; }
+      }
+      function safeWrite(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
+
+      var urlParams = new URLSearchParams(window.location.search);
+      var paramGasUrl = (urlParams.get('gas') || '').trim();
+      if (paramGasUrl && /^https:\/\/script\.google\.com\/macros\/s\//.test(paramGasUrl)) {
+        localStorage.setItem('rsdgj_surv_gas_url_v1', paramGasUrl);
+      }
+      var DEFAULT_GAS_SURV_URL = 'https://script.google.com/macros/s/AKfycbyR6xeTcqROb9CZ6aWulx46B_zTH3exilFJ9nHprXlFjcmbs2nUqbGW2-Y808lyj4Ex/exec';
+      var gasSurvUrl = localStorage.getItem('rsdgj_surv_gas_url_v1') || DEFAULT_GAS_SURV_URL;
+      var survRecords = safeRead('rsdgj_surv_records_v1', []);
+      var offlineQueue = safeRead('rsdgj_surv_offline_queue_v1', []);
+      var isAdminUnlocked = false;
+      var secretClicks = 0;
+      var chartDaily = null, chartPlebitis = null, chartRates = null, chartTopUnits = null;
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      function fmtInt(n) {
+        return Math.round(Number(n || 0)).toLocaleString('id-ID');
+      }
+
+      function fmtRate(n) {
+        return Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function showToast(msg) {
+        var t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window.__survT);
+        window.__survT = setTimeout(function () { t.classList.remove('show'); }, 3200);
+      }
+
+      function normalizeUnitName(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return '';
+        var up = s.toUpperCase();
+        for (var i = 0; i < UNIT_MAP.length; i++) {
+          if (UNIT_MAP[i].name.toUpperCase() === up || UNIT_MAP[i].sheet.toUpperCase() === up) {
+            return UNIT_MAP[i].name;
+          }
+        }
+        if (up === 'CAKRABUANA') return 'CAKRABUANA Lt 2';
+        return up;
+      }
+
+      function populateUnitDropdowns() {
+        var fSel = document.getElementById('filter-unit');
+        var iSel = document.getElementById('inp-unit');
+        var opts = UNIT_MAP.map(function (u) {
+          return '<option value="' + esc(u.name) + '">' + esc(u.name) + '</option>';
+        }).join('');
+        fSel.innerHTML = '<option value="ALL">SEMUA UNIT (34)</option>' + opts;
+        iSel.innerHTML = opts;
+      }
+
+      function updateGasBadge(state, customText) {
+        var badge = document.getElementById('gas-status-badge');
+        var dot = document.getElementById('gas-status-dot');
+        var text = document.getElementById('gas-status-text');
+        if (!gasSurvUrl && state !== 'excel') {
+          badge.className = 'pill-badge pill-sync-warn';
+          dot.style.background = '#fcd34d';
+          text.textContent = customText || 'Mode Lokal / Import Excel';
+          return;
+        }
+        if (state === 'connecting') {
+          badge.className = 'pill-badge pill-sync-busy';
+          dot.style.background = '#38bdf8';
+          text.textContent = customText || 'Menyinkronkan Google Sheets...';
+        } else if (state === 'error') {
+          badge.className = 'pill-badge pill-sync-warn';
+          dot.style.background = '#fbbf24';
+          text.textContent = customText || 'Offline (Tersimpan Lokal)';
+        } else {
+          badge.className = 'pill-badge pill-sync-ok';
+          dot.style.background = '#6ee7b7';
+          text.textContent = customText || 'Terhubung ke Google Sheets';
+        }
+      }
+
+      function refreshQueueBadge() {
+        var btn = document.getElementById('btn-retry-queue');
+        document.getElementById('queue-count').textContent = offlineQueue.length;
+        if (offlineQueue.length > 0 && gasSurvUrl) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
+      }
+
+      // Parse Excel Workbook (Dashboard_Surveilans_PPI_RSD_Gunung_Jati READY.xlsx)
+      function handleExcelArrayBuffer(buf, fileName) {
+        try {
+          var wb = XLSX.read(buf, { type: 'array', cellDates: true });
+          var imported = [];
+          var detectedMonth = null;
+          var detectedYear = null;
+
+          // Cek sheet PENGATURAN untuk bulan/tahun aktif jika ada
+          if (wb.Sheets['PENGATURAN']) {
+            var pRows = XLSX.utils.sheet_to_json(wb.Sheets['PENGATURAN'], { header: 1, defval: null });
+            if (pRows[2] && typeof pRows[2][1] === 'number') {
+              detectedMonth = String(Math.round(pRows[2][1])).padStart(2, '0');
+            }
+            if (pRows[3] && typeof pRows[3][1] === 'number') {
+              detectedYear = String(Math.round(pRows[3][1]));
+            }
+          }
+
+          UNIT_MAP.forEach(function (uObj) {
+            var ws = wb.Sheets[uObj.sheet];
+            if (!ws) return;
+            var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+            var isNeoOrBayi = (uObj.sheet === 'HCU Neo' || uObj.sheet === 'Rawat Bayi');
+
+            // Baris tanggal biasanya mulai indeks 6 (Row 7 Excel) sampai indeks 36 (Row 37 Excel)
+            for (var r = 5; r < Math.min(rows.length, 42); r++) {
+              var row = rows[r];
+              if (!row || !row[0]) continue;
+              var rawDate = row[0];
+              var dateStr = '';
+
+              if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
+                var yyyy = rawDate.getFullYear();
+                var mm = String(rawDate.getMonth() + 1).padStart(2, '0');
+                var dd = String(rawDate.getDate()).padStart(2, '0');
+                dateStr = yyyy + '-' + mm + '-' + dd;
+              } else if (typeof rawDate === 'number' && rawDate > 30000) {
+                var parsed = XLSX.SSF.parse_date_code(rawDate);
+                if (parsed) {
+                  dateStr = parsed.y + '-' + String(parsed.m).padStart(2, '0') + '-' + String(parsed.d).padStart(2, '0');
+                }
+              } else if (typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawDate.trim())) {
+                dateStr = rawDate.trim().slice(0, 10);
+              }
+
+              if (!dateStr) continue;
+
+              // Cek apakah ada nilai terisi pada kolom B..Y (indeks 1..24)
+              var hasAnyValue = false;
+              for (var c = 1; c <= 24; c++) {
+                if (row[c] !== null && row[c] !== '' && row[c] !== undefined) {
+                  hasAnyValue = true;
+                  break;
+                }
+              }
+              if (!hasAnyValue) continue;
+
+              var pasien = Number(row[1] || 0);
+              var ivl = Number(row[2] || 0);
+              var cvl = Number(row[3] || 0);
+              var cdl = Number(row[4] || 0);
+              var uc = Number(row[5] || 0);
+              var ett = Number(row[6] || 0);
+              var op = Number(row[7] || 0);
+              var iadp = Number(row[8] || 0);
+              var isk = Number(row[9] || 0);
+              var vap = Number(row[10] || 0);
+              var ido = Number(row[11] || 0);
+              var hap = Number(row[12] || 0);
+              var pleb1 = Number(row[13] || 0);
+              var pleb2 = Number(row[14] || 0);
+              var pleb3 = Number(row[15] || 0);
+              var pleb4 = Number(row[16] || 0);
+              var pleb5 = Number(row[17] || 0);
+              var tirah = Number(row[18] || 0);
+              var dekubitus = Number(row[19] || 0);
+              var kultur = Number(row[20] || 0);
+              var ket = String(row[21] || '').trim();
+              var pasienGv = Number(row[22] || 0);
+              var alatGv = isNeoOrBayi && uObj.sheet === 'Rawat Bayi' ? 0 : Number(row[23] || 0);
+              var cpap = uObj.sheet === 'Rawat Bayi' ? Number(row[23] || 0) : (uObj.sheet === 'HCU Neo' ? Number(row[24] || 0) : 0);
+
+              if (!detectedMonth) detectedMonth = dateStr.slice(5, 7);
+              if (!detectedYear) detectedYear = dateStr.slice(0, 4);
+
+              imported.push({
+                id: 'surv-' + uObj.name.replace(/\s+/g, '_') + '-' + dateStr,
+                date: dateStr,
+                unit: uObj.name,
+                pasien: pasien,
+                ivl: ivl,
+                cvl: cvl,
+                cdl: cdl,
+                uc: uc,
+                ett: ett,
+                op: op,
+                iadp: iadp,
+                isk: isk,
+                vap: vap,
+                ido: ido,
+                hap: hap,
+                pleb1: pleb1,
+                pleb2: pleb2,
+                pleb3: pleb3,
+                pleb4: pleb4,
+                pleb5: pleb5,
+                tirah: tirah,
+                dekubitus: dekubitus,
+                kultur: kultur,
+                ket: ket,
+                pasienGv: pasienGv,
+                alatGv: alatGv,
+                cpap: cpap
+              });
+            }
+          });
+
+          if (imported.length === 0) {
+            showToast('Workbook terbaca (' + fileName + '), namun seluruh sel harian masih kosong.');
+            return;
+          }
+
+          // Merge / upsert berdasarkan (unit + date)
+          var map = {};
+          survRecords.forEach(function (r) { map[r.unit + '|' + r.date] = r; });
+          imported.forEach(function (r) { map[r.unit + '|' + r.date] = r; });
+          survRecords = Object.keys(map).map(function (k) { return map[k]; });
+          survRecords.sort(function (a, b) { return b.date.localeCompare(a.date); });
+          safeWrite('rsdgj_surv_records_v1', survRecords);
+
+          if (detectedYear) {
+            var ySel = document.getElementById('filter-year');
+            if (!Array.from(ySel.options).some(function (o) { return o.value === detectedYear; })) {
+              var opt = document.createElement('option');
+              opt.value = detectedYear;
+              opt.textContent = detectedYear;
+              ySel.insertBefore(opt, ySel.firstChild);
+            }
+            ySel.value = detectedYear;
+          }
+          if (detectedMonth) {
+            document.getElementById('filter-month').value = detectedMonth;
+          }
+
+          updateGasBadge('excel', 'Data Excel: ' + fileName);
+          document.getElementById('last-sync-text').textContent = 'Import: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          renderAll();
+          showToast('Berhasil mengimpor ' + imported.length + ' baris harian dari Excel!');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca file Excel: ' + err.message);
+        }
+      }
+
+      // Google Apps Script Sync
+      function pushRecordToGas(rec) {
+        if (!gasSurvUrl) return Promise.resolve();
+        updateGasBadge('connecting', 'Mengirim data ke Google Sheets...');
+        return fetch(gasSurvUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'upsertSurveilans', record: rec })
+        }).then(function () {
+          updateGasBadge('connected', 'Terhubung ke Google Sheets');
+          document.getElementById('last-sync-text').textContent = 'Sync: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          showToast('Data tersimpan & terkirim ke Google Sheets');
+        }).catch(function () {
+          offlineQueue.push(rec);
+          safeWrite('rsdgj_surv_offline_queue_v1', offlineQueue);
+          refreshQueueBadge();
+          updateGasBadge('error');
+          showToast('Offline: disimpan di antrean lokal');
+        });
+      }
+
+      function flushQueue() {
+        if (!gasSurvUrl || offlineQueue.length === 0) return Promise.resolve();
+        var batch = offlineQueue.slice();
+        return fetch(gasSurvUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'bulkUpsertSurveilans', records: batch })
+        }).then(function () {
+          offlineQueue = [];
+          safeWrite('rsdgj_surv_offline_queue_v1', offlineQueue);
+          refreshQueueBadge();
+          updateGasBadge('connected');
+          showToast(batch.length + ' antrean berhasil dikirim');
+        }).catch(function () {
+          updateGasBadge('error');
+        });
+      }
+
+      function pullFromGas(notify) {
+        if (!gasSurvUrl) {
+          if (notify) showToast('Atur URL Web App Google Sheets terlebih dahulu atau gunakan Import Excel.');
+          return Promise.resolve();
+        }
+        var sp = document.getElementById('sync-spinner');
+        if (sp) sp.classList.add('spin');
+        updateGasBadge('connecting', 'Menarik data dari Google Sheets...');
+        return flushQueue()
+          .then(function () { return fetch(gasSurvUrl); })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            var list = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
+            var parsed = [];
+            list.forEach(function (r, idx) {
+              var u = normalizeUnitName(r.unit);
+              var d = String(r.date || r.tanggal || '').trim().slice(0, 10);
+              if (!u || !d) return;
+              parsed.push({
+                id: String(r.id || ('surv-gs-' + idx)),
+                date: d,
+                unit: u,
+                pasien: Number(r.pasien || 0),
+                ivl: Number(r.ivl || 0),
+                cvl: Number(r.cvl || 0),
+                cdl: Number(r.cdl || 0),
+                uc: Number(r.uc || 0),
+                ett: Number(r.ett || 0),
+                op: Number(r.op || 0),
+                iadp: Number(r.iadp || 0),
+                isk: Number(r.isk || 0),
+                vap: Number(r.vap || 0),
+                ido: Number(r.ido || 0),
+                hap: Number(r.hap || 0),
+                pleb1: Number(r.pleb1 || 0),
+                pleb2: Number(r.pleb2 || 0),
+                pleb3: Number(r.pleb3 || 0),
+                pleb4: Number(r.pleb4 || 0),
+                pleb5: Number(r.pleb5 || 0),
+                tirah: Number(r.tirah || 0),
+                dekubitus: Number(r.dekubitus || 0),
+                kultur: Number(r.kultur || 0),
+                ket: String(r.ket || ''),
+                pasienGv: Number(r.pasienGv || 0),
+                alatGv: Number(r.alatGv || 0),
+                cpap: Number(r.cpap || 0)
+              });
+            });
+            survRecords = parsed;
+            safeWrite('rsdgj_surv_records_v1', survRecords);
+            updateGasBadge('connected', 'Terhubung ke Google Sheets');
+            document.getElementById('last-sync-text').textContent = 'Sync: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            renderAll();
+            if (notify) showToast('Sinkronisasi berhasil (' + parsed.length + ' entri harian)');
+          })
+          .catch(function (err) {
+            console.error(err);
+            updateGasBadge('error');
+            if (notify) showToast('Gagal terhubung ke Google Sheets.');
+          })
+          .finally(function () { if (sp) sp.classList.remove('spin'); });
+      }
+
+      function getFilteredRecords(ignoreUnit) {
+        var fUnit = document.getElementById('filter-unit').value;
+        var fMonth = document.getElementById('filter-month').value;
+        var fYear = document.getElementById('filter-year').value;
+        return survRecords.filter(function (r) {
+          if (!ignoreUnit && fUnit !== 'ALL' && r.unit !== fUnit) return false;
+          if (fYear !== 'ALL' && r.date.slice(0, 4) !== fYear) return false;
+          if (fMonth !== 'ALL' && r.date.slice(5, 7) !== fMonth) return false;
+          return true;
+        });
+      }
+
+      function aggregateRecords(recs) {
+        var agg = {
+          pasien: 0, ivl: 0, cvl: 0, cdl: 0, uc: 0, ett: 0, op: 0,
+          iadp: 0, isk: 0, vap: 0, ido: 0, hap: 0,
+          pleb1: 0, pleb2: 0, pleb3: 0, pleb4: 0, pleb5: 0,
+          tirah: 0, dekubitus: 0, kultur: 0, pasienGv: 0, alatGv: 0, cpap: 0,
+          daysCount: recs.length
+        };
+        recs.forEach(function (r) {
+          agg.pasien += Number(r.pasien || 0);
+          agg.ivl += Number(r.ivl || 0);
+          agg.cvl += Number(r.cvl || 0);
+          agg.cdl += Number(r.cdl || 0);
+          agg.uc += Number(r.uc || 0);
+          agg.ett += Number(r.ett || 0);
+          agg.op += Number(r.op || 0);
+          agg.iadp += Number(r.iadp || 0);
+          agg.isk += Number(r.isk || 0);
+          agg.vap += Number(r.vap || 0);
+          agg.ido += Number(r.ido || 0);
+          agg.hap += Number(r.hap || 0);
+          agg.pleb1 += Number(r.pleb1 || 0);
+          agg.pleb2 += Number(r.pleb2 || 0);
+          agg.pleb3 += Number(r.pleb3 || 0);
+          agg.pleb4 += Number(r.pleb4 || 0);
+          agg.pleb5 += Number(r.pleb5 || 0);
+          agg.tirah += Number(r.tirah || 0);
+          agg.dekubitus += Number(r.dekubitus || 0);
+          agg.kultur += Number(r.kultur || 0);
+          agg.pasienGv += Number(r.pasienGv || 0);
+          agg.alatGv += Number(r.alatGv || 0);
+          agg.cpap += Number(r.cpap || 0);
+        });
+        agg.plebitisTotal = agg.pleb1 + agg.pleb2 + agg.pleb3 + agg.pleb4 + agg.pleb5;
+        return agg;
+      }
+
+      function computeIndicatorStats(agg, indKey) {
+        var kasus = 0, denom = 0, factor = 1000, unitStr = '', denomLabel = '';
+        if (indKey === 'IADP') {
+          kasus = agg.iadp; denom = agg.cvl + agg.cdl; factor = 1000;
+          unitStr = 'per 1.000 hari CVL/CDL'; denomLabel = 'Hari CVL + CDL';
+        } else if (indKey === 'ISK') {
+          kasus = agg.isk; denom = agg.uc; factor = 1000;
+          unitStr = 'per 1.000 hari UC'; denomLabel = 'Hari kateter urine (UC)';
+        } else if (indKey === 'VAP') {
+          kasus = agg.vap; denom = agg.ett; factor = 1000;
+          unitStr = 'per 1.000 hari ETT'; denomLabel = 'Hari ventilator (ETT)';
+        } else if (indKey === 'IDO') {
+          kasus = agg.ido; denom = agg.op; factor = 100;
+          unitStr = 'per 100 operasi'; denomLabel = 'Jumlah tindakan operasi';
+        } else if (indKey === 'HAP') {
+          kasus = agg.hap; denom = agg.pasien; factor = 1000;
+          unitStr = 'per 1.000 pasien-hari'; denomLabel = 'Jumlah pasien-hari';
+        } else if (indKey === 'PLEBITIS') {
+          kasus = agg.plebitisTotal; denom = agg.ivl; factor = 1000;
+          unitStr = 'per 1.000 hari IVL'; denomLabel = 'Hari pemasangan IVL';
+        } else if (indKey === 'DEKUBITUS') {
+          kasus = agg.dekubitus; denom = agg.tirah; factor = 100;
+          unitStr = 'per 100 hari tirah baring'; denomLabel = 'Hari tirah baring berisiko';
+        }
+        var rate = denom > 0 ? (kasus / denom) * factor : 0;
+        return { kasus: kasus, denom: denom, factor: factor, rate: rate, unit: unitStr, denomLabel: denomLabel };
+      }
+
+      function getDaysInSelectedMonth() {
+        var fMonth = document.getElementById('filter-month').value;
+        var fYear = document.getElementById('filter-year').value;
+        if (fMonth === 'ALL') return 365;
+        var y = fYear === 'ALL' ? 2027 : Number(fYear);
+        var m = Number(fMonth);
+        return new Date(y, m, 0).getDate();
+      }
+
+      function renderAll() {
+        var fUnit = document.getElementById('filter-unit').value;
+        var fInd = document.getElementById('filter-indicator').value;
+        var fMonth = document.getElementById('filter-month').value;
+        var fYear = document.getElementById('filter-year').value;
+
+        var periodLabel = (fMonth === 'ALL' ? 'Semua Bulan' : MONTH_NAMES[fMonth]) + ' ' + (fYear === 'ALL' ? '' : fYear);
+        var unitDisplay = fUnit === 'ALL' ? 'SEMUA UNIT' : fUnit;
+
+        var banner = document.getElementById('empty-alert-banner');
+        if (survRecords.length > 0) banner.classList.add('hidden');
+        else banner.classList.remove('hidden');
+
+        var filtered = getFilteredRecords(false);
+        var allUnitsPeriod = getFilteredRecords(true);
+        var agg = aggregateRecords(filtered);
+        var indStat = computeIndicatorStats(agg, fInd);
+
+        // Hitung kelengkapan 34 unit pada periode aktif
+        var targetDays = getDaysInSelectedMonth();
+        var unitDaysMap = {};
+        var unitKasusSet = {};
+        allUnitsPeriod.forEach(function (r) {
+          if (!unitDaysMap[r.unit]) unitDaysMap[r.unit] = {};
+          unitDaysMap[r.unit][r.date] = true;
+          var uAgg = aggregateRecords([r]);
+          if (computeIndicatorStats(uAgg, fInd).kasus > 0) {
+            unitKasusSet[r.unit] = true;
+          }
+        });
+
+        var lengkapCount = 0;
+        UNIT_MAP.forEach(function (uObj) {
+          var dCount = unitDaysMap[uObj.name] ? Object.keys(unitDaysMap[uObj.name]).length : 0;
+          if (fMonth !== 'ALL' && dCount >= targetDays) lengkapCount++;
+          else if (fMonth === 'ALL' && dCount > 0) lengkapCount++;
+        });
+
+        // Update 6 KPI Cards
+        document.getElementById('kpi-pasien-hari').textContent = fmtInt(agg.pasien);
+        document.getElementById('kpi-period-label').textContent = periodLabel.trim();
+        document.getElementById('kpi-unit-badge').textContent = unitDisplay;
+
+        document.getElementById('kpi-ind-name-1').textContent = fInd;
+        document.getElementById('kpi-kasus').textContent = fmtInt(indStat.kasus);
+        var kb = document.getElementById('kpi-kasus-badge');
+        kb.textContent = fmtInt(indStat.kasus) + ' Kasus';
+        kb.className = 'badge ' + (indStat.kasus > 0 ? 'badge-rose' : 'badge-green');
+
+        document.getElementById('kpi-penyebut').textContent = fmtInt(indStat.denom);
+        document.getElementById('kpi-penyebut-desc').textContent = indStat.denomLabel;
+
+        document.getElementById('kpi-rate').textContent = indStat.denom > 0 ? fmtRate(indStat.rate) : '—';
+        document.getElementById('kpi-satuan').textContent = indStat.unit;
+        var rb = document.getElementById('kpi-rate-badge');
+        if (indStat.denom === 0) {
+          rb.textContent = 'Belum ada penyebut';
+          rb.className = 'badge badge-gray';
+        } else if (indStat.kasus === 0) {
+          rb.textContent = '0 Kejadian';
+          rb.className = 'badge badge-green';
+        } else {
+          rb.textContent = 'Ada Kasus';
+          rb.className = 'badge badge-amber';
+        }
+
+        var unitKasusCount = Object.keys(unitKasusSet).length;
+        document.getElementById('kpi-unit-kasus').textContent = fmtInt(unitKasusCount);
+        document.getElementById('kpi-unit-lengkap').textContent = lengkapCount + ' / 34';
+        document.getElementById('kpi-belum-lengkap-txt').textContent = (34 - lengkapCount) + ' unit belum lengkap';
+        document.getElementById('summary-active-context').textContent = 'Unit Aktif: ' + unitDisplay + ' | ' + periodLabel.trim();
+
+        // Render Tabel Ringkasan 7 Indikator
+        var sumRows = INDICATORS.map(function (ind) {
+          var st = computeIndicatorStats(agg, ind.key);
+          var isSelected = ind.key === fInd;
+          var badgeHtml = st.denom === 0
+            ? '<span class="badge badge-gray">Penyebut 0</span>'
+            : (st.kasus === 0 ? '<span class="badge badge-green">Nihil Kasus</span>' : '<span class="badge badge-rose">' + fmtInt(st.kasus) + ' Kasus</span>');
+          return '<tr style="' + (isSelected ? 'background:#ecfdf5;' : '') + '">' +
+            '<td class="font-bold">' + esc(ind.label) + (isSelected ? ' <span class="badge badge-sky">Aktif</span>' : '') + '</td>' +
+            '<td>' + esc(ind.desc) + '</td>' +
+            '<td class="text-right font-bold">' + fmtInt(st.kasus) + '</td>' +
+            '<td class="text-right">' + fmtInt(st.denom) + '</td>' +
+            '<td class="text-center">' + fmtInt(st.factor) + '</td>' +
+            '<td class="text-right font-bold ' + (st.kasus > 0 ? 'text-rose' : 'text-green') + '">' + (st.denom > 0 ? fmtRate(st.rate) : '—') + '</td>' +
+            '<td>' + esc(st.unit) + '</td>' +
+            '<td class="text-center">' + badgeHtml + '</td>' +
+            '</tr>';
+        }).join('');
+        document.getElementById('tbody-indicators-summary').innerHTML = sumRows;
+
+        renderCharts(filtered, allUnitsPeriod, agg, fInd);
+        renderRekap34(allUnitsPeriod);
+        renderDailyLog(filtered);
+        renderMasterUnits();
+      }
+
+      function renderCharts(filtered, allUnitsPeriod, agg, fInd) {
+        document.getElementById('chart-daily-title').textContent = fInd;
+        document.getElementById('chart-top-unit-ind').textContent = fInd;
+
+        // 1. Daily cases (Day 01..31)
+        var maxDay = getDaysInSelectedMonth();
+        if (maxDay > 31) maxDay = 31;
+        var dayLabels = [];
+        var dayValues = [];
+        for (var d = 1; d <= maxDay; d++) {
+          var dd = String(d).padStart(2, '0');
+          dayLabels.push(dd);
+          var dayRecs = filtered.filter(function (r) { return r.date.slice(8, 10) === dd; });
+          var dAgg = aggregateRecords(dayRecs);
+          dayValues.push(computeIndicatorStats(dAgg, fInd).kasus);
+        }
+
+        if (chartDaily) chartDaily.destroy();
+        chartDaily = new Chart(document.getElementById('chart-daily'), {
+          type: 'bar',
+          data: {
+            labels: dayLabels,
+            datasets: [{
+              label: 'Kasus ' + fInd,
+              data: dayValues,
+              backgroundColor: '#059669',
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+
+        // 2. Plebitis Grade I-V
+        if (chartPlebitis) chartPlebitis.destroy();
+        chartPlebitis = new Chart(document.getElementById('chart-plebitis'), {
+          type: 'bar',
+          data: {
+            labels: ['Grade I', 'Grade II', 'Grade III', 'Grade IV', 'Grade V'],
+            datasets: [{
+              label: 'Jumlah Kasus Plebitis',
+              data: [agg.pleb1, agg.pleb2, agg.pleb3, agg.pleb4, agg.pleb5],
+              backgroundColor: ['#10b981', '#34d399', '#f59e0b', '#f97316', '#be123c'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+
+        // 3. Comparison of All Indicator Rates
+        var rateLabels = INDICATORS.map(function (i) { return i.label; });
+        var rateVals = INDICATORS.map(function (i) { return Number(computeIndicatorStats(agg, i.key).rate.toFixed(2)); });
+        if (chartRates) chartRates.destroy();
+        chartRates = new Chart(document.getElementById('chart-rates'), {
+          type: 'bar',
+          data: {
+            labels: rateLabels,
+            datasets: [{
+              label: 'Angka Kejadian',
+              data: rateVals,
+              backgroundColor: '#0f766e',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+
+        // 4. Top 10 Units for Active Indicator
+        var unitList = UNIT_MAP.map(function (uObj) {
+          var uRecs = allUnitsPeriod.filter(function (r) { return r.unit === uObj.name; });
+          var uAgg = aggregateRecords(uRecs);
+          var st = computeIndicatorStats(uAgg, fInd);
+          return { unit: uObj.name, kasus: st.kasus, rate: st.rate };
+        }).filter(function (x) { return x.kasus > 0; })
+          .sort(function (a, b) { return b.kasus - a.kasus; })
+          .slice(0, 10);
+
+        if (chartTopUnits) chartTopUnits.destroy();
+        chartTopUnits = new Chart(document.getElementById('chart-top-units'), {
+          type: 'bar',
+          data: {
+            labels: unitList.length ? unitList.map(function (x) { return x.unit; }) : ['Belum ada kasus'],
+            datasets: [{
+              label: 'Kasus ' + fInd,
+              data: unitList.length ? unitList.map(function (x) { return x.kasus; }) : [0],
+              backgroundColor: '#be123c',
+              borderRadius: 5
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+      }
+
+      function renderRekap34(allUnitsPeriod) {
+        var search = (document.getElementById('rekap-search').value || '').trim().toLowerCase();
+        var statusFilter = document.getElementById('rekap-status-filter').value;
+        var fMonth = document.getElementById('filter-month').value;
+        var targetDays = getDaysInSelectedMonth();
+
+        var grandRecs = [];
+        var rowsHtml = [];
+
+        UNIT_MAP.forEach(function (uObj, idx) {
+          var uRecs = allUnitsPeriod.filter(function (r) { return r.unit === uObj.name; });
+          var uniqueDates = {};
+          uRecs.forEach(function (r) { uniqueDates[r.date] = true; });
+          var dCount = Object.keys(uniqueDates).length;
+
+          var statusCode = 'BELUM DIISI';
+          var statusLabel = 'BELUM DIISI';
+          var badgeCls = 'badge-gray';
+
+          if (dCount > 0) {
+            if (fMonth === 'ALL' || dCount >= targetDays) {
+              statusCode = 'LENGKAP';
+              statusLabel = fMonth === 'ALL' ? ('TERISI (' + dCount + ' hari)') : 'LENGKAP';
+              badgeCls = 'badge-green';
+            } else {
+              statusCode = 'BELUM LENGKAP';
+              statusLabel = 'BELUM LENGKAP (' + dCount + '/' + targetDays + ' hari)';
+              badgeCls = 'badge-amber';
+            }
+          }
+
+          if (search && uObj.name.toLowerCase().indexOf(search) === -1) return;
+          if (statusFilter !== 'ALL' && statusCode !== statusFilter) return;
+
+          uRecs.forEach(function (r) { grandRecs.push(r); });
+          var a = aggregateRecords(uRecs);
+          var rIadp = (a.cvl + a.cdl) > 0 ? (a.iadp / (a.cvl + a.cdl)) * 1000 : 0;
+          var rIsk = a.uc > 0 ? (a.isk / a.uc) * 1000 : 0;
+          var rVap = a.ett > 0 ? (a.vap / a.ett) * 1000 : 0;
+          var rIdo = a.op > 0 ? (a.ido / a.op) * 100 : 0;
+          var rHap = a.pasien > 0 ? (a.hap / a.pasien) * 1000 : 0;
+
+          rowsHtml.push(
+            '<tr>' +
+            '<td class="text-center text-muted">' + (idx + 1) + '</td>' +
+            '<td class="font-bold">' + esc(uObj.name) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.pasien) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.ivl) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.cvl) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.cdl) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.uc) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.ett) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.op) + '</td>' +
+            '<td class="text-right font-bold ' + (a.iadp > 0 ? 'text-rose' : '') + '">' + fmtInt(a.iadp) + '</td>' +
+            '<td class="text-right">' + fmtRate(rIadp) + '</td>' +
+            '<td class="text-right font-bold ' + (a.isk > 0 ? 'text-rose' : '') + '">' + fmtInt(a.isk) + '</td>' +
+            '<td class="text-right">' + fmtRate(rIsk) + '</td>' +
+            '<td class="text-right font-bold ' + (a.vap > 0 ? 'text-rose' : '') + '">' + fmtInt(a.vap) + '</td>' +
+            '<td class="text-right">' + fmtRate(rVap) + '</td>' +
+            '<td class="text-right font-bold ' + (a.ido > 0 ? 'text-rose' : '') + '">' + fmtInt(a.ido) + '</td>' +
+            '<td class="text-right">' + fmtRate(rIdo) + '</td>' +
+            '<td class="text-right font-bold ' + (a.hap > 0 ? 'text-rose' : '') + '">' + fmtInt(a.hap) + '</td>' +
+            '<td class="text-right">' + fmtRate(rHap) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.pleb1) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.pleb2) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.pleb3) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.pleb4) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.pleb5) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.tirah) + '</td>' +
+            '<td class="text-right font-bold ' + (a.dekubitus > 0 ? 'text-rose' : '') + '">' + fmtInt(a.dekubitus) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.kultur) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.pasienGv) + '</td>' +
+            '<td class="text-right">' + fmtInt(a.alatGv) + '</td>' +
+            '<td><span class="badge ' + badgeCls + '">' + esc(statusLabel) + '</span></td>' +
+            '</tr>'
+          );
+        });
+
+        var tot = aggregateRecords(grandRecs);
+        var tIadp = (tot.cvl + tot.cdl) > 0 ? (tot.iadp / (tot.cvl + tot.cdl)) * 1000 : 0;
+        var tIsk = tot.uc > 0 ? (tot.isk / tot.uc) * 1000 : 0;
+        var tVap = tot.ett > 0 ? (tot.vap / tot.ett) * 1000 : 0;
+        var tIdo = tot.op > 0 ? (tot.ido / tot.op) * 100 : 0;
+        var tHap = tot.pasien > 0 ? (tot.hap / tot.pasien) * 1000 : 0;
+
+        rowsHtml.push(
+          '<tr class="row-total">' +
+          '<td class="text-center">&Sigma;</td>' +
+          '<td>TOTAL RUMAH SAKIT</td>' +
+          '<td class="text-right">' + fmtInt(tot.pasien) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.ivl) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.cvl) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.cdl) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.uc) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.ett) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.op) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.iadp) + '</td>' +
+          '<td class="text-right">' + fmtRate(tIadp) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.isk) + '</td>' +
+          '<td class="text-right">' + fmtRate(tIsk) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.vap) + '</td>' +
+          '<td class="text-right">' + fmtRate(tVap) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.ido) + '</td>' +
+          '<td class="text-right">' + fmtRate(tIdo) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.hap) + '</td>' +
+          '<td class="text-right">' + fmtRate(tHap) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.pleb1) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.pleb2) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.pleb3) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.pleb4) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.pleb5) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.tirah) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.dekubitus) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.kultur) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.pasienGv) + '</td>' +
+          '<td class="text-right">' + fmtInt(tot.alatGv) + '</td>' +
+          '<td>REKAPITULASI</td>' +
+          '</tr>'
+        );
+
+        document.getElementById('tbody-rekap-34').innerHTML = rowsHtml.join('');
+      }
+
+      function renderDailyLog(filtered) {
+        document.getElementById('log-count-badge').textContent = filtered.length;
+        var colSpan = isAdminUnlocked ? 17 : 16;
+        var tbody = document.getElementById('tbody-daily-log');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="text-center text-muted" style="padding:26px;">Belum ada entri harian pada filter unit &amp; periode ini. Gunakan tombol <strong>Import Excel (.xlsx)</strong> atau isi formulir di atas.</td></tr>';
+          return;
+        }
+        var sorted = filtered.slice().sort(function (a, b) {
+          return b.date.localeCompare(a.date) || a.unit.localeCompare(b.unit);
+        });
+        tbody.innerHTML = sorted.slice(0, 350).map(function (r) {
+          var plebTot = Number(r.pleb1 || 0) + Number(r.pleb2 || 0) + Number(r.pleb3 || 0) + Number(r.pleb4 || 0) + Number(r.pleb5 || 0);
+          var adminCell = isAdminUnlocked
+            ? '<td class="text-center"><button type="button" class="btn btn-soft-rose" style="padding:3px 8px;font-size:11px;" onclick="window.__delSurv(\'' + esc(r.id) + '\')">Hapus</button></td>'
+            : '';
+          return '<tr>' +
+            '<td>' + esc(r.date) + '</td>' +
+            '<td class="font-bold">' + esc(r.unit) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.pasien) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.ivl) + '</td>' +
+            '<td class="text-right">' + fmtInt(Number(r.cvl || 0) + Number(r.cdl || 0)) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.uc) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.ett) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.op) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.iadp) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.isk) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.vap) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.ido) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.hap) + '</td>' +
+            '<td class="text-right font-bold">' + fmtInt(plebTot) + '</td>' +
+            '<td class="text-right">' + fmtInt(r.dekubitus) + '</td>' +
+            '<td>' + esc(r.ket || '—') + '</td>' +
+            adminCell +
+            '</tr>';
+        }).join('');
+      }
+
+      function renderMasterUnits() {
+        var tbody = document.getElementById('tbody-master-units');
+        tbody.innerHTML = UNIT_MAP.map(function (uObj, idx) {
+          var uRecs = survRecords.filter(function (r) { return r.unit === uObj.name; });
+          var ph = uRecs.reduce(function (acc, r) { return acc + Number(r.pasien || 0); }, 0);
+          return '<tr>' +
+            '<td class="text-center text-muted">' + (idx + 1) + '</td>' +
+            '<td class="font-bold">' + esc(uObj.name) + '</td>' +
+            '<td><code>' + esc(uObj.sheet) + '</code></td>' +
+            '<td class="text-right">' + fmtInt(uRecs.length) + ' hari</td>' +
+            '<td class="text-right font-bold">' + fmtInt(ph) + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      window.__delSurv = function (id) {
+        if (!isAdminUnlocked) return;
+        if (!window.confirm('Hapus entri surveilans harian ini dari penyimpanan lokal?')) return;
+        survRecords = survRecords.filter(function (r) { return r.id !== id; });
+        safeWrite('rsdgj_surv_records_v1', survRecords);
+        renderAll();
+        showToast('Entri surveilans dihapus');
+      };
+
+      // Event Listeners
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+        });
+      });
+
+      ['filter-unit', 'filter-indicator', 'filter-month', 'filter-year'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', renderAll);
+      });
+
+      document.getElementById('rekap-search').addEventListener('input', function () { renderRekap34(getFilteredRecords(true)); });
+      document.getElementById('rekap-status-filter').addEventListener('change', function () { renderRekap34(getFilteredRecords(true)); });
+
+      // Import Excel triggers
+      function triggerExcelPicker() {
+        document.getElementById('excel-file-input').value = '';
+        document.getElementById('excel-file-input').click();
+      }
+      document.getElementById('btn-import-excel').addEventListener('click', triggerExcelPicker);
+      document.getElementById('btn-import-banner').addEventListener('click', triggerExcelPicker);
+      document.getElementById('btn-import-excel-2').addEventListener('click', triggerExcelPicker);
+
+      document.getElementById('excel-file-input').addEventListener('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          handleExcelArrayBuffer(ev.target.result, file.name);
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      document.getElementById('btn-goto-input-banner').addEventListener('click', function () {
+        document.querySelector('.tab-btn[data-tab="tab-input"]').click();
+      });
+
+      // Submit Form Harian
+      document.getElementById('surv-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var unit = document.getElementById('inp-unit').value;
+        var date = document.getElementById('inp-date').value;
+        if (!unit || !date) return;
+
+        var rec = {
+          id: 'surv-' + unit.replace(/\s+/g, '_') + '-' + date,
+          date: date,
+          unit: unit,
+          pasien: Number(document.getElementById('inp-pasien').value || 0),
+          ivl: Number(document.getElementById('inp-ivl').value || 0),
+          cvl: Number(document.getElementById('inp-cvl').value || 0),
+          cdl: Number(document.getElementById('inp-cdl').value || 0),
+          uc: Number(document.getElementById('inp-uc').value || 0),
+          ett: Number(document.getElementById('inp-ett').value || 0),
+          op: Number(document.getElementById('inp-op').value || 0),
+          iadp: Number(document.getElementById('inp-iadp').value || 0),
+          isk: Number(document.getElementById('inp-isk').value || 0),
+          vap: Number(document.getElementById('inp-vap').value || 0),
+          ido: Number(document.getElementById('inp-ido').value || 0),
+          hap: Number(document.getElementById('inp-hap').value || 0),
+          pleb1: Number(document.getElementById('inp-pleb1').value || 0),
+          pleb2: Number(document.getElementById('inp-pleb2').value || 0),
+          pleb3: Number(document.getElementById('inp-pleb3').value || 0),
+          pleb4: Number(document.getElementById('inp-pleb4').value || 0),
+          pleb5: Number(document.getElementById('inp-pleb5').value || 0),
+          tirah: Number(document.getElementById('inp-tirah').value || 0),
+          dekubitus: Number(document.getElementById('inp-dekubitus').value || 0),
+          kultur: Number(document.getElementById('inp-kultur').value || 0),
+          pasienGv: Number(document.getElementById('inp-pasien-gv').value || 0),
+          alatGv: Number(document.getElementById('inp-alat-gv').value || 0),
+          cpap: Number(document.getElementById('inp-cpap').value || 0),
+          ket: document.getElementById('inp-ket').value.trim()
+        };
+
+        var idx = survRecords.findIndex(function (x) { return x.unit === unit && x.date === date; });
+        if (idx !== -1) survRecords[idx] = rec;
+        else survRecords.unshift(rec);
+
+        safeWrite('rsdgj_surv_records_v1', survRecords);
+        document.getElementById('filter-year').value = date.slice(0, 4);
+        document.getElementById('filter-month').value = date.slice(5, 7);
+        renderAll();
+
+        if (gasSurvUrl) pushRecordToGas(rec);
+        else showToast('Data harian ' + unit + ' (' + date + ') tersimpan!');
+      });
+
+      // Ekspor CSV & JSON
+      document.getElementById('btn-export-csv').addEventListener('click', function () {
+        if (survRecords.length === 0) { showToast('Belum ada data untuk diekspor'); return; }
+        var headers = ['Tanggal', 'Unit', 'Pasien_Hari', 'IVL', 'CVL', 'CDL', 'UC', 'ETT', 'OP', 'IADP', 'ISK', 'VAP', 'IDO', 'HAP', 'Plebitis_I', 'Plebitis_II', 'Plebitis_III', 'Plebitis_IV', 'Plebitis_V', 'Tirah_Baring', 'Dekubitus', 'Kultur', 'Pasien_GV', 'Alat_GV', 'CPAP', 'Keterangan'];
+        var lines = [headers.join(',')];
+        survRecords.forEach(function (r) {
+          var vals = [r.date, r.unit, r.pasien, r.ivl, r.cvl, r.cdl, r.uc, r.ett, r.op, r.iadp, r.isk, r.vap, r.ido, r.hap, r.pleb1, r.pleb2, r.pleb3, r.pleb4, r.pleb5, r.tirah, r.dekubitus, r.kultur, r.pasienGv, r.alatGv, r.cpap, r.ket || ''];
+          lines.push(vals.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','));
+        });
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'surveilans_hais_ppi_rsdgj_' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.click();
+        showToast('File CSV Surveilans berhasil diunduh');
+      });
+
+      document.getElementById('btn-export-rekap-csv').addEventListener('click', function () {
+        var allUnitsPeriod = getFilteredRecords(true);
+        var headers = ['No', 'Unit', 'Pasien_Hari', 'IVL', 'CVL', 'CDL', 'UC', 'ETT', 'OP', 'IADP', 'Rate_IADP', 'ISK', 'Rate_ISK', 'VAP', 'Rate_VAP', 'IDO', 'Rate_IDO', 'HAP', 'Rate_HAP', 'Plebitis_I', 'Plebitis_II', 'Plebitis_III', 'Plebitis_IV', 'Plebitis_V', 'Tirah_Baring', 'Dekubitus', 'Kultur', 'Pasien_GV', 'Alat_GV'];
+        var lines = [headers.join(',')];
+        UNIT_MAP.forEach(function (uObj, idx) {
+          var a = aggregateRecords(allUnitsPeriod.filter(function (r) { return r.unit === uObj.name; }));
+          var rIadp = (a.cvl + a.cdl) > 0 ? ((a.iadp / (a.cvl + a.cdl)) * 1000).toFixed(2) : '0.00';
+          var rIsk = a.uc > 0 ? ((a.isk / a.uc) * 1000).toFixed(2) : '0.00';
+          var rVap = a.ett > 0 ? ((a.vap / a.ett) * 1000).toFixed(2) : '0.00';
+          var rIdo = a.op > 0 ? ((a.ido / a.op) * 100).toFixed(2) : '0.00';
+          var rHap = a.pasien > 0 ? ((a.hap / a.pasien) * 1000).toFixed(2) : '0.00';
+          var vals = [idx + 1, uObj.name, a.pasien, a.ivl, a.cvl, a.cdl, a.uc, a.ett, a.op, a.iadp, rIadp, a.isk, rIsk, a.vap, rVap, a.ido, rIdo, a.hap, rHap, a.pleb1, a.pleb2, a.pleb3, a.pleb4, a.pleb5, a.tirah, a.dekubitus, a.kultur, a.pasienGv, a.alatGv];
+          lines.push(vals.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','));
+        });
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'rekap_34_unit_surveilans_ppi_' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.click();
+        showToast('Rekap 34 unit CSV berhasil diunduh');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), survRecords: survRecords }, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'backup_surveilans_ppi_' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        showToast('Backup JSON berhasil diunduh');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', function (e) {
+        var f = e.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function (ev) {
+          try {
+            var p = JSON.parse(ev.target.result);
+            if (Array.isArray(p.survRecords)) {
+              survRecords = p.survRecords;
+              safeWrite('rsdgj_surv_records_v1', survRecords);
+              renderAll();
+              showToast('Backup JSON dipulihkan (' + survRecords.length + ' entri)');
+            }
+          } catch (err) { showToast('Format JSON tidak valid'); }
+        };
+        r.readAsText(f);
+      });
+
+      // Config GAS & Sync
+      document.getElementById('btn-config-gas').addEventListener('click', function () {
+        document.getElementById('gas-url-input').value = gasSurvUrl;
+        document.getElementById('gas-config-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-gas').addEventListener('click', function () {
+        document.getElementById('gas-config-modal').classList.add('hidden');
+      });
+      document.getElementById('gas-config-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        gasSurvUrl = document.getElementById('gas-url-input').value.trim();
+        localStorage.setItem('rsdgj_surv_gas_url_v1', gasSurvUrl);
+        document.getElementById('gas-config-modal').classList.add('hidden');
+        refreshQueueBadge();
+        pullFromGas(true);
+      });
+      document.getElementById('btn-sync-now').addEventListener('click', function () { pullFromGas(true); });
+      document.getElementById('btn-retry-queue').addEventListener('click', flushQueue);
+      document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+
+      // Secret Admin Mode (5x klik badge Komite PPI)
+      document.getElementById('secret-admin-trigger').addEventListener('click', function () {
+        if (isAdminUnlocked) return;
+        secretClicks++;
+        if (secretClicks >= 5) {
+          secretClicks = 0;
+          document.getElementById('admin-pin-input').value = '';
+          document.getElementById('admin-pin-modal').classList.remove('hidden');
+        }
+      });
+      document.getElementById('btn-cancel-pin').addEventListener('click', function () {
+        document.getElementById('admin-pin-modal').classList.add('hidden');
+      });
+      document.getElementById('admin-pin-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (document.getElementById('admin-pin-input').value.trim() === ADMIN_PIN) {
+          isAdminUnlocked = true;
+          document.getElementById('admin-pin-modal').classList.add('hidden');
+          document.getElementById('btn-admin-lock').classList.remove('hidden');
+          document.getElementById('th-aksi-admin').classList.remove('hidden');
+          document.getElementById('btn-clear-all-admin').classList.remove('hidden');
+          renderAll();
+          showToast('Mode Admin Surveilans AKTIF');
+        } else {
+          showToast('PIN Admin salah!');
+        }
+      });
+      document.getElementById('btn-admin-lock').addEventListener('click', function () {
+        isAdminUnlocked = false;
+        document.getElementById('btn-admin-lock').classList.add('hidden');
+        document.getElementById('th-aksi-admin').classList.add('hidden');
+        document.getElementById('btn-clear-all-admin').classList.add('hidden');
+        renderAll();
+        showToast('Mode Admin dikunci');
+      });
+      document.getElementById('btn-clear-all-admin').addEventListener('click', function () {
+        if (!isAdminUnlocked) return;
+        if (!window.confirm('Kosongkan seluruh data surveilans lokal di browser ini?')) return;
+        survRecords = [];
+        safeWrite('rsdgj_surv_records_v1', survRecords);
+        renderAll();
+        showToast('Data lokal dikosongkan');
+      });
+
+      // Init
+      populateUnitDropdowns();
+      document.getElementById('inp-date').value = new Date().toISOString().slice(0, 10);
+      updateGasBadge(gasSurvUrl ? 'connecting' : 'warn', gasSurvUrl ? 'Menyinkronkan Google Sheets...' : 'Mode Lokal / Import Excel');
+      refreshQueueBadge();
+      renderAll();
+      if (gasSurvUrl) pullFromGas(false);
+    })();
+  </script>
+</body>
+</html>
