@@ -519,10 +519,10 @@
   <div class="controls-bar">
     <div class="tabs">
       <button class="tab-btn active" data-tab="tab-overview" type="button">1. Dashboard Utama</button>
-      <button class="tab-btn" data-tab="tab-bundle" type="button">2. Rekap per Bundle</button>
-      <button class="tab-btn" data-tab="tab-unit" type="button">3. Rekap per Unit</button>
-      <button class="tab-btn" data-tab="tab-data" type="button">4. Data Normalisasi</button>
-      <button class="tab-btn tab-input-highlight" data-tab="tab-input" type="button">5. Input Data</button>
+      <button class="tab-btn tab-input-highlight" data-tab="tab-input" type="button">2. Input Data</button>
+      <button class="tab-btn" data-tab="tab-bundle" type="button">3. Rekap per Bundle</button>
+      <button class="tab-btn" data-tab="tab-unit" type="button">4. Rekap per Unit</button>
+      <button class="tab-btn" data-tab="tab-data" type="button">5. Data Normalisasi</button>
       <button class="tab-btn admin-only" data-tab="tab-5moments" type="button">6. 5 Moments</button>
     </div>
     <div class="filters">
@@ -906,7 +906,7 @@
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal">
       <h2 id="adminModalTitle">Akses Mode Admin Komite PPI</h2>
-      <p>Masukkan PIN Admin untuk membuka <strong>6. 5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Atur URL</strong>, dan <strong>Cetak</strong>. (PIN default: <code>PPI2026</code> atau <code>1234</code>)</p>
+      <p>Masukkan PIN Admin untuk membuka <strong>6. 5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Atur URL</strong>, dan <strong>Cetak</strong>. (PIN Admin: <code>2027</code>)</p>
       <input id="adminPinInput" type="password" placeholder="Masukkan PIN Admin..." autocomplete="off" />
       <div id="adminPinError" style="font-size:0.78rem; color:#dc2626; min-height:18px;"></div>
       <div class="modal-actions">
@@ -938,7 +938,7 @@
     const LOCAL_INPUT_KEY = 'rsdgj_bundles_hais_local_inputs_v1';
     const SCRIPT_URL_KEY = 'rsdgj_bundles_hais_script_url_v1';
     const ADMIN_KEY = 'rsdgj_bundles_admin_unlocked';
-    const ADMIN_PINS = ['PPI2026', '1234'];
+    const ADMIN_PINS = ['2027'];
 
     let sheetNormRows = [];
     let localInputRows = [];
@@ -1019,7 +1019,7 @@
         closeAdminModal();
         showToast('Mode Admin aktif. Semua kontrol lanjutan terbuka.');
       } else {
-        document.getElementById('adminPinError').textContent = 'PIN salah. Gunakan PIN PPI2026 atau 1234.';
+        document.getElementById('adminPinError').textContent = 'PIN salah. Gunakan PIN 2027.';
       }
     }
 
