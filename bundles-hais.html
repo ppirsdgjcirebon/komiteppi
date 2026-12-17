@@ -750,12 +750,18 @@
       <div class="card-head">
         <div>
           <div class="card-title">Input Data Observasi Kepatuhan Bundles HAIs</div>
-          <div class="card-sub">Rumus kepatuhan otomatis: <strong>YA &divide; (YA + TIDAK) &times; 100%</strong> (opsi <strong>TDD</strong> tidak masuk penyebut) &bull; Target &ge; 85%</div>
+          <div class="card-sub">Input menggunakan Google Form bercabang. Pertanyaan akan menyesuaikan pilihan Jenis Bundles: ISK, VAP, IADP, atau Phlebitis.</div>
         </div>
-        <span class="status-chip status-ok">Tersimpan Otomatis di Lokal</span>
+        <a class="btn-dark" href="https://docs.google.com/forms/d/1x64ZmI4k4LkIsOo69Ps3sAuKMzFiWIQ45vUo144AYYY/viewform" target="_blank" rel="noopener noreferrer">Buka Google Form Input</a>
       </div>
 
-      <form id="formBundleInput" class="form-grid">
+      <div class="google-form-callout" style="margin:16px 0 0; padding:18px; border:1px solid #a7f3d0; border-radius:12px; background:#ecfdf5; color:#14532d;">
+        <strong>Gunakan Google Form untuk mengisi audit Bundles HAIs.</strong>
+        <p style="margin:6px 0 12px; font-size:.82rem; line-height:1.5;">Google Form sudah mengatur pertanyaan berjenjang. Setelah memilih Jenis Bundles, hanya pertanyaan yang sesuai yang akan tampil. Jawaban otomatis masuk ke spreadsheet dan dashboard ini membaca tab <strong>RESPON_GFORM</strong>.</p>
+        <a class="btn-dark" href="https://docs.google.com/forms/d/1x64ZmI4k4LkIsOo69Ps3sAuKMzFiWIQ45vUo144AYYY/viewform" target="_blank" rel="noopener noreferrer">Isi Form Audit Bundles HAIs</a>
+      </div>
+
+      <form id="formBundleInput" class="form-grid" style="display:none;" aria-hidden="true">
         <div class="form-field">
           <label for="inpTanggal">Tanggal Observasi</label>
           <input id="inpTanggal" type="date" required />
@@ -880,9 +886,16 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <div class="card-title">Kaitan 5 Moments dengan Kolom Audit Google Form Bundles</div>
-          <div class="card-sub">Pemetaan indikator Kebersihan Tangan dari sheet RESPON_GFORM</div>
+          <div class="card-title">Pertanyaan Aktual Google Form Bundles</div>
+          <div class="card-sub">Daftar ini diambil langsung dari header tab RESPON_GFORM dan dikelompokkan sesuai Jenis Bundles.</div>
         </div>
+        <select id="questionBundleFilter" aria-label="Filter Pertanyaan Bundle" style="min-width:150px;">
+          <option value="ALL">Semua Bundle</option>
+          <option value="ISK">ISK</option>
+          <option value="VAP">VAP</option>
+          <option value="IADP">IADP</option>
+          <option value="PHLEBITIS">PHLEBITIS</option>
+        </select>
       </div>
       <div class="table-wrap">
         <table>
@@ -890,19 +903,11 @@
             <tr>
               <th>Jenis Bundle</th>
               <th>Tahapan</th>
-              <th>Item Kebersihan Tangan pada Google Form</th>
-              <th>Momen WHO Dominan</th>
+              <th>Pertanyaan Persis dari Google Form</th>
+              <th>Kolom RESPON_GFORM</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><td>ISK</td><td>Pemasangan</td><td>Kebersihan Tangan (sebelum pasang kateter)</td><td>Momen 1 &amp; 2</td></tr>
-            <tr><td>ISK</td><td>Perawatan / Maintenance</td><td>Kebersihan Tangan 2 (saat monitoring &amp; urine bag)</td><td>Momen 2, 3, 4 &amp; 5</td></tr>
-            <tr><td>VAP</td><td>Perawatan / Maintenance</td><td>Kebersihan Tangan 3 (sebelum posisi 30-45°, oral hygiene, suction)</td><td>Momen 1, 2 &amp; 3</td></tr>
-            <tr><td>IADP</td><td>Pemasangan</td><td>Kebersihan Tangan 4 (sebelum APD lengkap &amp; insersi CVL)</td><td>Momen 2</td></tr>
-            <tr><td>IADP</td><td>Perawatan / Maintenance</td><td>Kebersihan Tangan 5 (ganti set infus &amp; rawat insersi)</td><td>Momen 2 &amp; 3</td></tr>
-            <tr><td>Phlebitis</td><td>Pemasangan</td><td>Kebersihan Tangan 6 (sebelum pasang infus perifer)</td><td>Momen 1 &amp; 2</td></tr>
-            <tr><td>Phlebitis</td><td>Perawatan / Maintenance</td><td>Kebersihan Tangan 7 (perawatan insersi aseptik harian)</td><td>Momen 2 &amp; 4</td></tr>
-          </tbody>
+          <tbody id="questionMappingBody"><tr><td colspan="4" class="ctr">Memuat pertanyaan Google Form...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -940,6 +945,7 @@
   <script>
     const SPREADSHEET_ID = '1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs';
     const GVIZ_BASE = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/gviz/tq?tqx=out:json&sheet=';
+    const FORM_URL = 'https://docs.google.com/forms/d/1x64ZmI4k4LkIsOo69Ps3sAuKMzFiWIQ45vUo144AYYY/viewform';
     const STORAGE_KEY = 'rsdgj_bundles_hais_cache_v1';
     const LOCAL_INPUT_KEY = 'rsdgj_bundles_hais_local_inputs_v1';
     const SCRIPT_URL_KEY = 'rsdgj_bundles_hais_script_url_v1';
@@ -952,6 +958,7 @@
     let rekapBulanRows = [];
     let rekapBundleRows = [];
     let rekapUnitRows = [];
+    let formQuestionColumns = [];
     let charts = {};
     let isAdmin = sessionStorage.getItem(ADMIN_KEY) === '1';
 
@@ -1152,6 +1159,49 @@
       return parseGviz(txt);
     }
 
+    const FORM_QUESTION_GROUPS = [
+      { bundle: 'ISK', stage: 'Pemasangan', start: 7, end: 16 },
+      { bundle: 'ISK', stage: 'Perawatan / Maintenance', start: 17, end: 20 },
+      { bundle: 'VAP', stage: 'Pemasangan / Perawatan', start: 24, end: 34 },
+      { bundle: 'IADP', stage: 'Pemasangan', start: 38, end: 44 },
+      { bundle: 'IADP', stage: 'Perawatan / Maintenance', start: 45, end: 48 },
+      { bundle: 'PHLEBITIS', stage: 'Pemasangan', start: 52, end: 60 },
+      { bundle: 'PHLEBITIS', stage: 'Perawatan / Maintenance', start: 61, end: 63 },
+      { bundle: 'SEMUA', stage: 'Penutup Audit', start: 64, end: 66 }
+    ];
+
+    function getQuestionGroup(index) {
+      return FORM_QUESTION_GROUPS.find(g => index >= g.start && index <= g.end) || null;
+    }
+
+    function columnLetter(index) {
+      let n = index + 1;
+      let result = '';
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        result = String.fromCharCode(65 + rem) + result;
+        n = Math.floor((n - 1) / 26);
+      }
+      return result;
+    }
+
+    function renderQuestionMap() {
+      const body = document.getElementById('questionMappingBody');
+      if (!body) return;
+      const selected = document.getElementById('questionBundleFilter')?.value || 'ALL';
+      const rows = [];
+      formQuestionColumns.forEach((column, index) => {
+        const label = String(column.label || '').trim();
+        const group = getQuestionGroup(index);
+        if (!label || !group || /^Column\s+\d+$/i.test(label)) return;
+        if (selected !== 'ALL' && group.bundle !== selected && group.bundle !== 'SEMUA') return;
+        rows.push(`<tr><td><strong>${esc(group.bundle)}</strong></td><td>${esc(group.stage)}</td><td>${esc(label)}</td><td>${columnLetter(index)}</td></tr>`);
+      });
+      body.innerHTML = rows.length
+        ? rows.join('')
+        : '<tr><td colspan="4" class="ctr">Pertanyaan belum tersedia pada filter ini.</td></tr>';
+    }
+
     function setConn(state, text) {
       const dot = document.getElementById('connDot');
       dot.className = 'dot' + (state === 'ok' ? '' : (state === 'err' ? ' err' : ' warn'));
@@ -1161,10 +1211,12 @@
     async function syncFromSheets(showNotify) {
       setConn('warn', 'Menyinkronkan data...');
       try {
-        const [tNorm, tRekap] = await Promise.all([
+        const [tNorm, tRekap, tForm] = await Promise.all([
           fetchSheet('DATA_NORMALISASI'),
-          fetchSheet('REKAP_ANALISIS')
+          fetchSheet('REKAP_ANALISIS'),
+          fetchSheet('RESPON_GFORM')
         ]);
+        formQuestionColumns = tForm.cols || [];
 
         sheetNormRows = (tNorm.rows || []).map(r => {
           const c = r.c || [];
@@ -1243,6 +1295,7 @@
 
         populateFilters();
         renderAll();
+        renderQuestionMap();
         if (showNotify) showToast('Sinkronisasi Google Sheets berhasil.');
       } catch (err) {
         console.warn(err);
@@ -1260,6 +1313,7 @@
         rebuildCombinedNorm();
         populateFilters();
         renderAll();
+        renderQuestionMap();
         if (showNotify) showToast('Gagal sinkron: ' + err.message);
       }
     }
@@ -1651,6 +1705,7 @@
     });
 
     document.getElementById('btnSync').addEventListener('click', () => { if (isAdmin) syncFromSheets(true); });
+    document.getElementById('questionBundleFilter').addEventListener('change', renderQuestionMap);
     document.getElementById('btnPrint').addEventListener('click', () => {
       if (isAdmin) window.print();
     });
