@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Bundles HAIs — Komite PPI RSD Gunung Jati</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f4f7f5;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef3f0;
+      --border: #d8e2dc;
+      --border-strong: #bccbc2;
+      --text-main: #13221c;
+      --text-muted: #4b5d55;
+      --emerald-950: #06281e;
+      --emerald-900: #0b3b2c;
+      --emerald-800: #0f513c;
+      --emerald-700: #0f6b4f;
+      --emerald-600: #15805d;
+      --emerald-100: #dcfce7;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --rose-600: #dc2626;
+      --rose-100: #fee2e2;
+      --blue-600: #2563eb;
+      --blue-100: #dbeafe;
+      --shadow-sm: 0 1px 3px rgba(11, 59, 44, 0.06);
+      --shadow-md: 0 6px 18px rgba(11, 59, 44, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-700) 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      letter-spacing: 0.3px;
+    }
+    .badge.clickable { cursor: pointer; user-select: none; }
+    .badge.admin-on { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+    .dot.warn { background: #fbbf24; }
+    .dot.err { background: #f87171; }
+    .hero h1 { font-size: 1.38rem; font-weight: 800; letter-spacing: 0.2px; }
+    .hero-sub { font-size: 0.84rem; color: #d5efe5; margin-top: 4px; }
+
+    /* Toolbar Admin */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: rgba(255,255,255,0.24); }
+    .btn-primary {
+      background: #10b981;
+      border-color: #34d399;
+      color: #052e16;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #34d399; }
+    .btn-white {
+      background: #fff;
+      color: var(--emerald-900);
+      border-color: #fff;
+      font-weight: 700;
+    }
+    .btn-white:hover { background: #eef7f3; }
+    .admin-only { display: none !important; }
+    body.admin-mode .admin-only { display: inline-flex !important; }
+
+    .btn-admin-toggle {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #e2f5ee;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-admin-toggle:hover { background: rgba(0, 0, 0, 0.38); }
+
+    /* Nav Tabs & Filters */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .tab-btn.active {
+      background: var(--emerald-700);
+      color: #fff;
+    }
+    .tab-btn.tab-input-highlight {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: var(--emerald-800);
+    }
+    .tab-btn.tab-input-highlight.active {
+      background: var(--emerald-700);
+      border-color: var(--emerald-700);
+      color: #fff;
+    }
+    .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+    select, input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="url"] {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--emerald-700); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .kpi-title { font-size: 0.73rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.35px; }
+    .kpi-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--emerald-100);
+      color: #166534;
+    }
+    .kpi-pill.warn { background: var(--amber-100); color: #92400e; }
+    .kpi-pill.bad { background: var(--rose-100); color: #991b1b; }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+    .kpi-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--bg-subtle);
+      padding-top: 8px;
+    }
+    .progress {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--emerald-600);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Charts & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 0.96rem; font-weight: 700; color: var(--text-main); }
+    .card-sub { font-size: 0.77rem; color: var(--text-muted); margin-top: 2px; }
+    .chart-box { position: relative; height: 270px; width: 100%; }
+
+    /* Form Input Bundles */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field.span-2 { grid-column: span 2; }
+    .form-field.span-3 { grid-column: span 3; }
+    .form-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .form-field input, .form-field select {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+    .preview-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .preview-pct {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--emerald-800);
+    }
+    .btn-del {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-del:hover { background: #fee2e2; }
+
+    /* Table */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--bg-subtle);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--bg-subtle);
+      color: var(--emerald-900);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+    td.num, th.num { text-align: right; }
+    td.ctr, th.ctr { text-align: center; }
+    tr:hover td { background: #f8fbf9; }
+    .status-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+    .status-ok { background: var(--emerald-100); color: #166534; }
+    .status-warn { background: var(--amber-100); color: #92400e; }
+    .status-bad { background: var(--rose-100); color: #991b1b; }
+
+    /* 5 Moments Cards */
+    .moments-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .moment-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .moment-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--emerald-700);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .moment-card h3 { font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; }
+    .moment-card p { font-size: 0.75rem; color: var(--text-muted); }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 40, 30, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal h2 { font-size: 1.05rem; color: var(--emerald-900); margin-bottom: 6px; }
+    .modal p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px; }
+    .modal input { width: 100%; margin-bottom: 10px; padding: 9px 11px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .btn-dark {
+      background: var(--emerald-700);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-dark:hover { background: var(--emerald-800); }
+    .btn-light {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--emerald-950);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 1200;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .moments-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-field.span-3 { grid-column: span 2; }
+    }
+    @media (max-width: 780px) {
+      body { padding: 12px; }
+      .grid-2, .kpi-grid, .moments-grid, .form-grid { grid-template-columns: 1fr; }
+      .form-field.span-2, .form-field.span-3 { grid-column: span 1; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .controls-bar, .btn-admin-toggle, .modal-backdrop, #toast { display: none !important; }
+      .hero { box-shadow: none; background: #0b3b2c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card, .kpi-card { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="badge-row">
+          <span id="badgeKomite" class="badge clickable" title="Klik 3x untuk Mode Admin">KOMITE PPI</span>
+          <span id="connBadge" class="badge">
+            <span id="connDot" class="dot warn"></span>
+            <span id="connText">Menghubungkan ke Google Sheets Bundles...</span>
+          </span>
+          <span id="lastSyncText" class="badge">Memuat...</span>
+          <span id="adminStatusBadge" class="badge admin-on admin-only">MODE ADMIN AKTIF</span>
+        </div>
+        <h1>DASHBOARD KEPATUHAN BUNDLES HAIs — RSD GUNUNG JATI</h1>
+        <div class="hero-sub">
+          Komite Pencegahan dan Pengendalian Infeksi (PPI) &bull; ISK, VAP, IADP &amp; Phlebitis &bull; Target Kepatuhan &ge; 85%
+        </div>
+      </div>
+
+      <button id="btnAdminToggle" class="btn-admin-toggle" type="button">🔒 Masuk Admin</button>
+    </div>
+
+    <!-- Toolbar khusus ADMIN (Tanpa Export Excel/CSV & Backup/Restore JSON) -->
+    <div class="toolbar admin-only" id="adminToolbar">
+      <div class="btn-group">
+        <button id="btnSync" class="btn btn-primary admin-only" type="button">↻ Sinkronkan Sekarang</button>
+        <button id="btnSetUrl" class="btn admin-only" type="button">Atur URL</button>
+        <button id="btnPrint" class="btn btn-white admin-only" type="button">Cetak</button>
+      </div>
+      <div class="btn-group">
+        <button id="btnLogoutAdmin" class="btn" type="button">Keluar Mode Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigasi & Filter -->
+  <div class="controls-bar">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-overview" type="button">1. Dashboard Utama</button>
+      <button class="tab-btn tab-input-highlight" data-tab="tab-input" type="button">2. Input Data</button>
+      <button class="tab-btn" data-tab="tab-bundle" type="button">3. Rekap per Bundle</button>
+      <button class="tab-btn" data-tab="tab-unit" type="button">4. Rekap per Unit</button>
+      <button class="tab-btn" data-tab="tab-data" type="button">5. Data Normalisasi</button>
+      <button class="tab-btn admin-only" data-tab="tab-5moments" type="button">6. 5 Moments</button>
+    </div>
+    <div class="filters">
+      <span class="filter-label">Bulan:</span>
+      <select id="filterBulan" aria-label="Filter Bulan">
+        <option value="ALL">Semua Bulan</option>
+      </select>
+      <span class="filter-label">Bundle:</span>
+      <select id="filterBundle" aria-label="Filter Jenis Bundles">
+        <option value="ALL">Semua Bundle</option>
+      </select>
+      <span class="filter-label">Unit:</span>
+      <select id="filterUnit" aria-label="Filter Unit">
+        <option value="ALL">Semua Unit</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TAB 1: DASHBOARD UTAMA -->
+  <section id="tab-overview" class="tab-pane active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-title">Total Observasi</div>
+          <span class="kpi-pill">BUNDLES</span>
+        </div>
+        <div id="kpiObs" class="kpi-value">0</div>
+        <div class="kpi-foot">
+          <span>Unit terpantau:</span>
+          <strong id="kpiUnitCount">0 unit</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-title">Total Item Dinilai</div>
+          <span id="kpiYaPill" class="kpi-pill">YA: 0</span>
+        </div>
+        <div id="kpiDinilai" class="kpi-value">0</div>
+        <div class="kpi-foot">
+          <span>Tidak Patuh (TIDAK):</span>
+          <strong id="kpiTidak">0 item</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-title">Kepatuhan Rata-rata</div>
+          <span id="kpiTargetPill" class="kpi-pill">Target &ge; 85%</span>
+        </div>
+        <div id="kpiKepatuhan" class="kpi-value">0.0%</div>
+        <div class="progress"><div id="kpiProgressBar" class="progress-bar" style="width:0%;"></div></div>
+        <div class="kpi-foot">
+          <span>TDD (Tidak Dapat Dinilai):</span>
+          <strong id="kpiTdd">0 item</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-title">Bundle Terbaik</div>
+          <span class="kpi-pill">HIGHLIGHT</span>
+        </div>
+        <div id="kpiBestBundle" class="kpi-value">-</div>
+        <div class="kpi-foot">
+          <span>Perlu Perhatian:</span>
+          <strong id="kpiLowBundle">-</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Kepatuhan per Jenis Bundles (%)</div>
+            <div class="card-sub">Perbandingan persentase kepatuhan ISK, VAP, IADP, dan Phlebitis vs target 85%</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartBundle"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Tren Kepatuhan Bulanan (%)</div>
+            <div class="card-sub">Perkembangan capaian kepatuhan bundles HAIs per bulan</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chartMonthly"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Proporsi Item Penilaian (YA vs TIDAK vs TDD)</div>
+          <div class="card-sub">Distribusi keseluruhan elemen bundle dari data terfilter</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:0; align-items:center;">
+        <div class="chart-box" style="height:230px;"><canvas id="chartPie"></canvas></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bulan</th>
+                <th class="num">Observasi</th>
+                <th class="num">YA</th>
+                <th class="num">TIDAK</th>
+                <th class="num">TDD</th>
+                <th class="num">Dinilai</th>
+                <th class="num">Kepatuhan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMonthlyMini"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: REKAP PER BUNDLE -->
+  <section id="tab-bundle" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Rekapitulasi Kepatuhan per Jenis Bundles</div>
+          <div class="card-sub">Berdasarkan sheet DATA_NORMALISASI, REKAP_ANALISIS, dan input lokal</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jenis Bundles</th>
+              <th class="num">Jumlah Observasi</th>
+              <th class="num">YA</th>
+              <th class="num">TIDAK</th>
+              <th class="num">TDD</th>
+              <th class="num">Dinilai</th>
+              <th class="num">Kepatuhan</th>
+              <th class="ctr">Status (&ge;85%)</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBundle"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: REKAP PER UNIT -->
+  <section id="tab-unit" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Rekapitulasi Kepatuhan per Unit / Ruangan</div>
+          <div class="card-sub">Perbandingan capaian audit bundles di seluruh ruangan RSD Gunung Jati</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Unit / Ruangan</th>
+              <th class="num">Observasi</th>
+              <th class="num">YA</th>
+              <th class="num">TIDAK</th>
+              <th class="num">TDD</th>
+              <th class="num">Dinilai</th>
+              <th class="num">Kepatuhan</th>
+              <th class="ctr">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyUnit"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: DATA NORMALISASI -->
+  <section id="tab-data" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Log Data Normalisasi Observasi Bundles</div>
+          <div class="card-sub">Gabungan data Google Sheets DATA_NORMALISASI dan input lokal (pencarian &amp; filter aktif)</div>
+        </div>
+        <input id="searchInput" type="text" placeholder="Cari pasien, RM, diagnosa, unit..." style="min-width:240px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Bulan</th>
+              <th>Unit</th>
+              <th>Bundle</th>
+              <th>Nama Pasien</th>
+              <th>No. Register/RM</th>
+              <th>Diagnosa</th>
+              <th class="num">YA</th>
+              <th class="num">TIDAK</th>
+              <th class="num">TDD</th>
+              <th class="num">Dinilai</th>
+              <th class="num">Kepatuhan</th>
+              <th class="ctr">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRaw"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: INPUT DATA BUNDLES HAIs -->
+  <section id="tab-input" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Input Data Observasi Kepatuhan Bundles HAIs</div>
+          <div class="card-sub">Rumus kepatuhan otomatis: <strong>YA &divide; (YA + TIDAK) &times; 100%</strong> (opsi <strong>TDD</strong> tidak masuk penyebut) &bull; Target &ge; 85%</div>
+        </div>
+        <span class="status-chip status-ok">Tersimpan Otomatis di Lokal</span>
+      </div>
+
+      <form id="formBundleInput" class="form-grid">
+        <div class="form-field">
+          <label for="inpTanggal">Tanggal Observasi</label>
+          <input id="inpTanggal" type="date" required />
+        </div>
+        <div class="form-field">
+          <label for="inpBulan">Bulan</label>
+          <select id="inpBulan" required>
+            <option value="Januari">Januari</option>
+            <option value="Februari">Februari</option>
+            <option value="Maret">Maret</option>
+            <option value="April">April</option>
+            <option value="Mei">Mei</option>
+            <option value="Juni">Juni</option>
+            <option value="Juli">Juli</option>
+            <option value="Agustus">Agustus</option>
+            <option value="September">September</option>
+            <option value="Oktober">Oktober</option>
+            <option value="November">November</option>
+            <option value="Desember">Desember</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="inpBundle">Jenis Bundles</label>
+          <select id="inpBundle" required>
+            <option value="ISK">ISK</option>
+            <option value="VAP">VAP</option>
+            <option value="IADP">IADP</option>
+            <option value="PHLEBITIS">PHLEBITIS</option>
+          </select>
+        </div>
+
+        <div class="form-field span-2">
+          <label for="inpUnit">Unit / Ruangan</label>
+          <input id="inpUnit" type="text" list="unitOptions" placeholder="Contoh: ICU, NICU, Ruang Bedah..." required />
+          <datalist id="unitOptions"></datalist>
+        </div>
+        <div class="form-field">
+          <label for="inpRm">No. Register / RM</label>
+          <input id="inpRm" type="text" placeholder="Contoh: 123456" />
+        </div>
+
+        <div class="form-field">
+          <label for="inpPasien">Nama Pasien</label>
+          <input id="inpPasien" type="text" placeholder="Inisial / Nama Pasien" />
+        </div>
+        <div class="form-field span-2">
+          <label for="inpDiagnosa">Diagnosa / Keterangan</label>
+          <input id="inpDiagnosa" type="text" placeholder="Diagnosa medis atau catatan singkat" />
+        </div>
+
+        <div class="form-field">
+          <label for="inpYa" style="color:#166534;">Jumlah Item YA (Patuh)</label>
+          <input id="inpYa" type="number" min="0" value="0" required />
+        </div>
+        <div class="form-field">
+          <label for="inpTidak" style="color:#991b1b;">Jumlah Item TIDAK (Tidak Patuh)</label>
+          <input id="inpTidak" type="number" min="0" value="0" required />
+        </div>
+        <div class="form-field">
+          <label for="inpTdd" style="color:#475569;">Jumlah Item TDD (Tidak Dapat Dinilai)</label>
+          <input id="inpTdd" type="number" min="0" value="0" />
+        </div>
+
+        <div class="form-field span-3">
+          <div class="preview-box">
+            <div>
+              <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Estimasi Kepatuhan Observasi Ini</div>
+              <div style="display:flex; align-items:center; gap:10px; margin-top:2px;">
+                <span id="calcPreviewPct" class="preview-pct">0.0%</span>
+                <span id="calcPreviewDinilai" style="font-size:0.8rem; color:var(--text-muted);">Dinilai: 0 item (TDD dikecualikan)</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="reset" class="btn-light" id="btnResetForm">Reset</button>
+              <button type="submit" class="btn-dark">Simpan Data Observasi</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- TAB 6: 5 MOMENTS (KHUSUS ADMIN) -->
+  <section id="tab-5moments" class="tab-pane admin-only">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-head">
+        <div>
+          <div class="card-title">5 Moments Kebersihan Tangan (WHO) dalam Audit Bundles HAIs</div>
+          <div class="card-sub">Halaman khusus Admin / IPCN untuk verifikasi momen kebersihan tangan pada pemasangan &amp; perawatan alat</div>
+        </div>
+        <span class="status-chip status-warn">Akses Terbatas Admin</span>
+      </div>
+      <div class="moments-grid">
+        <div class="moment-card">
+          <div class="moment-num">1</div>
+          <h3>Sebelum Menyentuh Pasien</h3>
+          <p>Wajib sebelum pengkajian, penentuan lokasi insersi IVL/CVL/UC, atau pengaturan posisi kepala 30-45°.</p>
+        </div>
+        <div class="moment-card">
+          <div class="moment-num">2</div>
+          <h3>Sebelum Prosedur Bersih / Aseptik</h3>
+          <p>Wajib sebelum pemasangan kateter urine, ETT, CVL, infus perifer, oral hygiene, dan perawatan luka insersi.</p>
+        </div>
+        <div class="moment-card">
+          <div class="moment-num">3</div>
+          <h3>Setelah Risiko Terpapar Cairan Tubuh</h3>
+          <p>Wajib setelah suction sekresi, penggantian urine bag, darah/cairan saat insersi, atau melepas balutan kotor.</p>
+        </div>
+        <div class="moment-card">
+          <div class="moment-num">4</div>
+          <h3>Setelah Menyentuh Pasien</h3>
+          <p>Wajib segera setelah selesai melakukan tindakan pemasangan, perawatan, atau pemeriksaan fisik pasien.</p>
+        </div>
+        <div class="moment-card">
+          <div class="moment-num">5</div>
+          <h3>Setelah Menyentuh Lingkungan Pasien</h3>
+          <p>Wajib setelah menyentuh bed rail, tiang infus, monitor, selang ventilator, atau meja samping tempat tidur.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Kaitan 5 Moments dengan Kolom Audit Google Form Bundles</div>
+          <div class="card-sub">Pemetaan indikator Kebersihan Tangan dari sheet RESPON_GFORM</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jenis Bundle</th>
+              <th>Tahapan</th>
+              <th>Item Kebersihan Tangan pada Google Form</th>
+              <th>Momen WHO Dominan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ISK</td><td>Pemasangan</td><td>Kebersihan Tangan (sebelum pasang kateter)</td><td>Momen 1 &amp; 2</td></tr>
+            <tr><td>ISK</td><td>Perawatan / Maintenance</td><td>Kebersihan Tangan 2 (saat monitoring &amp; urine bag)</td><td>Momen 2, 3, 4 &amp; 5</td></tr>
+            <tr><td>VAP</td><td>Perawatan / Maintenance</td><td>Kebersihan Tangan 3 (sebelum posisi 30-45°, oral hygiene, suction)</td><td>Momen 1, 2 &amp; 3</td></tr>
+            <tr><td>IADP</td><td>Pemasangan</td><td>Kebersihan Tangan 4 (sebelum APD lengkap &amp; insersi CVL)</td><td>Momen 2</td></tr>
+            <tr><td>IADP</td><td>Perawatan / Maintenance</td><td>Kebersihan Tangan 5 (ganti set infus &amp; rawat insersi)</td><td>Momen 2 &amp; 3</td></tr>
+            <tr><td>Phlebitis</td><td>Pemasangan</td><td>Kebersihan Tangan 6 (sebelum pasang infus perifer)</td><td>Momen 1 &amp; 2</td></tr>
+            <tr><td>Phlebitis</td><td>Perawatan / Maintenance</td><td>Kebersihan Tangan 7 (perawatan insersi aseptik harian)</td><td>Momen 2 &amp; 4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal Login Admin -->
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal">
+      <h2 id="adminModalTitle">Akses Mode Admin Komite PPI</h2>
+      <p>Masukkan PIN Admin untuk membuka <strong>6. 5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Atur URL</strong>, dan <strong>Cetak</strong>.</p>
+      <input id="adminPinInput" type="password" placeholder="Masukkan PIN Admin..." autocomplete="off" />
+      <div id="adminPinError" style="font-size:0.78rem; color:#dc2626; min-height:18px;"></div>
+      <div class="modal-actions">
+        <button id="btnCancelAdmin" class="btn-light" type="button">Batal</button>
+        <button id="btnSubmitAdmin" class="btn-dark" type="button">Aktifkan Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Atur URL (Khusus Admin) -->
+  <div id="urlModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="urlModalTitle">
+    <div class="modal">
+      <h2 id="urlModalTitle">Atur URL Web App / Spreadsheet</h2>
+      <p>Opsional: masukkan URL Web App Google Apps Script untuk mengirim data input langsung ke Google Sheets.</p>
+      <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      <div class="modal-actions">
+        <button id="btnCancelUrl" class="btn-light" type="button">Batal</button>
+        <button id="btnSaveUrl" class="btn-dark" type="button">Simpan URL</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const SPREADSHEET_ID = '1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs';
+    const GVIZ_BASE = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/gviz/tq?tqx=out:json&sheet=';
+    const STORAGE_KEY = 'rsdgj_bundles_hais_cache_v1';
+    const LOCAL_INPUT_KEY = 'rsdgj_bundles_hais_local_inputs_v1';
+    const SCRIPT_URL_KEY = 'rsdgj_bundles_hais_script_url_v1';
+    const ADMIN_KEY = 'rsdgj_bundles_admin_unlocked';
+    const ADMIN_PINS = ['2027'];
+
+    let sheetNormRows = [];
+    let localInputRows = [];
+    let normRows = [];
+    let rekapBulanRows = [];
+    let rekapBundleRows = [];
+    let rekapUnitRows = [];
+    let charts = {};
+    let isAdmin = sessionStorage.getItem(ADMIN_KEY) === '1';
+
+    function loadLocalInputs() {
+      try {
+        const raw = localStorage.getItem(LOCAL_INPUT_KEY);
+        localInputRows = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(localInputRows)) localInputRows = [];
+      } catch (_) {
+        localInputRows = [];
+      }
+    }
+
+    function saveLocalInputs() {
+      try {
+        localStorage.setItem(LOCAL_INPUT_KEY, JSON.stringify(localInputRows));
+      } catch (_) {}
+    }
+
+    function rebuildCombinedNorm() {
+      normRows = [...localInputRows, ...sheetNormRows];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function applyAdminUI() {
+      document.body.classList.toggle('admin-mode', isAdmin);
+      const toggleBtn = document.getElementById('btnAdminToggle');
+      toggleBtn.textContent = isAdmin ? '🔓 Admin Aktif' : '🔒 Masuk Admin';
+
+      if (!isAdmin) {
+        const activeTab = document.querySelector('.tab-btn.active');
+        if (activeTab && activeTab.dataset.tab === 'tab-5moments') {
+          activateTab('tab-overview');
+        }
+      }
+    }
+
+    function activateTab(tabId) {
+      if (tabId === 'tab-5moments' && !isAdmin) {
+        openAdminModal();
+        return;
+      }
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPinError').textContent = '';
+      document.getElementById('adminModal').classList.add('open');
+      setTimeout(() => document.getElementById('adminPinInput').focus(), 50);
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.remove('open');
+    }
+
+    function tryUnlockAdmin() {
+      const val = document.getElementById('adminPinInput').value.trim();
+      if (ADMIN_PINS.includes(val)) {
+        isAdmin = true;
+        sessionStorage.setItem(ADMIN_KEY, '1');
+        applyAdminUI();
+        closeAdminModal();
+        showToast('Mode Admin aktif. Semua kontrol lanjutan terbuka.');
+      } else {
+        document.getElementById('adminPinError').textContent = 'PIN salah. Silakan coba kembali.';
+      }
+    }
+
+    function openUrlModal() {
+      if (!isAdmin) return openAdminModal();
+      document.getElementById('scriptUrlInput').value = localStorage.getItem(SCRIPT_URL_KEY) || '';
+      document.getElementById('urlModal').classList.add('open');
+      setTimeout(() => document.getElementById('scriptUrlInput').focus(), 50);
+    }
+
+    function closeUrlModal() {
+      document.getElementById('urlModal').classList.remove('open');
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById('scriptUrlInput').value.trim();
+      localStorage.setItem(SCRIPT_URL_KEY, val);
+      closeUrlModal();
+      showToast(val ? 'URL Web App berhasil disimpan.' : 'URL Web App dikosongkan.');
+    }
+
+    function parseGviz(text) {
+      const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
+      if (!match) throw new Error('Format respons Google Sheets tidak dikenali.');
+      const json = JSON.parse(match[1]);
+      if (json.status === 'error') throw new Error(json.errors?.[0]?.detailed_message || 'Error Google Sheets');
+      return json.table;
+    }
+
+    function cellVal(cell) {
+      if (!cell) return '';
+      if (cell.f !== undefined && cell.f !== null) return cell.f;
+      if (cell.v !== undefined && cell.v !== null) return cell.v;
+      return '';
+    }
+
+    function numVal(val) {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const s = String(val || '').replace(/\./g, '').replace(',', '.').replace('%', '').trim();
+      const n = parseFloat(s);
+      return isFinite(n) ? n : 0;
+    }
+
+    function parsePct(val) {
+      if (typeof val === 'number') return val <= 1 ? val * 100 : val;
+      const s = String(val || '').replace(',', '.').replace('%', '').trim();
+      const n = parseFloat(s);
+      if (!isFinite(n)) return 0;
+      return n <= 1 && !String(val).includes('%') ? n * 100 : n;
+    }
+
+    function fmtPct(v) {
+      return Number(v || 0).toFixed(1) + '%';
+    }
+
+    async function fetchSheet(sheetName) {
+      const url = GVIZ_BASE + encodeURIComponent(sheetName) + '&_=' + Date.now();
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Gagal mengakses sheet ' + sheetName + ' (HTTP ' + res.status + ')');
+      const txt = await res.text();
+      return parseGviz(txt);
+    }
+
+    function setConn(state, text) {
+      const dot = document.getElementById('connDot');
+      dot.className = 'dot' + (state === 'ok' ? '' : (state === 'err' ? ' err' : ' warn'));
+      document.getElementById('connText').textContent = text;
+    }
+
+    async function syncFromSheets(showNotify) {
+      setConn('warn', 'Menyinkronkan data...');
+      try {
+        const [tNorm, tRekap] = await Promise.all([
+          fetchSheet('DATA_NORMALISASI'),
+          fetchSheet('REKAP_ANALISIS')
+        ]);
+
+        sheetNormRows = (tNorm.rows || []).map(r => {
+          const c = r.c || [];
+          return {
+            tanggal: String(cellVal(c[0]) || '').trim(),
+            bulan: String(cellVal(c[1]) || '').trim(),
+            triwulan: String(cellVal(c[2]) || '').trim(),
+            unit: String(cellVal(c[3]) || '').trim(),
+            bundle: String(cellVal(c[4]) || '').trim(),
+            pasien: String(cellVal(c[5]) || '').trim(),
+            rm: String(cellVal(c[6]) || '').trim(),
+            diagnosa: String(cellVal(c[7]) || '').trim(),
+            ya: numVal(c[8] ? c[8].v : 0),
+            tidak: numVal(c[9] ? c[9].v : 0),
+            tdd: numVal(c[10] ? c[10].v : 0),
+            dinilai: numVal(c[11] ? c[11].v : 0),
+            kepatuhan: parsePct(cellVal(c[12])),
+            statusData: String(cellVal(c[13]) || '').trim(),
+            isLocal: false
+          };
+        }).filter(r => r.unit || r.bundle || r.tanggal);
+
+        rekapBulanRows = [];
+        rekapBundleRows = [];
+        rekapUnitRows = [];
+        (tRekap.rows || []).forEach(r => {
+          const c = r.c || [];
+          const bulan = String(cellVal(c[0]) || '').trim();
+          if (bulan && bulan.toLowerCase() !== 'bulan') {
+            rekapBulanRows.push({
+              label: bulan,
+              obs: numVal(c[1]?.v),
+              ya: numVal(c[2]?.v),
+              tidak: numVal(c[3]?.v),
+              tdd: numVal(c[4]?.v),
+              dinilai: numVal(c[5]?.v),
+              kepatuhan: parsePct(cellVal(c[6]))
+            });
+          }
+          const bName = String(cellVal(c[8]) || '').trim();
+          if (bName && bName.toLowerCase() !== 'jenis bundles') {
+            rekapBundleRows.push({
+              label: bName,
+              obs: numVal(c[9]?.v),
+              ya: numVal(c[10]?.v),
+              tidak: numVal(c[11]?.v),
+              tdd: numVal(c[12]?.v),
+              dinilai: numVal(c[13]?.v),
+              kepatuhan: parsePct(cellVal(c[14]))
+            });
+          }
+          const uName = String(cellVal(c[16]) || '').trim();
+          if (uName && uName.toLowerCase() !== 'unit') {
+            rekapUnitRows.push({
+              label: uName,
+              obs: numVal(c[17]?.v),
+              ya: numVal(c[18]?.v),
+              tidak: numVal(c[19]?.v),
+              tdd: numVal(c[20]?.v),
+              dinilai: numVal(c[21]?.v),
+              kepatuhan: parsePct(cellVal(c[22]))
+            });
+          }
+        });
+
+        const payload = {
+          savedAt: new Date().toISOString(),
+          normRows: sheetNormRows, rekapBulanRows, rekapBundleRows, rekapUnitRows
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+
+        rebuildCombinedNorm();
+        setConn('ok', 'Terhubung ke Google Sheets Bundles');
+        document.getElementById('lastSyncText').textContent =
+          'Sinkron ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+        populateFilters();
+        renderAll();
+        if (showNotify) showToast('Sinkronisasi Google Sheets berhasil.');
+      } catch (err) {
+        console.warn(err);
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          sheetNormRows = parsed.normRows || [];
+          rekapBulanRows = parsed.rekapBulanRows || [];
+          rekapBundleRows = parsed.rekapBundleRows || [];
+          rekapUnitRows = parsed.rekapUnitRows || [];
+          setConn('warn', 'Mode Cache Lokal (gagal sync live)');
+        } else {
+          setConn('warn', 'Mode Input Lokal');
+        }
+        rebuildCombinedNorm();
+        populateFilters();
+        renderAll();
+        if (showNotify) showToast('Gagal sinkron: ' + err.message);
+      }
+    }
+
+    function populateFilters() {
+      const fBulan = document.getElementById('filterBulan');
+      const fBundle = document.getElementById('filterBundle');
+      const fUnit = document.getElementById('filterUnit');
+      const unitDatalist = document.getElementById('unitOptions');
+
+      const curB = fBulan.value, curJ = fBundle.value, curU = fUnit.value;
+      const bulanSet = new Set([...normRows.map(r => r.bulan), ...rekapBulanRows.map(r => r.label)].filter(Boolean));
+      const bundleSet = new Set([...normRows.map(r => r.bundle), ...rekapBundleRows.map(r => r.label)].filter(Boolean));
+      const unitSet = new Set([...normRows.map(r => r.unit), ...rekapUnitRows.map(r => r.label)].filter(Boolean));
+
+      fBulan.innerHTML = '<option value="ALL">Semua Bulan</option>' +
+        Array.from(bulanSet).map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+      fBundle.innerHTML = '<option value="ALL">Semua Bundle</option>' +
+        Array.from(bundleSet).map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+      fUnit.innerHTML = '<option value="ALL">Semua Unit</option>' +
+        Array.from(unitSet).sort().map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+
+      unitDatalist.innerHTML = Array.from(unitSet).sort().map(u => `<option value="${esc(u)}"></option>`).join('');
+
+      if ([...bulanSet].includes(curB)) fBulan.value = curB;
+      if ([...bundleSet].includes(curJ)) fBundle.value = curJ;
+      if ([...unitSet].includes(curU)) fUnit.value = curU;
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function getFilteredNorm() {
+      const b = document.getElementById('filterBulan').value;
+      const j = document.getElementById('filterBundle').value;
+      const u = document.getElementById('filterUnit').value;
+      return normRows.filter(r =>
+        (b === 'ALL' || r.bulan === b) &&
+        (j === 'ALL' || r.bundle === j) &&
+        (u === 'ALL' || r.unit === u)
+      );
+    }
+
+    function aggregateBy(rows, key) {
+      const map = {};
+      rows.forEach(r => {
+        const k = r[key] || 'Tidak Diketahui';
+        if (!map[k]) map[k] = { label: k, obs: 0, ya: 0, tidak: 0, tdd: 0, dinilai: 0 };
+        map[k].obs += 1;
+        map[k].ya += r.ya;
+        map[k].tidak += r.tidak;
+        map[k].tdd += r.tdd;
+        map[k].dinilai += r.dinilai;
+      });
+      return Object.values(map).map(g => ({
+        ...g,
+        kepatuhan: g.dinilai > 0 ? (g.ya / g.dinilai) * 100 : 0
+      }));
+    }
+
+    function statusChip(pct, obs) {
+      if (!obs) return '<span class="status-chip" style="background:#f1f5f9;color:#64748b;">Belum Ada Data</span>';
+      if (pct >= 85) return '<span class="status-chip status-ok">Tercapai (&ge;85%)</span>';
+      if (pct >= 70) return '<span class="status-chip status-warn">Perlu Ditingkatkan</span>';
+      return '<span class="status-chip status-bad">Di Bawah Target</span>';
+    }
+
+    function renderAll() {
+      const rows = getFilteredNorm();
+      const useRekap = rows.length === 0 &&
+        localInputRows.length === 0 &&
+        document.getElementById('filterBulan').value === 'ALL' &&
+        document.getElementById('filterBundle').value === 'ALL' &&
+        document.getElementById('filterUnit').value === 'ALL';
+
+      const byBundle = useRekap ? rekapBundleRows : aggregateBy(rows, 'bundle');
+      const byMonth = useRekap ? rekapBulanRows : aggregateBy(rows, 'bulan');
+      const byUnit = useRekap ? rekapUnitRows : aggregateBy(rows, 'unit');
+
+      const totalObs = useRekap ? byBundle.reduce((a, b) => a + b.obs, 0) : rows.length;
+      const totalYa = (useRekap ? byBundle : rows).reduce((a, b) => a + b.ya, 0);
+      const totalTidak = (useRekap ? byBundle : rows).reduce((a, b) => a + b.tidak, 0);
+      const totalTdd = (useRekap ? byBundle : rows).reduce((a, b) => a + b.tdd, 0);
+      const totalDinilai = (useRekap ? byBundle : rows).reduce((a, b) => a + b.dinilai, 0);
+      const avgPct = totalDinilai > 0 ? (totalYa / totalDinilai) * 100 : 0;
+
+      document.getElementById('kpiObs').textContent = totalObs.toLocaleString('id-ID');
+      document.getElementById('kpiUnitCount').textContent = byUnit.filter(u => u.obs > 0).length + ' unit';
+      document.getElementById('kpiDinilai').textContent = totalDinilai.toLocaleString('id-ID');
+      document.getElementById('kpiYaPill').textContent = 'YA: ' + totalYa.toLocaleString('id-ID');
+      document.getElementById('kpiTidak').textContent = totalTidak.toLocaleString('id-ID') + ' item';
+      document.getElementById('kpiKepatuhan').textContent = fmtPct(avgPct);
+      document.getElementById('kpiProgressBar').style.width = Math.min(100, avgPct) + '%';
+      document.getElementById('kpiTdd').textContent = totalTdd.toLocaleString('id-ID') + ' item';
+
+      const targetPill = document.getElementById('kpiTargetPill');
+      targetPill.className = 'kpi-pill ' + (avgPct >= 85 ? '' : (avgPct >= 70 ? 'warn' : 'bad'));
+      targetPill.textContent = avgPct >= 85 ? 'Tercapai ≥85%' : 'Target ≥85%';
+
+      const activeBundles = byBundle.filter(b => b.dinilai > 0).sort((a, b) => b.kepatuhan - a.kepatuhan);
+      document.getElementById('kpiBestBundle').textContent = activeBundles.length ? activeBundles[0].label : '-';
+      document.getElementById('kpiLowBundle').textContent = activeBundles.length
+        ? `${activeBundles[activeBundles.length - 1].label} (${fmtPct(activeBundles[activeBundles.length - 1].kepatuhan)})`
+        : '-';
+
+      renderCharts(byBundle, byMonth, totalYa, totalTidak, totalTdd);
+      renderTables(byBundle, byMonth, byUnit, rows);
+    }
+
+    function renderCharts(byBundle, byMonth, ya, tidak, tdd) {
+      if (charts.bundle) charts.bundle.destroy();
+      charts.bundle = new Chart(document.getElementById('chartBundle'), {
+        type: 'bar',
+        data: {
+          labels: byBundle.map(b => b.label),
+          datasets: [{
+            label: 'Kepatuhan (%)',
+            data: byBundle.map(b => Number(b.kepatuhan.toFixed(1))),
+            backgroundColor: byBundle.map(b => b.kepatuhan >= 85 ? '#0f6b4f' : (b.kepatuhan >= 70 ? '#d97706' : '#dc2626')),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      if (charts.monthly) charts.monthly.destroy();
+      charts.monthly = new Chart(document.getElementById('chartMonthly'), {
+        type: 'line',
+        data: {
+          labels: byMonth.map(m => m.label),
+          datasets: [{
+            label: 'Kepatuhan (%)',
+            data: byMonth.map(m => Number(m.kepatuhan.toFixed(1))),
+            borderColor: '#0f6b4f',
+            backgroundColor: 'rgba(15, 107, 79, 0.12)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      if (charts.pie) charts.pie.destroy();
+      charts.pie = new Chart(document.getElementById('chartPie'), {
+        type: 'doughnut',
+        data: {
+          labels: ['YA (Patuh)', 'TIDAK (Tidak Patuh)', 'TDD'],
+          datasets: [{
+            data: [ya, tidak, tdd],
+            backgroundColor: ['#0f6b4f', '#dc2626', '#cbd5e1'],
+            borderWidth: 2,
+            borderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    function renderTables(byBundle, byMonth, byUnit, rows) {
+      document.getElementById('tbodyMonthlyMini').innerHTML = byMonth.map(m => `
+        <tr>
+          <td><strong>${esc(m.label)}</strong></td>
+          <td class="num">${m.obs}</td>
+          <td class="num">${m.ya}</td>
+          <td class="num">${m.tidak}</td>
+          <td class="num">${m.tdd}</td>
+          <td class="num">${m.dinilai}</td>
+          <td class="num"><strong>${fmtPct(m.kepatuhan)}</strong></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="ctr">Belum ada data bulanan</td></tr>';
+
+      document.getElementById('tbodyBundle').innerHTML = byBundle.map(b => `
+        <tr>
+          <td><strong>${esc(b.label)}</strong></td>
+          <td class="num">${b.obs}</td>
+          <td class="num">${b.ya}</td>
+          <td class="num">${b.tidak}</td>
+          <td class="num">${b.tdd}</td>
+          <td class="num">${b.dinilai}</td>
+          <td class="num"><strong>${fmtPct(b.kepatuhan)}</strong></td>
+          <td class="ctr">${statusChip(b.kepatuhan, b.obs)}</td>
+        </tr>`).join('') || '<tr><td colspan="8" class="ctr">Belum ada data bundle</td></tr>';
+
+      const sortedUnits = [...byUnit].sort((a, b) => b.obs - a.obs || a.label.localeCompare(b.label));
+      document.getElementById('tbodyUnit').innerHTML = sortedUnits.map(u => `
+        <tr>
+          <td><strong>${esc(u.label)}</strong></td>
+          <td class="num">${u.obs}</td>
+          <td class="num">${u.ya}</td>
+          <td class="num">${u.tidak}</td>
+          <td class="num">${u.tdd}</td>
+          <td class="num">${u.dinilai}</td>
+          <td class="num"><strong>${fmtPct(u.kepatuhan)}</strong></td>
+          <td class="ctr">${statusChip(u.kepatuhan, u.obs)}</td>
+        </tr>`).join('') || '<tr><td colspan="8" class="ctr">Belum ada data unit</td></tr>';
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filteredRaw = q
+        ? rows.filter(r =>
+            (r.pasien + ' ' + r.rm + ' ' + r.diagnosa + ' ' + r.unit + ' ' + r.bundle).toLowerCase().includes(q)
+          )
+        : rows;
+
+      document.getElementById('tbodyRaw').innerHTML = filteredRaw.slice(0, 300).map(r => `
+        <tr>
+          <td>${esc(r.tanggal)}</td>
+          <td>${esc(r.bulan)}</td>
+          <td>${esc(r.unit)}</td>
+          <td><strong>${esc(r.bundle)}</strong></td>
+          <td>${esc(r.pasien)}</td>
+          <td>${esc(r.rm)}</td>
+          <td>${esc(r.diagnosa)}</td>
+          <td class="num">${r.ya}</td>
+          <td class="num">${r.tidak}</td>
+          <td class="num">${r.tdd}</td>
+          <td class="num">${r.dinilai}</td>
+          <td class="num"><strong>${fmtPct(r.kepatuhan)}</strong></td>
+          <td class="ctr">${r.isLocal ? `<button class="btn-del" onclick="deleteLocalRow(${r.localId})" type="button">Hapus</button>` : '<span style="font-size:0.72rem;color:#64748b;">Sheets</span>'}</td>
+        </tr>`).join('') || '<tr><td colspan="13" class="ctr">Belum ada baris data normalisasi yang cocok</td></tr>';
+    }
+
+    function updateInputPreview() {
+      const ya = Math.max(0, Number(document.getElementById('inpYa').value) || 0);
+      const tidak = Math.max(0, Number(document.getElementById('inpTidak').value) || 0);
+      const dinilai = ya + tidak;
+      const pct = dinilai > 0 ? (ya / dinilai) * 100 : 0;
+      document.getElementById('calcPreviewPct').textContent = fmtPct(pct);
+      document.getElementById('calcPreviewDinilai').textContent = `Dinilai: ${dinilai} item (TDD dikecualikan)`;
+    }
+
+    function getTriwulan(bulan) {
+      const map = {
+        Januari: 'TW 1', Februari: 'TW 1', Maret: 'TW 1',
+        April: 'TW 2', Mei: 'TW 2', Juni: 'TW 2',
+        Juli: 'TW 3', Agustus: 'TW 3', September: 'TW 3',
+        Oktober: 'TW 4', November: 'TW 4', Desember: 'TW 4'
+      };
+      return map[bulan] || '';
+    }
+
+    function deleteLocalRow(localId) {
+      if (!confirm('Hapus data input lokal ini?')) return;
+      localInputRows = localInputRows.filter(r => r.localId !== localId);
+      saveLocalInputs();
+      rebuildCombinedNorm();
+      populateFilters();
+      renderAll();
+      showToast('Data lokal dihapus.');
+    }
+
+    async function handleInputSubmit(e) {
+      e.preventDefault();
+      const tanggal = document.getElementById('inpTanggal').value;
+      const bulan = document.getElementById('inpBulan').value;
+      const bundle = document.getElementById('inpBundle').value;
+      const unit = document.getElementById('inpUnit').value.trim();
+      const rm = document.getElementById('inpRm').value.trim();
+      const pasien = document.getElementById('inpPasien').value.trim();
+      const diagnosa = document.getElementById('inpDiagnosa').value.trim();
+      const ya = Math.max(0, Number(document.getElementById('inpYa').value) || 0);
+      const tidak = Math.max(0, Number(document.getElementById('inpTidak').value) || 0);
+      const tdd = Math.max(0, Number(document.getElementById('inpTdd').value) || 0);
+      const dinilai = ya + tidak;
+      const kepatuhan = dinilai > 0 ? (ya / dinilai) * 100 : 0;
+
+      const row = {
+        localId: Date.now(),
+        tanggal,
+        bulan,
+        triwulan: getTriwulan(bulan),
+        unit,
+        bundle,
+        pasien,
+        rm,
+        diagnosa,
+        ya,
+        tidak,
+        tdd,
+        dinilai,
+        kepatuhan,
+        statusData: 'Input Lokal',
+        isLocal: true
+      };
+
+      localInputRows.unshift(row);
+      saveLocalInputs();
+      rebuildCombinedNorm();
+      populateFilters();
+      renderAll();
+
+      const scriptUrl = (localStorage.getItem(SCRIPT_URL_KEY) || '').trim();
+      if (scriptUrl) {
+        try {
+          await fetch(scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(row)
+          });
+        } catch (_) {}
+      }
+
+      document.getElementById('formBundleInput').reset();
+      initDefaultDate();
+      updateInputPreview();
+      showToast('Data observasi Bundles HAIs berhasil disimpan.');
+      activateTab('tab-overview');
+    }
+
+    function initDefaultDate() {
+      const dateEl = document.getElementById('inpTanggal');
+      const now = new Date();
+      dateEl.valueAsDate = now;
+      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      document.getElementById('inpBulan').value = monthNames[now.getMonth()];
+    }
+
+    // Event bindings
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    });
+    ['filterBulan', 'filterBundle', 'filterUnit'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderAll);
+    });
+    document.getElementById('searchInput').addEventListener('input', () => renderAll());
+
+    ['inpYa', 'inpTidak', 'inpTdd'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateInputPreview);
+    });
+    document.getElementById('formBundleInput').addEventListener('submit', handleInputSubmit);
+    document.getElementById('btnResetForm').addEventListener('click', () => {
+      setTimeout(() => { initDefaultDate(); updateInputPreview(); }, 0);
+    });
+
+    document.getElementById('btnAdminToggle').addEventListener('click', () => {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem(ADMIN_KEY);
+        applyAdminUI();
+        showToast('Keluar dari Mode Admin.');
+      } else {
+        openAdminModal();
+      }
+    });
+    document.getElementById('btnLogoutAdmin').addEventListener('click', () => {
+      isAdmin = false;
+      sessionStorage.removeItem(ADMIN_KEY);
+      applyAdminUI();
+      showToast('Keluar dari Mode Admin.');
+    });
+    document.getElementById('btnCancelAdmin').addEventListener('click', closeAdminModal);
+    document.getElementById('btnSubmitAdmin').addEventListener('click', tryUnlockAdmin);
+    document.getElementById('adminPinInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') tryUnlockAdmin();
+    });
+
+    document.getElementById('btnSetUrl').addEventListener('click', openUrlModal);
+    document.getElementById('btnCancelUrl').addEventListener('click', closeUrlModal);
+    document.getElementById('btnSaveUrl').addEventListener('click', saveScriptUrl);
+
+    // Secret 3-click on KOMITE PPI badge also opens Admin Modal
+    let badgeClicks = 0, badgeTimer = null;
+    document.getElementById('badgeKomite').addEventListener('click', () => {
+      badgeClicks++;
+      clearTimeout(badgeTimer);
+      badgeTimer = setTimeout(() => { badgeClicks = 0; }, 1200);
+      if (badgeClicks >= 3) {
+        badgeClicks = 0;
+        if (!isAdmin) openAdminModal();
+      }
+    });
+
+    document.getElementById('btnSync').addEventListener('click', () => { if (isAdmin) syncFromSheets(true); });
+    document.getElementById('btnPrint').addEventListener('click', () => {
+      if (isAdmin) window.print();
+    });
+
+    // Init
+    loadLocalInputs();
+    initDefaultDate();
+    updateInputPreview();
+    applyAdminUI();
+    syncFromSheets(false);
+  </script>
+</body>
+</html>
