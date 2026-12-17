@@ -174,9 +174,19 @@
       background: var(--emerald-700);
       color: #fff;
     }
+    .tab-btn.tab-input-highlight {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: var(--emerald-800);
+    }
+    .tab-btn.tab-input-highlight.active {
+      background: var(--emerald-700);
+      border-color: var(--emerald-700);
+      color: #fff;
+    }
     .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .filter-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
-    select, input[type="text"], input[type="password"] {
+    select, input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="url"] {
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       padding: 6px 10px;
@@ -266,6 +276,53 @@
     .card-title { font-size: 0.96rem; font-weight: 700; color: var(--text-main); }
     .card-sub { font-size: 0.77rem; color: var(--text-muted); margin-top: 2px; }
     .chart-box { position: relative; height: 270px; width: 100%; }
+
+    /* Form Input Bundles */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field.span-2 { grid-column: span 2; }
+    .form-field.span-3 { grid-column: span 3; }
+    .form-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .form-field input, .form-field select {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+    .preview-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .preview-pct {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--emerald-800);
+    }
+    .btn-del {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-del:hover { background: #fee2e2; }
 
     /* Table */
     .table-wrap { width: 100%; overflow-x: auto; }
@@ -369,6 +426,7 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
+    .btn-dark:hover { background: var(--emerald-800); }
     .btn-light {
       background: var(--bg-subtle);
       color: var(--text-main);
@@ -403,10 +461,13 @@
     @media (max-width: 1100px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .moments-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-field.span-3 { grid-column: span 2; }
     }
     @media (max-width: 780px) {
       body { padding: 12px; }
-      .grid-2, .kpi-grid, .moments-grid { grid-template-columns: 1fr; }
+      .grid-2, .kpi-grid, .moments-grid, .form-grid { grid-template-columns: 1fr; }
+      .form-field.span-2, .form-field.span-3 { grid-column: span 1; }
     }
 
     @media print {
@@ -441,15 +502,12 @@
       <button id="btnAdminToggle" class="btn-admin-toggle" type="button">🔒 Masuk Admin</button>
     </div>
 
-    <!-- Toolbar khusus ADMIN -->
+    <!-- Toolbar khusus ADMIN (Tanpa Export Excel/CSV & Backup/Restore JSON) -->
     <div class="toolbar admin-only" id="adminToolbar">
       <div class="btn-group">
         <button id="btnSync" class="btn btn-primary admin-only" type="button">↻ Sinkronkan Sekarang</button>
-        <button id="btnExportCsv" class="btn admin-only" type="button">Export CSV</button>
-        <button id="btnBackupJson" class="btn admin-only" type="button">Backup JSON</button>
-        <button id="btnRestoreJson" class="btn admin-only" type="button">Restore JSON</button>
+        <button id="btnSetUrl" class="btn admin-only" type="button">Atur URL</button>
         <button id="btnPrint" class="btn btn-white admin-only" type="button">Cetak</button>
-        <input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none;" />
       </div>
       <div class="btn-group">
         <button id="btnLogoutAdmin" class="btn" type="button">Keluar Mode Admin</button>
@@ -464,7 +522,8 @@
       <button class="tab-btn" data-tab="tab-bundle" type="button">2. Rekap per Bundle</button>
       <button class="tab-btn" data-tab="tab-unit" type="button">3. Rekap per Unit</button>
       <button class="tab-btn" data-tab="tab-data" type="button">4. Data Normalisasi</button>
-      <button class="tab-btn admin-only" data-tab="tab-5moments" type="button">5. 5 Moments</button>
+      <button class="tab-btn tab-input-highlight" data-tab="tab-input" type="button">5. Input Data</button>
+      <button class="tab-btn admin-only" data-tab="tab-5moments" type="button">6. 5 Moments</button>
     </div>
     <div class="filters">
       <span class="filter-label">Bulan:</span>
@@ -592,7 +651,7 @@
       <div class="card-head">
         <div>
           <div class="card-title">Rekapitulasi Kepatuhan per Jenis Bundles</div>
-          <div class="card-sub">Berdasarkan sheet DATA_NORMALISASI dan REKAP_ANALISIS</div>
+          <div class="card-sub">Berdasarkan sheet DATA_NORMALISASI, REKAP_ANALISIS, dan input lokal</div>
         </div>
       </div>
       <div class="table-wrap">
@@ -650,7 +709,7 @@
       <div class="card-head">
         <div>
           <div class="card-title">Log Data Normalisasi Observasi Bundles</div>
-          <div class="card-sub">Sumber langsung dari sheet DATA_NORMALISASI (pencarian &amp; filter aktif)</div>
+          <div class="card-sub">Gabungan data Google Sheets DATA_NORMALISASI dan input lokal (pencarian &amp; filter aktif)</div>
         </div>
         <input id="searchInput" type="text" placeholder="Cari pasien, RM, diagnosa, unit..." style="min-width:240px;" />
       </div>
@@ -670,6 +729,7 @@
               <th class="num">TDD</th>
               <th class="num">Dinilai</th>
               <th class="num">Kepatuhan</th>
+              <th class="ctr">Aksi</th>
             </tr>
           </thead>
           <tbody id="tbodyRaw"></tbody>
@@ -678,7 +738,101 @@
     </div>
   </section>
 
-  <!-- TAB 5: 5 MOMENTS (KHUSUS ADMIN) -->
+  <!-- TAB 5: INPUT DATA BUNDLES HAIs -->
+  <section id="tab-input" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Input Data Observasi Kepatuhan Bundles HAIs</div>
+          <div class="card-sub">Rumus kepatuhan otomatis: <strong>YA &divide; (YA + TIDAK) &times; 100%</strong> (opsi <strong>TDD</strong> tidak masuk penyebut) &bull; Target &ge; 85%</div>
+        </div>
+        <span class="status-chip status-ok">Tersimpan Otomatis di Lokal</span>
+      </div>
+
+      <form id="formBundleInput" class="form-grid">
+        <div class="form-field">
+          <label for="inpTanggal">Tanggal Observasi</label>
+          <input id="inpTanggal" type="date" required />
+        </div>
+        <div class="form-field">
+          <label for="inpBulan">Bulan</label>
+          <select id="inpBulan" required>
+            <option value="Januari">Januari</option>
+            <option value="Februari">Februari</option>
+            <option value="Maret">Maret</option>
+            <option value="April">April</option>
+            <option value="Mei">Mei</option>
+            <option value="Juni">Juni</option>
+            <option value="Juli">Juli</option>
+            <option value="Agustus">Agustus</option>
+            <option value="September">September</option>
+            <option value="Oktober">Oktober</option>
+            <option value="November">November</option>
+            <option value="Desember">Desember</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="inpBundle">Jenis Bundles</label>
+          <select id="inpBundle" required>
+            <option value="ISK">ISK</option>
+            <option value="VAP">VAP</option>
+            <option value="IADP">IADP</option>
+            <option value="PHLEBITIS">PHLEBITIS</option>
+          </select>
+        </div>
+
+        <div class="form-field span-2">
+          <label for="inpUnit">Unit / Ruangan</label>
+          <input id="inpUnit" type="text" list="unitOptions" placeholder="Contoh: ICU, NICU, Ruang Bedah..." required />
+          <datalist id="unitOptions"></datalist>
+        </div>
+        <div class="form-field">
+          <label for="inpRm">No. Register / RM</label>
+          <input id="inpRm" type="text" placeholder="Contoh: 123456" />
+        </div>
+
+        <div class="form-field">
+          <label for="inpPasien">Nama Pasien</label>
+          <input id="inpPasien" type="text" placeholder="Inisial / Nama Pasien" />
+        </div>
+        <div class="form-field span-2">
+          <label for="inpDiagnosa">Diagnosa / Keterangan</label>
+          <input id="inpDiagnosa" type="text" placeholder="Diagnosa medis atau catatan singkat" />
+        </div>
+
+        <div class="form-field">
+          <label for="inpYa" style="color:#166534;">Jumlah Item YA (Patuh)</label>
+          <input id="inpYa" type="number" min="0" value="0" required />
+        </div>
+        <div class="form-field">
+          <label for="inpTidak" style="color:#991b1b;">Jumlah Item TIDAK (Tidak Patuh)</label>
+          <input id="inpTidak" type="number" min="0" value="0" required />
+        </div>
+        <div class="form-field">
+          <label for="inpTdd" style="color:#475569;">Jumlah Item TDD (Tidak Dapat Dinilai)</label>
+          <input id="inpTdd" type="number" min="0" value="0" />
+        </div>
+
+        <div class="form-field span-3">
+          <div class="preview-box">
+            <div>
+              <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Estimasi Kepatuhan Observasi Ini</div>
+              <div style="display:flex; align-items:center; gap:10px; margin-top:2px;">
+                <span id="calcPreviewPct" class="preview-pct">0.0%</span>
+                <span id="calcPreviewDinilai" style="font-size:0.8rem; color:var(--text-muted);">Dinilai: 0 item (TDD dikecualikan)</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="reset" class="btn-light" id="btnResetForm">Reset</button>
+              <button type="submit" class="btn-dark">Simpan Data Observasi</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- TAB 6: 5 MOMENTS (KHUSUS ADMIN) -->
   <section id="tab-5moments" class="tab-pane admin-only">
     <div class="card" style="margin-bottom:16px;">
       <div class="card-head">
@@ -752,12 +906,25 @@
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal">
       <h2 id="adminModalTitle">Akses Mode Admin Komite PPI</h2>
-      <p>Masukkan PIN Admin untuk membuka <strong>5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Export CSV</strong>, <strong>Backup/Restore JSON</strong>, dan <strong>Cetak</strong>.</p>
+      <p>Masukkan PIN Admin untuk membuka <strong>6. 5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Atur URL</strong>, dan <strong>Cetak</strong>. (PIN default: <code>PPI2026</code> atau <code>1234</code>)</p>
       <input id="adminPinInput" type="password" placeholder="Masukkan PIN Admin..." autocomplete="off" />
       <div id="adminPinError" style="font-size:0.78rem; color:#dc2626; min-height:18px;"></div>
       <div class="modal-actions">
         <button id="btnCancelAdmin" class="btn-light" type="button">Batal</button>
         <button id="btnSubmitAdmin" class="btn-dark" type="button">Aktifkan Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Atur URL (Khusus Admin) -->
+  <div id="urlModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="urlModalTitle">
+    <div class="modal">
+      <h2 id="urlModalTitle">Atur URL Web App / Spreadsheet</h2>
+      <p>Opsional: masukkan URL Web App Google Apps Script untuk mengirim data input langsung ke Google Sheets.</p>
+      <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      <div class="modal-actions">
+        <button id="btnCancelUrl" class="btn-light" type="button">Batal</button>
+        <button id="btnSaveUrl" class="btn-dark" type="button">Simpan URL</button>
       </div>
     </div>
   </div>
@@ -768,10 +935,13 @@
     const SPREADSHEET_ID = '1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs';
     const GVIZ_BASE = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/gviz/tq?tqx=out:json&sheet=';
     const STORAGE_KEY = 'rsdgj_bundles_hais_cache_v1';
+    const LOCAL_INPUT_KEY = 'rsdgj_bundles_hais_local_inputs_v1';
+    const SCRIPT_URL_KEY = 'rsdgj_bundles_hais_script_url_v1';
     const ADMIN_KEY = 'rsdgj_bundles_admin_unlocked';
-    // Ubah PIN default ini sesuai kebutuhan Komite PPI RSD Gunung Jati
-    const ADMIN_PIN = 'PPI2026';
+    const ADMIN_PINS = ['PPI2026', '1234'];
 
+    let sheetNormRows = [];
+    let localInputRows = [];
     let normRows = [];
     let rekapBulanRows = [];
     let rekapBundleRows = [];
@@ -779,12 +949,32 @@
     let charts = {};
     let isAdmin = sessionStorage.getItem(ADMIN_KEY) === '1';
 
+    function loadLocalInputs() {
+      try {
+        const raw = localStorage.getItem(LOCAL_INPUT_KEY);
+        localInputRows = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(localInputRows)) localInputRows = [];
+      } catch (_) {
+        localInputRows = [];
+      }
+    }
+
+    function saveLocalInputs() {
+      try {
+        localStorage.setItem(LOCAL_INPUT_KEY, JSON.stringify(localInputRows));
+      } catch (_) {}
+    }
+
+    function rebuildCombinedNorm() {
+      normRows = [...localInputRows, ...sheetNormRows];
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 3000);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
     function applyAdminUI() {
@@ -822,18 +1012,35 @@
 
     function tryUnlockAdmin() {
       const val = document.getElementById('adminPinInput').value.trim();
-      if (val === ADMIN_PIN) {
+      if (ADMIN_PINS.includes(val)) {
         isAdmin = true;
         sessionStorage.setItem(ADMIN_KEY, '1');
         applyAdminUI();
         closeAdminModal();
         showToast('Mode Admin aktif. Semua kontrol lanjutan terbuka.');
       } else {
-        document.getElementById('adminPinError').textContent = 'PIN salah. Silakan coba lagi.';
+        document.getElementById('adminPinError').textContent = 'PIN salah. Gunakan PIN PPI2026 atau 1234.';
       }
     }
 
-    // Parse Google Visualization JSONP text safely
+    function openUrlModal() {
+      if (!isAdmin) return openAdminModal();
+      document.getElementById('scriptUrlInput').value = localStorage.getItem(SCRIPT_URL_KEY) || '';
+      document.getElementById('urlModal').classList.add('open');
+      setTimeout(() => document.getElementById('scriptUrlInput').focus(), 50);
+    }
+
+    function closeUrlModal() {
+      document.getElementById('urlModal').classList.remove('open');
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById('scriptUrlInput').value.trim();
+      localStorage.setItem(SCRIPT_URL_KEY, val);
+      closeUrlModal();
+      showToast(val ? 'URL Web App berhasil disimpan.' : 'URL Web App dikosongkan.');
+    }
+
     function parseGviz(text) {
       const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
       if (!match) throw new Error('Format respons Google Sheets tidak dikenali.');
@@ -890,8 +1097,7 @@
           fetchSheet('REKAP_ANALISIS')
         ]);
 
-        // DATA_NORMALISASI
-        normRows = (tNorm.rows || []).map(r => {
+        sheetNormRows = (tNorm.rows || []).map(r => {
           const c = r.c || [];
           return {
             tanggal: String(cellVal(c[0]) || '').trim(),
@@ -907,11 +1113,11 @@
             tdd: numVal(c[10] ? c[10].v : 0),
             dinilai: numVal(c[11] ? c[11].v : 0),
             kepatuhan: parsePct(cellVal(c[12])),
-            statusData: String(cellVal(c[13]) || '').trim()
+            statusData: String(cellVal(c[13]) || '').trim(),
+            isLocal: false
           };
         }).filter(r => r.unit || r.bundle || r.tanggal);
 
-        // REKAP_ANALISIS (3 blok tabel berdampingan: A..G Bulan, I..O Bundle, Q..W Unit)
         rekapBulanRows = [];
         rekapBundleRows = [];
         rekapUnitRows = [];
@@ -957,10 +1163,11 @@
 
         const payload = {
           savedAt: new Date().toISOString(),
-          normRows, rekapBulanRows, rekapBundleRows, rekapUnitRows
+          normRows: sheetNormRows, rekapBulanRows, rekapBundleRows, rekapUnitRows
         };
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
 
+        rebuildCombinedNorm();
         setConn('ok', 'Terhubung ke Google Sheets Bundles');
         document.getElementById('lastSyncText').textContent =
           'Sinkron ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
@@ -973,16 +1180,17 @@
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
           const parsed = JSON.parse(cached);
-          normRows = parsed.normRows || [];
+          sheetNormRows = parsed.normRows || [];
           rekapBulanRows = parsed.rekapBulanRows || [];
           rekapBundleRows = parsed.rekapBundleRows || [];
           rekapUnitRows = parsed.rekapUnitRows || [];
           setConn('warn', 'Mode Cache Lokal (gagal sync live)');
-          populateFilters();
-          renderAll();
         } else {
-          setConn('err', 'Gagal memuat Google Sheets');
+          setConn('warn', 'Mode Input Lokal');
         }
+        rebuildCombinedNorm();
+        populateFilters();
+        renderAll();
         if (showNotify) showToast('Gagal sinkron: ' + err.message);
       }
     }
@@ -991,6 +1199,7 @@
       const fBulan = document.getElementById('filterBulan');
       const fBundle = document.getElementById('filterBundle');
       const fUnit = document.getElementById('filterUnit');
+      const unitDatalist = document.getElementById('unitOptions');
 
       const curB = fBulan.value, curJ = fBundle.value, curU = fUnit.value;
       const bulanSet = new Set([...normRows.map(r => r.bulan), ...rekapBulanRows.map(r => r.label)].filter(Boolean));
@@ -1003,6 +1212,8 @@
         Array.from(bundleSet).map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
       fUnit.innerHTML = '<option value="ALL">Semua Unit</option>' +
         Array.from(unitSet).sort().map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+
+      unitDatalist.innerHTML = Array.from(unitSet).sort().map(u => `<option value="${esc(u)}"></option>`).join('');
 
       if ([...bulanSet].includes(curB)) fBulan.value = curB;
       if ([...bundleSet].includes(curJ)) fBundle.value = curJ;
@@ -1051,6 +1262,7 @@
     function renderAll() {
       const rows = getFilteredNorm();
       const useRekap = rows.length === 0 &&
+        localInputRows.length === 0 &&
         document.getElementById('filterBulan').value === 'ALL' &&
         document.getElementById('filterBundle').value === 'ALL' &&
         document.getElementById('filterUnit').value === 'ALL';
@@ -1211,69 +1423,104 @@
           <td class="num">${r.tdd}</td>
           <td class="num">${r.dinilai}</td>
           <td class="num"><strong>${fmtPct(r.kepatuhan)}</strong></td>
-        </tr>`).join('') || '<tr><td colspan="12" class="ctr">Belum ada baris data normalisasi yang cocok</td></tr>';
+          <td class="ctr">${r.isLocal ? `<button class="btn-del" onclick="deleteLocalRow(${r.localId})" type="button">Hapus</button>` : '<span style="font-size:0.72rem;color:#64748b;">Sheets</span>'}</td>
+        </tr>`).join('') || '<tr><td colspan="13" class="ctr">Belum ada baris data normalisasi yang cocok</td></tr>';
     }
 
-    // Admin actions: Export CSV, Backup JSON, Restore JSON, Print
-    function exportCsv() {
-      if (!isAdmin) return openAdminModal();
-      const rows = getFilteredNorm();
-      const headers = ['Tanggal','Bulan','Triwulan','Unit','Jenis Bundles','Nama Pasien','No. Register/RM','Diagnosa','YA','TIDAK','TDD','Dinilai','Kepatuhan','Status Data'];
-      const lines = [headers.join(',')];
-      rows.forEach(r => {
-        const vals = [r.tanggal, r.bulan, r.triwulan, r.unit, r.bundle, r.pasien, r.rm, r.diagnosa, r.ya, r.tidak, r.tdd, r.dinilai, r.kepatuhan.toFixed(1) + '%', r.statusData];
-        lines.push(vals.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
-      });
-      downloadBlob(lines.join('\n'), 'bundles-hais-rsdgj.csv', 'text/csv;charset=utf-8;');
-      showToast('Export CSV berhasil diunduh.');
+    function updateInputPreview() {
+      const ya = Math.max(0, Number(document.getElementById('inpYa').value) || 0);
+      const tidak = Math.max(0, Number(document.getElementById('inpTidak').value) || 0);
+      const dinilai = ya + tidak;
+      const pct = dinilai > 0 ? (ya / dinilai) * 100 : 0;
+      document.getElementById('calcPreviewPct').textContent = fmtPct(pct);
+      document.getElementById('calcPreviewDinilai').textContent = `Dinilai: ${dinilai} item (TDD dikecualikan)`;
     }
 
-    function backupJson() {
-      if (!isAdmin) return openAdminModal();
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        source: 'Dashboard Bundles HAIs RSD Gunung Jati',
-        normRows, rekapBulanRows, rekapBundleRows, rekapUnitRows
+    function getTriwulan(bulan) {
+      const map = {
+        Januari: 'TW 1', Februari: 'TW 1', Maret: 'TW 1',
+        April: 'TW 2', Mei: 'TW 2', Juni: 'TW 2',
+        Juli: 'TW 3', Agustus: 'TW 3', September: 'TW 3',
+        Oktober: 'TW 4', November: 'TW 4', Desember: 'TW 4'
       };
-      downloadBlob(JSON.stringify(payload, null, 2), 'backup-bundles-hais-rsdgj.json', 'application/json');
-      showToast('Backup JSON berhasil diunduh.');
+      return map[bulan] || '';
     }
 
-    function restoreJsonFile(file) {
-      if (!isAdmin || !file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+    function deleteLocalRow(localId) {
+      if (!confirm('Hapus data input lokal ini?')) return;
+      localInputRows = localInputRows.filter(r => r.localId !== localId);
+      saveLocalInputs();
+      rebuildCombinedNorm();
+      populateFilters();
+      renderAll();
+      showToast('Data lokal dihapus.');
+    }
+
+    async function handleInputSubmit(e) {
+      e.preventDefault();
+      const tanggal = document.getElementById('inpTanggal').value;
+      const bulan = document.getElementById('inpBulan').value;
+      const bundle = document.getElementById('inpBundle').value;
+      const unit = document.getElementById('inpUnit').value.trim();
+      const rm = document.getElementById('inpRm').value.trim();
+      const pasien = document.getElementById('inpPasien').value.trim();
+      const diagnosa = document.getElementById('inpDiagnosa').value.trim();
+      const ya = Math.max(0, Number(document.getElementById('inpYa').value) || 0);
+      const tidak = Math.max(0, Number(document.getElementById('inpTidak').value) || 0);
+      const tdd = Math.max(0, Number(document.getElementById('inpTdd').value) || 0);
+      const dinilai = ya + tidak;
+      const kepatuhan = dinilai > 0 ? (ya / dinilai) * 100 : 0;
+
+      const row = {
+        localId: Date.now(),
+        tanggal,
+        bulan,
+        triwulan: getTriwulan(bulan),
+        unit,
+        bundle,
+        pasien,
+        rm,
+        diagnosa,
+        ya,
+        tidak,
+        tdd,
+        dinilai,
+        kepatuhan,
+        statusData: 'Input Lokal',
+        isLocal: true
+      };
+
+      localInputRows.unshift(row);
+      saveLocalInputs();
+      rebuildCombinedNorm();
+      populateFilters();
+      renderAll();
+
+      const scriptUrl = (localStorage.getItem(SCRIPT_URL_KEY) || '').trim();
+      if (scriptUrl) {
         try {
-          const data = JSON.parse(String(reader.result));
-          if (!Array.isArray(data.normRows)) throw new Error('Struktur JSON tidak valid.');
-          normRows = data.normRows;
-          rekapBulanRows = data.rekapBulanRows || [];
-          rekapBundleRows = data.rekapBundleRows || [];
-          rekapUnitRows = data.rekapUnitRows || [];
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            savedAt: new Date().toISOString(),
-            normRows, rekapBulanRows, rekapBundleRows, rekapUnitRows
-          }));
-          populateFilters();
-          renderAll();
-          setConn('ok', 'Data dipulihkan dari Backup JSON');
-          showToast('Restore JSON berhasil (' + normRows.length + ' baris).');
-        } catch (err) {
-          showToast('Gagal restore JSON: ' + err.message);
-        }
-      };
-      reader.readAsText(file);
+          await fetch(scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(row)
+          });
+        } catch (_) {}
+      }
+
+      document.getElementById('formBundleInput').reset();
+      initDefaultDate();
+      updateInputPreview();
+      showToast('Data observasi Bundles HAIs berhasil disimpan.');
+      activateTab('tab-overview');
     }
 
-    function downloadBlob(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    function initDefaultDate() {
+      const dateEl = document.getElementById('inpTanggal');
+      const now = new Date();
+      dateEl.valueAsDate = now;
+      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      document.getElementById('inpBulan').value = monthNames[now.getMonth()];
     }
 
     // Event bindings
@@ -1284,6 +1531,14 @@
       document.getElementById(id).addEventListener('change', renderAll);
     });
     document.getElementById('searchInput').addEventListener('input', () => renderAll());
+
+    ['inpYa', 'inpTidak', 'inpTdd'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateInputPreview);
+    });
+    document.getElementById('formBundleInput').addEventListener('submit', handleInputSubmit);
+    document.getElementById('btnResetForm').addEventListener('click', () => {
+      setTimeout(() => { initDefaultDate(); updateInputPreview(); }, 0);
+    });
 
     document.getElementById('btnAdminToggle').addEventListener('click', () => {
       if (isAdmin) {
@@ -1307,6 +1562,10 @@
       if (e.key === 'Enter') tryUnlockAdmin();
     });
 
+    document.getElementById('btnSetUrl').addEventListener('click', openUrlModal);
+    document.getElementById('btnCancelUrl').addEventListener('click', closeUrlModal);
+    document.getElementById('btnSaveUrl').addEventListener('click', saveScriptUrl);
+
     // Secret 3-click on KOMITE PPI badge also opens Admin Modal
     let badgeClicks = 0, badgeTimer = null;
     document.getElementById('badgeKomite').addEventListener('click', () => {
@@ -1320,20 +1579,14 @@
     });
 
     document.getElementById('btnSync').addEventListener('click', () => { if (isAdmin) syncFromSheets(true); });
-    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
-    document.getElementById('btnBackupJson').addEventListener('click', backupJson);
-    document.getElementById('btnRestoreJson').addEventListener('click', () => {
-      if (isAdmin) document.getElementById('restoreFileInput').click();
-    });
-    document.getElementById('restoreFileInput').addEventListener('change', e => {
-      restoreJsonFile(e.target.files[0]);
-      e.target.value = '';
-    });
     document.getElementById('btnPrint').addEventListener('click', () => {
       if (isAdmin) window.print();
     });
 
     // Init
+    loadLocalInputs();
+    initDefaultDate();
+    updateInputPreview();
     applyAdminUI();
     syncFromSheets(false);
   </script>
