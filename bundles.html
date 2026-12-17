@@ -906,7 +906,7 @@
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal">
       <h2 id="adminModalTitle">Akses Mode Admin Komite PPI</h2>
-      <p>Masukkan PIN Admin untuk membuka <strong>6. 5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Atur URL</strong>, dan <strong>Cetak</strong>.</p>
+      <p>Masukkan PIN Admin untuk membuka <strong>6. 5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Atur URL</strong>, dan <strong>Cetak</strong>. (PIN default: <code>PPI2026</code> atau <code>1234</code>)</p>
       <input id="adminPinInput" type="password" placeholder="Masukkan PIN Admin..." autocomplete="off" />
       <div id="adminPinError" style="font-size:0.78rem; color:#dc2626; min-height:18px;"></div>
       <div class="modal-actions">
@@ -938,7 +938,7 @@
     const LOCAL_INPUT_KEY = 'rsdgj_bundles_hais_local_inputs_v1';
     const SCRIPT_URL_KEY = 'rsdgj_bundles_hais_script_url_v1';
     const ADMIN_KEY = 'rsdgj_bundles_admin_unlocked';
-    const ADMIN_PIN = 'PPI2026';
+    const ADMIN_PINS = ['PPI2026', '1234'];
 
     let sheetNormRows = [];
     let localInputRows = [];
@@ -1012,14 +1012,14 @@
 
     function tryUnlockAdmin() {
       const val = document.getElementById('adminPinInput').value.trim();
-      if (val === ADMIN_PIN) {
+      if (ADMIN_PINS.includes(val)) {
         isAdmin = true;
         sessionStorage.setItem(ADMIN_KEY, '1');
         applyAdminUI();
         closeAdminModal();
         showToast('Mode Admin aktif. Semua kontrol lanjutan terbuka.');
       } else {
-        document.getElementById('adminPinError').textContent = 'PIN salah. Silakan coba lagi.';
+        document.getElementById('adminPinError').textContent = 'PIN salah. Gunakan PIN PPI2026 atau 1234.';
       }
     }
 
@@ -1496,7 +1496,6 @@
       populateFilters();
       renderAll();
 
-      // Kirim opsional ke Web App URL jika Admin sudah mengatur URL
       const scriptUrl = (localStorage.getItem(SCRIPT_URL_KEY) || '').trim();
       if (scriptUrl) {
         try {
