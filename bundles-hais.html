@@ -755,11 +755,6 @@
         <span class="status-chip status-ok">Input Dashboard</span>
       </div>
 
-      <div id="questionChecklist" class="question-checklist" style="margin:16px 0 0; padding:16px; border:1px solid #d1fae5; border-radius:12px; background:#f0fdf4;">
-        <strong>Pertanyaan Audit Bundles</strong>
-        <p style="margin:6px 0 0; font-size:.82rem; color:#64748b;">Pilih Jenis Bundles. Pertanyaan akan dimuat sesuai struktur pertanyaan pada spreadsheet.</p>
-      </div>
-
       <form id="formBundleInput" class="form-grid">
         <div class="form-field">
           <label for="inpTanggal">Tanggal Observasi</label>
@@ -782,16 +777,6 @@
             <option value="Desember">Desember</option>
           </select>
         </div>
-        <div class="form-field" style="display:none;">
-          <label for="inpBundle">Jenis Bundles</label>
-          <select id="inpBundle" required>
-            <option value="">Pilih Jenis Bundles</option>
-            <option value="VAP">VAP</option>
-            <option value="IADP">IADP</option>
-            <option value="PHLEBITIS">PHLEBITIS</option>
-          </select>
-        </div>
-
         <div class="form-field span-2">
           <label for="inpUnit">Unit / Ruangan</label>
           <input id="inpUnit" type="text" list="unitOptions" placeholder="Contoh: ICU, NICU, Ruang Bedah..." required />
@@ -809,6 +794,22 @@
         <div class="form-field span-2">
           <label for="inpDiagnosa">Diagnosa / Keterangan</label>
           <input id="inpDiagnosa" type="text" placeholder="Diagnosa medis atau catatan singkat" />
+        </div>
+
+        <div class="form-field">
+          <label for="inpBundle">Jenis Bundles</label>
+          <select id="inpBundle" required>
+            <option value="">Pilih Jenis Bundles</option>
+            <option value="ISK">ISK</option>
+            <option value="VAP">VAP</option>
+            <option value="IADP">IADP</option>
+            <option value="PHLEBITIS">PHLEBITIS</option>
+          </select>
+        </div>
+
+        <div id="questionChecklist" class="form-field span-3 question-checklist" style="padding:16px; border:1px solid #d1fae5; border-radius:12px; background:#f0fdf4;">
+          <strong>Pertanyaan Audit Bundles</strong>
+          <p style="margin:6px 0 0; font-size:.82rem; color:#64748b;">Pilih Jenis Bundles setelah mengisi identitas observasi.</p>
         </div>
 
         <div class="form-field span-3" style="display:none;">
@@ -1228,16 +1229,10 @@
       if (!box) return;
       const defs = getCurrentQuestionDefinitions();
       if (!defs.length) {
-        box.innerHTML = '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px;"><strong>Pilih Jenis Bundles</strong><select id="questionBundlePicker" style="min-width:180px;"><option value="">Pilih Bundle</option><option value="ISK">ISK</option><option value="VAP">VAP</option><option value="IADP">IADP</option><option value="PHLEBITIS">PHLEBITIS</option></select></div><p style="margin:6px 0 0; color:#64748b;">Pilih bundle untuk menampilkan pertanyaan yang sesuai.</p>';
-        const emptyPicker = document.getElementById('questionBundlePicker');
-        if (emptyPicker) emptyPicker.addEventListener('change', () => {
-          document.getElementById('inpBundle').value = emptyPicker.value;
-          questionAnswers = {};
-          renderQuestionChecklist();
-        });
+        box.innerHTML = '<strong>Pertanyaan Audit Bundles</strong><p style="margin:6px 0 0; color:#64748b;">Lengkapi identitas observasi, lalu pilih Jenis Bundles untuk menampilkan pertanyaan yang sesuai.</p>';
         return;
       }
-      box.innerHTML = '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;"><strong style="font-weight:800; color:#14532d;">Pertanyaan ' + esc(document.getElementById('inpBundle').value) + '</strong><select id="questionBundlePicker" style="min-width:180px;"><option value="ISK">ISK</option><option value="VAP">VAP</option><option value="IADP">IADP</option><option value="PHLEBITIS">PHLEBITIS</option></select></div>' +
+      box.innerHTML = '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;"><strong style="font-weight:800; color:#14532d;">Pertanyaan ' + esc(document.getElementById('inpBundle').value) + '</strong></div>' +
         '<div style="display:grid; gap:10px;">' + defs.map(q => {
           const value = questionAnswers[q.index] || '';
           const field = isFreeTextQuestion(q.label)
@@ -1250,15 +1245,6 @@
         input.addEventListener('input', updateChecklistCounts);
         input.addEventListener('change', updateChecklistCounts);
       });
-      const picker = document.getElementById('questionBundlePicker');
-      if (picker) {
-        picker.value = document.getElementById('inpBundle').value;
-        picker.addEventListener('change', () => {
-          document.getElementById('inpBundle').value = picker.value;
-          questionAnswers = {};
-          renderQuestionChecklist();
-        });
-      }
       updateChecklistCounts();
     }
 
