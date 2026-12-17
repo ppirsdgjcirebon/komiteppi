@@ -3,28 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Bundles HAIs — RSD Gunung Jati</title>
+  <title>Dashboard Bundles HAIs - RSD Gunung Jati</title>
   <style>
-    :root { --emerald-900: #064e3b; --emerald-100: #d1fae5; }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
-    body { display: flex; flex-direction: column; background: #f4f7f5; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #16221d; }
-    .module-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px; background: var(--emerald-900); color: #fff; }
-    .module-title { font-size: 15px; font-weight: 800; }
-    .module-subtitle { margin-top: 2px; color: var(--emerald-100); font-size: 11px; }
-    .open-sheet { display: inline-flex; align-items: center; padding: 7px 11px; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; color: #fff; background: rgba(255,255,255,.12); font-size: 12px; font-weight: 700; text-decoration: none; }
-    .open-sheet:hover { background: rgba(255,255,255,.22); }
-    .sheet-frame { flex: 1; min-height: 0; border: 0; width: 100%; }
+    :root{--deep:#022c22;--green:#065f46;--green2:#064e3b;--pale:#d1fae5;--bg:#f4f7f5;--border:#dce5e0;--muted:#64746b;--rose:#be123c}
+    *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:var(--bg);color:#17221d;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    .header{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:18px 24px}.header-inner,.container{max-width:1180px;margin:auto}.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.eyebrow{color:var(--pale);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{margin:4px 0 0;font-size:clamp(18px,3vw,27px);line-height:1.2}.subtitle{margin:6px 0 0;color:#bbf7d0;font-size:12px}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.status{color:#bbf7d0;font-size:11px}.btn,.source{border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:8px 12px;color:#fff;background:rgba(255,255,255,.12);font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}.btn:hover,.source:hover{background:rgba(255,255,255,.22)}.container{padding:22px 18px 36px}.hidden{display:none!important}.state{padding:28px;text-align:center;color:var(--muted)}.error{color:var(--rose);background:#fff1f2;border:1px solid #fecdd3;border-radius:12px}
+    .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:18px}.card,.kpi{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 16px rgba(6,78,59,.05)}.kpi{padding:15px;min-height:100px}.kpi-label{color:var(--muted);font-size:11px;line-height:1.35}.kpi-value{margin-top:9px;color:var(--green);font-size:25px;font-weight:850;line-height:1}.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}.card{overflow:hidden}.card-head{padding:16px 18px;border-bottom:1px solid var(--border)}.card-title{color:var(--green2);font-size:15px;font-weight:800}.card-sub{margin-top:3px;color:var(--muted);font-size:11px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px 12px;border-bottom:1px solid #edf2ef;text-align:left;white-space:nowrap}th{background:#f0fdf4;color:var(--green2);font-size:11px;font-weight:800}td.num,th.num{text-align:right}tbody tr:last-child td{border-bottom:0}.compliance{display:flex;align-items:center;gap:8px;justify-content:flex-end}.progress{width:72px;height:7px;overflow:hidden;border-radius:999px;background:#dcfce7}.progress>span{display:block;height:100%;border-radius:inherit;background:#059669}.footnote{margin-top:12px;color:var(--muted);font-size:11px}@media(max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.header{padding:16px}.container{padding:16px 12px 28px}.kpis,.columns{grid-template-columns:1fr}.kpi{min-height:86px}}
   </style>
 </head>
 <body>
-  <header class="module-header">
-    <div>
-      <div class="module-title">Dashboard Bundles HAIs RSD Gunung Jati</div>
-      <div class="module-subtitle">Sumber data Google Sheets Komite PPI</div>
-    </div>
-    <a class="open-sheet" href="https://docs.google.com/spreadsheets/d/1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Buka Google Sheets ↗</a>
-  </header>
-  <iframe class="sheet-frame" src="https://docs.google.com/spreadsheets/d/1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs/edit?usp=sharing" title="Dashboard Bundles HAIs RSD Gunung Jati"></iframe>
+  <header class="header"><div class="header-inner"><div><div class="eyebrow">Komite PPI - RSD Gunung Jati</div><h1 id="title">Dashboard Bundles HAIs</h1><p id="subtitle" class="subtitle">Memuat data dari Google Apps Script...</p></div><div class="actions"><span id="status" class="status">Menghubungkan...</span><button id="refresh" class="btn" type="button">Segarkan</button><a class="source" href="https://docs.google.com/spreadsheets/d/1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs/view?usp=sharing" target="_blank" rel="noopener noreferrer">Sumber Data ↗</a></div></div></header>
+  <main class="container">
+    <div id="loading" class="card state">Memuat data Dashboard Bundles HAIs...</div><div id="error" class="state error hidden"></div>
+    <section id="content" class="hidden" aria-live="polite"><div id="kpis" class="kpis"></div><div class="columns">
+      <section class="card"><div class="card-head"><div class="card-title">Kepatuhan per Jenis Bundle</div><div class="card-sub">Ringkasan observasi dari Google Form</div></div><div class="table-wrap"><table><thead><tr><th>Jenis Bundle</th><th class="num">Observasi</th><th class="num">Ya</th><th class="num">Tidak</th><th class="num">Kepatuhan</th></tr></thead><tbody id="bundles"></tbody></table></div></section>
+      <section class="card"><div class="card-head"><div class="card-title">Rekap Kepatuhan Bulanan</div><div class="card-sub">Perbandingan observasi, jawaban Ya, Tidak, dan TDD</div></div><div class="table-wrap"><table><thead><tr><th>Bulan</th><th class="num">Observasi</th><th class="num">Ya</th><th class="num">Tidak</th><th class="num">TDD</th><th class="num">Dinilai</th><th class="num">Kepatuhan</th></tr></thead><tbody id="months"></tbody></table></div></section>
+    </div><div id="footnote" class="footnote"></div></section>
+  </main>
+  <script>
+    (function(){
+      'use strict';
+      var API='https://script.google.com/macros/s/AKfycbxEVBq3oXFMulri7YffI-LTOzYPUyVnrKitGI4at8ckeGjzWj1c1QedHo9m34H_4NEu/exec';
+      var loading=document.getElementById('loading'),error=document.getElementById('error'),content=document.getElementById('content');
+      function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}function cell(r,i){return r&&r[i]!=null?String(r[i]).trim():''}function pct(v){var n=parseFloat(String(v||'').replace(',','.').replace('%',''));return isNaN(n)?0:Math.max(0,Math.min(100,n))}
+      function render(data){var rows=Array.isArray(data.values)?data.values:[],main=rows.findIndex(function(r){return cell(r,0)==='INDIKATOR UTAMA'}),monthly=rows.findIndex(function(r){return cell(r,0)==='Bulan'});if(main<0||monthly<0)throw new Error('Struktur tab DASHBOARD tidak sesuai format.');document.getElementById('title').textContent=cell(rows[0],0)||'Dashboard Bundles HAIs';document.getElementById('subtitle').textContent=cell(rows[1],0)||'Komite PPI RSD Gunung Jati';var summary=rows.slice(main+1,monthly).filter(function(r){return cell(r,0)&&!cell(r,3)});document.getElementById('kpis').innerHTML=summary.map(function(r){return '<div class="kpi"><div class="kpi-label">'+esc(cell(r,0))+'</div><div class="kpi-value">'+esc(cell(r,1)||'-')+'</div></div>'}).join('');var bundleRows=rows.slice(main+1,monthly).filter(function(r){return cell(r,3)});document.getElementById('bundles').innerHTML=bundleRows.map(function(r){var c=cell(r,7);return '<tr><td>'+esc(cell(r,3))+'</td><td class="num">'+esc(cell(r,4))+'</td><td class="num">'+esc(cell(r,5))+'</td><td class="num">'+esc(cell(r,6))+'</td><td class="num"><div class="compliance"><span>'+esc(c||'-')+'</span><span class="progress"><span style="width:'+pct(c)+'%"></span></span></div></td></tr>'}).join('');var monthRows=rows.slice(monthly+1).filter(function(r){return cell(r,0)});document.getElementById('months').innerHTML=monthRows.map(function(r){return '<tr><td>'+esc(cell(r,0))+'</td><td class="num">'+esc(cell(r,1))+'</td><td class="num">'+esc(cell(r,2))+'</td><td class="num">'+esc(cell(r,3))+'</td><td class="num">'+esc(cell(r,4))+'</td><td class="num">'+esc(cell(r,5))+'</td><td class="num">'+esc(cell(r,6))+'</td></tr>'}).join('');document.getElementById('footnote').textContent='Tab: '+(data.sheet||'DASHBOARD')+' | Pembaruan Apps Script: '+new Date(data.updatedAt||Date.now()).toLocaleString('id-ID')}
+      function load(){loading.classList.remove('hidden');error.classList.add('hidden');content.classList.add('hidden');document.getElementById('status').textContent='Mengambil data...';fetch(API,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){if(!data||data.ok!==true)throw new Error(data&&data.error?data.error:'Respons Apps Script tidak valid');render(data);loading.classList.add('hidden');content.classList.remove('hidden');document.getElementById('status').textContent='Data tersinkron'}).catch(function(e){loading.classList.add('hidden');error.textContent='Data dashboard gagal dimuat: '+(e.message||'Kesalahan tidak diketahui');error.classList.remove('hidden');document.getElementById('status').textContent='Gagal memuat data'})}document.getElementById('refresh').addEventListener('click',load);load();
+    })();
+  </script>
 </body>
 </html>
