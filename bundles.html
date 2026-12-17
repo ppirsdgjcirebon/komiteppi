@@ -906,7 +906,7 @@
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal">
       <h2 id="adminModalTitle">Akses Mode Admin Komite PPI</h2>
-      <p>Masukkan PIN Admin untuk membuka <strong>6. 5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Atur URL</strong>, dan <strong>Cetak</strong>. (PIN Admin: <code>2027</code>)</p>
+      <p>Masukkan PIN Admin untuk membuka <strong>6. 5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Atur URL</strong>, dan <strong>Cetak</strong>.</p>
       <input id="adminPinInput" type="password" placeholder="Masukkan PIN Admin..." autocomplete="off" />
       <div id="adminPinError" style="font-size:0.78rem; color:#dc2626; min-height:18px;"></div>
       <div class="modal-actions">
@@ -1019,7 +1019,7 @@
         closeAdminModal();
         showToast('Mode Admin aktif. Semua kontrol lanjutan terbuka.');
       } else {
-        document.getElementById('adminPinError').textContent = 'PIN salah. Gunakan PIN 2027.';
+        document.getElementById('adminPinError').textContent = 'PIN salah. Silakan coba kembali.';
       }
     }
 
