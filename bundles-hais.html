@@ -750,18 +750,17 @@
       <div class="card-head">
         <div>
           <div class="card-title">Input Data Observasi Kepatuhan Bundles HAIs</div>
-          <div class="card-sub">Input menggunakan Google Form bercabang. Pertanyaan akan menyesuaikan pilihan Jenis Bundles: ISK, VAP, IADP, atau Phlebitis.</div>
+          <div class="card-sub">Form input mengikuti pertanyaan asli pada tab RESPON_GFORM. Pilih Jenis Bundles untuk menampilkan pertanyaan yang sesuai.</div>
         </div>
-        <a class="btn-dark" href="https://docs.google.com/forms/d/1x64ZmI4k4LkIsOo69Ps3sAuKMzFiWIQ45vUo144AYYY/viewform" target="_blank" rel="noopener noreferrer">Buka Google Form Input</a>
+        <span class="status-chip status-ok">Input Dashboard</span>
       </div>
 
-      <div class="google-form-callout" style="margin:16px 0 0; padding:18px; border:1px solid #a7f3d0; border-radius:12px; background:#ecfdf5; color:#14532d;">
-        <strong>Gunakan Google Form untuk mengisi audit Bundles HAIs.</strong>
-        <p style="margin:6px 0 12px; font-size:.82rem; line-height:1.5;">Google Form sudah mengatur pertanyaan berjenjang. Setelah memilih Jenis Bundles, hanya pertanyaan yang sesuai yang akan tampil. Jawaban otomatis masuk ke spreadsheet dan dashboard ini membaca tab <strong>RESPON_GFORM</strong>.</p>
-        <a class="btn-dark" href="https://docs.google.com/forms/d/1x64ZmI4k4LkIsOo69Ps3sAuKMzFiWIQ45vUo144AYYY/viewform" target="_blank" rel="noopener noreferrer">Isi Form Audit Bundles HAIs</a>
+      <div id="questionChecklist" class="question-checklist" style="margin:16px 0 0; padding:16px; border:1px solid #d1fae5; border-radius:12px; background:#f0fdf4;">
+        <strong>Pertanyaan Audit Bundles</strong>
+        <p style="margin:6px 0 0; font-size:.82rem; color:#64748b;">Pilih Jenis Bundles. Pertanyaan akan dimuat sesuai struktur pertanyaan pada spreadsheet.</p>
       </div>
 
-      <form id="formBundleInput" class="form-grid" style="display:none;" aria-hidden="true">
+      <form id="formBundleInput" class="form-grid">
         <div class="form-field">
           <label for="inpTanggal">Tanggal Observasi</label>
           <input id="inpTanggal" type="date" required />
@@ -812,15 +811,20 @@
           <input id="inpDiagnosa" type="text" placeholder="Diagnosa medis atau catatan singkat" />
         </div>
 
-        <div class="form-field">
+        <div class="form-field span-3" style="display:none;">
+          <label for="questionChecklistData">Jawaban Pertanyaan</label>
+          <textarea id="questionChecklistData" readonly></textarea>
+        </div>
+
+        <div class="form-field" style="display:none;">
           <label for="inpYa" style="color:#166534;">Jumlah Item YA (Patuh)</label>
           <input id="inpYa" type="number" min="0" value="0" required />
         </div>
-        <div class="form-field">
+        <div class="form-field" style="display:none;">
           <label for="inpTidak" style="color:#991b1b;">Jumlah Item TIDAK (Tidak Patuh)</label>
           <input id="inpTidak" type="number" min="0" value="0" required />
         </div>
-        <div class="form-field">
+        <div class="form-field" style="display:none;">
           <label for="inpTdd" style="color:#475569;">Jumlah Item TDD (Tidak Dapat Dinilai)</label>
           <input id="inpTdd" type="number" min="0" value="0" />
         </div>
@@ -946,6 +950,7 @@
     const SPREADSHEET_ID = '1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs';
     const GVIZ_BASE = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/gviz/tq?tqx=out:json&sheet=';
     const FORM_URL = 'https://docs.google.com/forms/d/1x64ZmI4k4LkIsOo69Ps3sAuKMzFiWIQ45vUo144AYYY/viewform';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxEVBq3oXFMulri7YffI-LTOzYPUyVnrKitGI4at8ckeGjzWj1c1QedHo9m34H_4NEu/exec';
     const STORAGE_KEY = 'rsdgj_bundles_hais_cache_v1';
     const LOCAL_INPUT_KEY = 'rsdgj_bundles_hais_local_inputs_v1';
     const SCRIPT_URL_KEY = 'rsdgj_bundles_hais_script_url_v1';
@@ -959,6 +964,7 @@
     let rekapBundleRows = [];
     let rekapUnitRows = [];
     let formQuestionColumns = [];
+    let questionAnswers = {};
     let charts = {};
     let isAdmin = sessionStorage.getItem(ADMIN_KEY) === '1';
 
@@ -1202,6 +1208,60 @@
         : '<tr><td colspan="4" class="ctr">Pertanyaan belum tersedia pada filter ini.</td></tr>';
     }
 
+    function getCurrentQuestionDefinitions() {
+      const bundle = String(document.getElementById('inpBundle')?.value || 'ISK').toUpperCase();
+      return formQuestionColumns.map((column, index) => {
+        const group = getQuestionGroup(index);
+        return group && group.bundle === bundle
+          ? { index, label: String(column.label || '').trim(), stage: group.stage }
+          : null;
+      }).filter(Boolean).filter(q => q.label && !/^Column\s+\d+$/i.test(q.label));
+    }
+
+    function isFreeTextQuestion(label) {
+      return /tanggal|rekomendasi|rencana tindak lanjut|mengetahui/i.test(label);
+    }
+
+    function renderQuestionChecklist() {
+      const box = document.getElementById('questionChecklist');
+      if (!box) return;
+      const defs = getCurrentQuestionDefinitions();
+      if (!defs.length) {
+        box.innerHTML = '<strong>Pertanyaan Audit Bundles</strong><p style="margin:6px 0 0; color:#64748b;">Pertanyaan sedang dimuat dari RESPON_GFORM...</p>';
+        return;
+      }
+      box.innerHTML = '<div style="font-weight:800; color:#14532d; margin-bottom:10px;">Pertanyaan ' + esc(document.getElementById('inpBundle').value) + '</div>' +
+        '<div style="display:grid; gap:10px;">' + defs.map(q => {
+          const value = questionAnswers[q.index] || '';
+          const field = isFreeTextQuestion(q.label)
+            ? '<input type="' + (/tanggal/i.test(q.label) ? 'date' : 'text') + '" data-question-index="' + q.index + '" value="' + esc(value) + '" placeholder="Isi jawaban">'
+            : '<select data-question-index="' + q.index + '" required><option value="">Pilih jawaban</option><option value="YA"' + (value === 'YA' ? ' selected' : '') + '>YA</option><option value="TIDAK"' + (value === 'TIDAK' ? ' selected' : '') + '>TIDAK</option><option value="TDD"' + (value === 'TDD' ? ' selected' : '') + '>TDD</option></select>';
+          return '<div style="display:grid; grid-template-columns:minmax(0,1fr) 180px; gap:10px; align-items:center; padding:9px 10px; border:1px solid #dcfce7; border-radius:9px; background:#fff;">' +
+            '<label style="font-size:.82rem; color:#334155;">' + esc(q.label) + '<small style="display:block; color:#94a3b8; margin-top:2px;">' + esc(q.stage) + '</small></label>' + field + '</div>';
+        }).join('') + '</div>';
+      box.querySelectorAll('[data-question-index]').forEach(input => {
+        input.addEventListener('input', updateChecklistCounts);
+        input.addEventListener('change', updateChecklistCounts);
+      });
+      updateChecklistCounts();
+    }
+
+    function updateChecklistCounts() {
+      const box = document.getElementById('questionChecklist');
+      if (!box) return;
+      const counts = { YA: 0, TIDAK: 0, TDD: 0 };
+      box.querySelectorAll('[data-question-index]').forEach(input => {
+        questionAnswers[input.dataset.questionIndex] = input.value;
+        if (counts[input.value] !== undefined) counts[input.value]++;
+      });
+      document.getElementById('inpYa').value = counts.YA;
+      document.getElementById('inpTidak').value = counts.TIDAK;
+      document.getElementById('inpTdd').value = counts.TDD;
+      const dataEl = document.getElementById('questionChecklistData');
+      if (dataEl) dataEl.value = JSON.stringify(questionAnswers);
+      updateInputPreview();
+    }
+
     function setConn(state, text) {
       const dot = document.getElementById('connDot');
       dot.className = 'dot' + (state === 'ok' ? '' : (state === 'err' ? ' err' : ' warn'));
@@ -1296,6 +1356,7 @@
         populateFilters();
         renderAll();
         renderQuestionMap();
+        renderQuestionChecklist();
         if (showNotify) showToast('Sinkronisasi Google Sheets berhasil.');
       } catch (err) {
         console.warn(err);
@@ -1314,6 +1375,7 @@
         populateFilters();
         renderAll();
         renderQuestionMap();
+        renderQuestionChecklist();
         if (showNotify) showToast('Gagal sinkron: ' + err.message);
       }
     }
@@ -1581,6 +1643,13 @@
 
     async function handleInputSubmit(e) {
       e.preventDefault();
+      updateChecklistCounts();
+      const questionDefs = getCurrentQuestionDefinitions();
+      const unanswered = questionDefs.filter(q => !isFreeTextQuestion(q.label) && !questionAnswers[q.index]);
+      if (unanswered.length) {
+        showToast('Lengkapi semua jawaban pertanyaan Bundles terlebih dahulu.');
+        return;
+      }
       const tanggal = document.getElementById('inpTanggal').value;
       const bulan = document.getElementById('inpBulan').value;
       const bundle = document.getElementById('inpBundle').value;
@@ -1609,6 +1678,8 @@
         tdd,
         dinilai,
         kepatuhan,
+        questionAnswers: { ...questionAnswers },
+        questionLabels: questionDefs.reduce((acc, q) => { acc[q.index] = q.label; return acc; }, {}),
         statusData: 'Input Lokal',
         isLocal: true
       };
@@ -1619,22 +1690,33 @@
       populateFilters();
       renderAll();
 
-      const scriptUrl = (localStorage.getItem(SCRIPT_URL_KEY) || '').trim();
+      const scriptUrl = (localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_SCRIPT_URL).trim();
+      let sentToAppsScript = false;
       if (scriptUrl) {
         try {
           await fetch(scriptUrl, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(row)
+            body: JSON.stringify({
+              ...row,
+              observer: unit || 'Observer Dashboard',
+              status: kepatuhan >= 85 ? 'YA' : 'TIDAK',
+              notes: JSON.stringify(row.questionAnswers || {})
+            })
           });
+          sentToAppsScript = true;
         } catch (_) {}
       }
 
       document.getElementById('formBundleInput').reset();
+      questionAnswers = {};
+      renderQuestionChecklist();
       initDefaultDate();
       updateInputPreview();
-      showToast('Data observasi Bundles HAIs berhasil disimpan.');
+      showToast(sentToAppsScript
+        ? 'Data observasi dikirim ke Google Sheets melalui Apps Script.'
+        : 'Data tersimpan sementara di browser. Periksa URL Apps Script.');
       activateTab('tab-overview');
     }
 
@@ -1659,8 +1741,12 @@
       document.getElementById(id).addEventListener('input', updateInputPreview);
     });
     document.getElementById('formBundleInput').addEventListener('submit', handleInputSubmit);
+    document.getElementById('inpBundle').addEventListener('change', () => {
+      questionAnswers = {};
+      renderQuestionChecklist();
+    });
     document.getElementById('btnResetForm').addEventListener('click', () => {
-      setTimeout(() => { initDefaultDate(); updateInputPreview(); }, 0);
+      setTimeout(() => { questionAnswers = {}; initDefaultDate(); renderQuestionChecklist(); updateInputPreview(); }, 0);
     });
 
     document.getElementById('btnAdminToggle').addEventListener('click', () => {
@@ -1713,6 +1799,7 @@
     // Init
     loadLocalInputs();
     initDefaultDate();
+    renderQuestionChecklist();
     updateInputPreview();
     applyAdminUI();
     syncFromSheets(false);
