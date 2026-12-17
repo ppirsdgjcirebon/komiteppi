@@ -750,7 +750,7 @@
       <div class="card-head">
         <div>
           <div class="card-title">Input Data Observasi Kepatuhan Bundles HAIs</div>
-          <div class="card-sub">Form input mengikuti pertanyaan asli pada tab RESPON_GFORM. Pilih Jenis Bundles untuk menampilkan pertanyaan yang sesuai.</div>
+          <div class="card-sub">Form input mengikuti pertanyaan asli pada tab RESPON_GFORM. Bulan dan tahun otomatis diambil dari Tanggal Observasi.</div>
         </div>
         <span class="status-chip status-ok">Input Dashboard</span>
       </div>
@@ -759,23 +759,6 @@
         <div class="form-field">
           <label for="inpTanggal">Tanggal Observasi</label>
           <input id="inpTanggal" type="date" required />
-        </div>
-        <div class="form-field">
-          <label for="inpBulan">Bulan</label>
-          <select id="inpBulan" required>
-            <option value="Januari">Januari</option>
-            <option value="Februari">Februari</option>
-            <option value="Maret">Maret</option>
-            <option value="April">April</option>
-            <option value="Mei">Mei</option>
-            <option value="Juni">Juni</option>
-            <option value="Juli">Juli</option>
-            <option value="Agustus">Agustus</option>
-            <option value="September">September</option>
-            <option value="Oktober">Oktober</option>
-            <option value="November">November</option>
-            <option value="Desember">Desember</option>
-          </select>
         </div>
         <div class="form-field span-2">
           <label for="inpUnit">Unit / Ruangan</label>
@@ -809,7 +792,7 @@
 
         <div id="questionChecklist" class="form-field span-3 question-checklist" style="padding:16px; border:1px solid #d1fae5; border-radius:12px; background:#f0fdf4;">
           <strong>Pertanyaan Audit Bundles</strong>
-          <p style="margin:6px 0 0; font-size:.82rem; color:#64748b;">Pilih Jenis Bundles setelah mengisi identitas observasi.</p>
+          <p style="margin:6px 0 0; font-size:.82rem; color:#64748b;">Pilih Jenis Bundles setelah mengisi identitas observasi. Pertanyaan Bulan tidak ditampilkan karena sudah mengikuti Tanggal Observasi.</p>
         </div>
 
         <div class="form-field span-3" style="display:none;">
@@ -1200,7 +1183,7 @@
       formQuestionColumns.forEach((column, index) => {
         const label = String(column.label || '').trim();
         const group = getQuestionGroup(index);
-        if (!label || !group || /^Column\s+\d+$/i.test(label)) return;
+        if (!label || !group || /^Column\s+\d+$/i.test(label) || isMonthQuestion(label)) return;
         if (selected !== 'ALL' && group.bundle !== selected && group.bundle !== 'SEMUA') return;
         rows.push(`<tr><td><strong>${esc(group.bundle)}</strong></td><td>${esc(group.stage)}</td><td>${esc(label)}</td><td>${columnLetter(index)}</td></tr>`);
       });
@@ -1217,11 +1200,15 @@
         return group && group.bundle === bundle
           ? { index, label: String(column.label || '').trim(), stage: group.stage }
           : null;
-      }).filter(Boolean).filter(q => q.label && !/^Column\s+\d+$/i.test(q.label));
+      }).filter(Boolean).filter(q => q.label && !/^Column\s+\d+$/i.test(q.label) && !isMonthQuestion(q.label));
     }
 
     function isFreeTextQuestion(label) {
       return /tanggal|rekomendasi|rencana tindak lanjut|mengetahui/i.test(label);
+    }
+
+    function isMonthQuestion(label) {
+      return /\bbulan\b/i.test(String(label || ''));
     }
 
     function renderQuestionChecklist() {
@@ -1653,7 +1640,11 @@
         return;
       }
       const tanggal = document.getElementById('inpTanggal').value;
-      const bulan = document.getElementById('inpBulan').value;
+      const bulan = getMonthNameFromDate(tanggal);
+      if (!bulan) {
+        showToast('Isi Tanggal Observasi terlebih dahulu. Bulan dan tahun akan diambil otomatis dari tanggal.');
+        return;
+      }
       const bundle = document.getElementById('inpBundle').value;
       const unit = document.getElementById('inpUnit').value.trim();
       const rm = document.getElementById('inpRm').value.trim();
@@ -1726,8 +1717,13 @@
       const dateEl = document.getElementById('inpTanggal');
       const now = new Date();
       dateEl.valueAsDate = now;
+    }
+
+    function getMonthNameFromDate(value) {
+      if (!value) return '';
       const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-      document.getElementById('inpBulan').value = monthNames[now.getMonth()];
+      const monthIndex = Number(String(value).split('-')[1]) - 1;
+      return monthNames[monthIndex] || '';
     }
 
     // Event bindings
