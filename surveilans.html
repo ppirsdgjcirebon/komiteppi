@@ -8,24 +8,24 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg-page: #f1f5f9;
+      --bg-page: #f5fafb;
       --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --text-light: #64748b;
-      --emerald-950: #022c22;
-      --emerald-900: #064e3b;
-      --emerald-800: #065f46;
-      --emerald-700: #047857;
-      --emerald-600: #059669;
-      --emerald-100: #d1fae5;
-      --emerald-50: #ecfdf5;
-      --teal-800: #115e59;
-      --amber-100: #fef3c7;
-      --amber-800: #92400e;
+      --bg-subtle: #eefafa;
+      --border: #d6e8e9;
+      --border-strong: #b9d7da;
+      --text-main: #16464c;
+      --text-muted: #4c6b70;
+      --text-light: #6d8589;
+      --emerald-950: #004d55;
+      --emerald-900: #00727d;
+      --emerald-800: #007f86;
+      --emerald-700: #08a7ad;
+      --emerald-600: #00a0a8;
+      --emerald-100: #d7f5f5;
+      --emerald-50: #eafafa;
+      --teal-800: #008f96;
+      --amber-100: #fff0d9;
+      --amber-800: #a35300;
       --rose-100: #ffe4e6;
       --rose-700: #be123c;
       --sky-100: #e0f2fe;
@@ -64,15 +64,15 @@
 
     .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
     .pill-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
-    .pill-ppi { background: rgba(16, 185, 129, 0.28); color: #d1fae5; border: 1px solid rgba(110, 231, 183, 0.35); text-transform: uppercase; user-select: none; cursor: pointer; }
-    .pill-sync-ok { background: rgba(52, 211, 153, 0.22); color: #ecfdf5; border: 1px solid rgba(167, 243, 208, 0.4); }
+    .pill-ppi { background: rgba(8, 167, 173, 0.28); color: #e4ffff; border: 1px solid rgba(184, 247, 248, 0.45); text-transform: uppercase; user-select: none; cursor: pointer; }
+    .pill-sync-ok { background: rgba(8, 167, 173, 0.22); color: #e4ffff; border: 1px solid rgba(184, 247, 248, 0.4); }
     .pill-sync-busy { background: rgba(56, 189, 248, 0.25); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.45); }
     .pill-sync-warn { background: rgba(251, 191, 36, 0.25); color: #fef3c7; border: 1px solid rgba(253, 224, 71, 0.45); }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; display: inline-block; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8f7f8; display: inline-block; }
 
     .app-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
     @media (min-width: 640px) { .app-title { font-size: 1.45rem; } }
-    .app-subtitle { font-size: 0.8rem; color: #d1fae5; margin-top: 4px; }
+    .app-subtitle { font-size: 0.8rem; color: #e4ffff; margin-top: 4px; }
 
     .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .btn {
@@ -80,12 +80,12 @@
       padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
       cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; white-space: nowrap;
     }
-    .btn-sync { background: #34d399; color: #022c22; }
-    .btn-sync:hover { background: #6ee7b7; }
+    .btn-sync { background: #f7941d; color: #ffffff; }
+    .btn-sync:hover { background: #ffab3d; }
     .btn-excel { background: #fde68a; color: #78350f; }
     .btn-excel:hover { background: #fcd34d; }
     .btn-queue { background: #fbbf24; color: #1e293b; }
-    .btn-admin-on { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
+    .btn-admin-on { background: #f7941d; color: #ffffff; border-color: #ffab3d; }
     .btn-glass { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
     .btn-glass:hover { background: rgba(255, 255, 255, 0.22); }
     .btn-white { background: #ffffff; color: var(--emerald-900); }
@@ -101,7 +101,7 @@
     .tab-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .tab-btn {
       padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
-      border: none; cursor: pointer; background: transparent; color: #d1fae5; transition: all 0.15s ease;
+      border: none; cursor: pointer; background: transparent; color: #e4ffff; transition: all 0.15s ease;
     }
     .tab-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
     .tab-btn.active { background: #ffffff; color: var(--emerald-900); box-shadow: var(--shadow-sm); }
@@ -112,7 +112,7 @@
       background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 10px; padding: 5px 10px; font-size: 12px;
     }
-    .filter-box span { color: #a7f3d0; font-weight: 600; }
+    .filter-box span { color: #b8f7f8; font-weight: 600; }
     .filter-box select { background: transparent; color: #ffffff; font-weight: 700; font-size: 12px; border: none; outline: none; cursor: pointer; max-width: 185px; }
     .filter-box select option { color: var(--text-main); background: #ffffff; }
 
@@ -161,7 +161,7 @@
     .sticky-head thead th { position: sticky; top: 0; z-index: 5; }
     tbody td { padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
     tbody tr:hover { background: #f8fafc; }
-    .row-total td { background: #ecfdf5; font-weight: 800; border-top: 2px solid #a7f3d0; }
+    .row-total td { background: #eafafa; font-weight: 800; border-top: 2px solid #9bdfe1; }
 
     .text-right { text-align: right; }
     .text-center { text-align: center; }
@@ -209,7 +209,7 @@
 <body>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
-    <span style="width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+    <span style="width:9px;height:9px;border-radius:50%;background:#f7941d;display:inline-block;"></span>
     <span id="toast-msg">Data berhasil disimpan</span>
   </div>
 
@@ -257,7 +257,7 @@
       <div class="header-top">
         <div class="brand-group">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="26" height="26" fill="none" stroke="#a7f3d0" stroke-width="2" viewBox="0 0 24 24">
+            <svg width="26" height="26" fill="none" stroke="#b8f7f8" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h2l2.5-7 4 12 3-8 2.5 3H21" />
             </svg>
           </div>
@@ -268,7 +268,7 @@
                 <span id="gas-status-dot" class="status-dot" style="background:#fcd34d;"></span>
                 <span id="gas-status-text">Mode Lokal / Import Excel</span>
               </span>
-              <span id="last-sync-text" style="font-size:11px;color:#a7f3d0;"></span>
+              <span id="last-sync-text" style="font-size:11px;color:#b8f7f8;"></span>
             </div>
             <h1 class="app-title">DASHBOARD SURVEILANS HAIs &amp; PPI — RSD GUNUNG JATI</h1>
             <p class="app-subtitle">
@@ -595,7 +595,7 @@
         <div class="card-header-emerald">
           <div>
             <div style="font-size:16px;font-weight:800;">Formulir Input Surveilans Harian Unit — RSD Gunung Jati</div>
-            <div style="font-size:12px;color:#d1fae5;margin-top:2px;">Struktur identik dengan 34 tab formulir unit pada Excel Surveilans PPI (otomatis memperbarui Rekap &amp; Dashboard)</div>
+            <div style="font-size:12px;color:#e4ffff;margin-top:2px;">Struktur identik dengan 34 tab formulir unit pada Excel Surveilans PPI (otomatis memperbarui Rekap &amp; Dashboard)</div>
           </div>
           <span class="badge badge-green">PMK No. 27/2017</span>
         </div>
@@ -1508,7 +1508,7 @@
           var badgeHtml = st.denom === 0
             ? '<span class="badge badge-gray">Penyebut 0</span>'
             : (st.kasus === 0 ? '<span class="badge badge-green">Nihil Kasus</span>' : '<span class="badge badge-rose">' + fmtInt(st.kasus) + ' Kasus</span>');
-          return '<tr style="' + (isSelected ? 'background:#ecfdf5;' : '') + '">' +
+          return '<tr style="' + (isSelected ? 'background:#eafafa;' : '') + '">' +
             '<td class="font-bold">' + esc(ind.label) + (isSelected ? ' <span class="badge badge-sky">Aktif</span>' : '') + '</td>' +
             '<td>' + esc(ind.desc) + '</td>' +
             '<td class="text-right font-bold">' + fmtInt(st.kasus) + '</td>' +
@@ -1552,7 +1552,7 @@
             datasets: [{
               label: 'Kasus ' + fInd,
               data: dayValues,
-              backgroundColor: '#059669',
+              backgroundColor: '#007f86',
               borderRadius: 4
             }]
           },
@@ -1572,7 +1572,7 @@
             datasets: [{
               label: 'Jumlah Kasus Plebitis',
               data: [agg.pleb1, agg.pleb2, agg.pleb3, agg.pleb4, agg.pleb5],
-              backgroundColor: ['#10b981', '#34d399', '#f59e0b', '#f97316', '#be123c'],
+              backgroundColor: ['#007f86', '#08a7ad', '#f7941d', '#ffab3d', '#00a0a8'],
               borderRadius: 6
             }]
           },
@@ -1594,7 +1594,7 @@
             datasets: [{
               label: 'Angka Kejadian',
               data: rateVals,
-              backgroundColor: '#0f766e',
+              backgroundColor: '#007f86',
               borderRadius: 6
             }]
           },

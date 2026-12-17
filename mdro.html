@@ -7,24 +7,24 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-page: #f1f5f9;
+      --bg-page: #f5fafb;
       --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --text-light: #64748b;
-      --emerald-950: #022c22;
-      --emerald-900: #064e3b;
-      --emerald-800: #065f46;
-      --emerald-700: #047857;
-      --emerald-600: #059669;
-      --emerald-100: #d1fae5;
-      --emerald-50: #ecfdf5;
-      --teal-800: #115e59;
-      --amber-100: #fef3c7;
-      --amber-800: #92400e;
+      --bg-subtle: #eefafa;
+      --border: #d6e8e9;
+      --border-strong: #b9d7da;
+      --text-main: #16464c;
+      --text-muted: #4c6b70;
+      --text-light: #6d8589;
+      --emerald-950: #004d55;
+      --emerald-900: #00727d;
+      --emerald-800: #007f86;
+      --emerald-700: #08a7ad;
+      --emerald-600: #00a0a8;
+      --emerald-100: #d7f5f5;
+      --emerald-50: #eafafa;
+      --teal-800: #008f96;
+      --amber-100: #fff0d9;
+      --amber-800: #a35300;
       --rose-100: #ffe4e6;
       --rose-700: #be123c;
       --radius-lg: 16px;
@@ -61,15 +61,15 @@
 
     .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
     .pill-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
-    .pill-ppi { background: rgba(16, 185, 129, 0.28); color: #d1fae5; border: 1px solid rgba(110, 231, 183, 0.35); text-transform: uppercase; user-select: none; cursor: pointer; }
-    .pill-sync-ok { background: rgba(52, 211, 153, 0.22); color: #ecfdf5; border: 1px solid rgba(167, 243, 208, 0.4); }
+    .pill-ppi { background: rgba(8, 167, 173, 0.28); color: #e4ffff; border: 1px solid rgba(184, 247, 248, 0.45); text-transform: uppercase; user-select: none; cursor: pointer; }
+    .pill-sync-ok { background: rgba(8, 167, 173, 0.22); color: #e4ffff; border: 1px solid rgba(184, 247, 248, 0.4); }
     .pill-sync-busy { background: rgba(56, 189, 248, 0.25); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.45); }
     .pill-sync-warn { background: rgba(251, 191, 36, 0.25); color: #fef3c7; border: 1px solid rgba(253, 224, 71, 0.45); }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; display: inline-block; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8f7f8; display: inline-block; }
 
     .app-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
     @media (min-width: 640px) { .app-title { font-size: 1.45rem; } }
-    .app-subtitle { font-size: 0.8rem; color: #d1fae5; margin-top: 4px; }
+    .app-subtitle { font-size: 0.8rem; color: #e4ffff; margin-top: 4px; }
 
     .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .btn {
@@ -77,10 +77,10 @@
       padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
       cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; white-space: nowrap;
     }
-    .btn-sync { background: #34d399; color: #022c22; }
-    .btn-sync:hover { background: #6ee7b7; }
+    .btn-sync { background: #f7941d; color: #ffffff; }
+    .btn-sync:hover { background: #ffab3d; }
     .btn-queue { background: #fbbf24; color: #1e293b; }
-    .btn-admin-on { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
+    .btn-admin-on { background: #f7941d; color: #ffffff; border-color: #ffab3d; }
     .btn-glass { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
     .btn-glass:hover { background: rgba(255, 255, 255, 0.22); }
     .btn-white { background: #ffffff; color: var(--emerald-900); }
@@ -96,7 +96,7 @@
     .tab-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .tab-btn {
       padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
-      border: none; cursor: pointer; background: transparent; color: #d1fae5; transition: all 0.15s ease;
+      border: none; cursor: pointer; background: transparent; color: #e4ffff; transition: all 0.15s ease;
     }
     .tab-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
     .tab-btn.active { background: #ffffff; color: var(--emerald-900); box-shadow: var(--shadow-sm); }
@@ -107,7 +107,7 @@
       background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 10px; padding: 5px 10px; font-size: 12px;
     }
-    .filter-box span { color: #a7f3d0; font-weight: 600; }
+    .filter-box span { color: #b8f7f8; font-weight: 600; }
     .filter-box select { background: transparent; color: #ffffff; font-weight: 700; font-size: 12px; border: none; outline: none; cursor: pointer; max-width: 190px; }
     .filter-box select option { color: var(--text-main); background: #ffffff; }
 
@@ -159,7 +159,7 @@
     .sticky-head thead th { position: sticky; top: 0; z-index: 5; }
     tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tbody tr:hover { background: #f8fafc; }
-    .row-total td { background: #ecfdf5; font-weight: 800; border-top: 2px solid #a7f3d0; }
+    .row-total td { background: #eafafa; font-weight: 800; border-top: 2px solid #9bdfe1; }
 
     .text-right { text-align: right; }
     .text-center { text-align: center; }
@@ -199,7 +199,7 @@
 <body>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
-    <span style="width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+    <span style="width:9px;height:9px;border-radius:50%;background:#f7941d;display:inline-block;"></span>
     <span id="toast-msg">Data berhasil disimpan</span>
   </div>
 
@@ -227,7 +227,7 @@
       <div class="header-top">
         <div class="brand-group">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="26" height="26" fill="none" stroke="#a7f3d0" stroke-width="2" viewBox="0 0 24 24">
+            <svg width="26" height="26" fill="none" stroke="#b8f7f8" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
             </svg>
           </div>
@@ -238,7 +238,7 @@
                 <span id="gas-status-dot" class="status-dot"></span>
                 <span id="gas-status-text">Terhubung ke Google Sheets MDRO</span>
               </span>
-              <span id="last-sync-text" style="font-size:11px;color:#a7f3d0;"></span>
+              <span id="last-sync-text" style="font-size:11px;color:#b8f7f8;"></span>
             </div>
             <h1 class="app-title">DASHBOARD SURVEILANS MDRO — RSD GUNUNG JATI</h1>
             <p class="app-subtitle">
@@ -497,7 +497,7 @@
         <div class="card-header-emerald">
           <div>
             <div style="font-size:16px;font-weight:800;">Formulir Input Pasien MDRO — RSD Gunung Jati</div>
-            <div style="font-size:12px;color:#d1fae5;margin-top:2px;">Satu kali pengisian untuk satu isolat/catatan pasien MDRO (otomatis terhubung ke Google Sheets)</div>
+            <div style="font-size:12px;color:#e4ffff;margin-top:2px;">Satu kali pengisian untuk satu isolat/catatan pasien MDRO (otomatis terhubung ke Google Sheets)</div>
           </div>
           <span class="pill-badge" style="background:rgba(255,255,255,0.18);color:#fff;">Klasifikasi Otomatis HAIs / CA</span>
         </div>
@@ -900,7 +900,7 @@
           el.style.color = '#be123c';
         } else {
           el.textContent = 'Community-Acquired (≤ 48 Jam / Hari ke-' + Math.max(0, days) + ' rawat)';
-          el.style.color = '#047857';
+          el.style.color = '#007f86';
         }
       }
 
@@ -1126,7 +1126,7 @@
         document.getElementById('kpi-iso-yes').textContent = isoYes + '/' + total;
         var bBar = document.getElementById('kpi-bundle-bar');
         bBar.style.width = Math.min(avgBundle, 100) + '%';
-        bBar.style.background = total === 0 ? '#cbd5e1' : (avgBundle >= TARGET_ISOLASI ? '#059669' : '#be123c');
+        bBar.style.background = total === 0 ? '#cbd5e1' : (avgBundle >= TARGET_ISOLASI ? '#007f86' : '#f7941d');
 
         var bDiff = document.getElementById('kpi-bundle-diff');
         if (total === 0) {
@@ -1227,7 +1227,7 @@
               labels: catStats.map(function (o) { return o.cat; }),
               datasets: [
                 { label: 'MDRO HAIs (>48j)', data: catStats.map(function (o) { return o.hais; }), backgroundColor: '#be123c', borderRadius: 5 },
-                { label: 'Community-Acquired (≤48j)', data: catStats.map(function (o) { return o.ca; }), backgroundColor: '#059669', borderRadius: 5 }
+                { label: 'Community-Acquired (≤48j)', data: catStats.map(function (o) { return o.ca; }), backgroundColor: '#007f86', borderRadius: 5 }
               ]
             },
             options: {
@@ -1250,7 +1250,7 @@
               labels: sLabels,
               datasets: [{
                 data: hasAny ? sCounts : [1, 0, 0, 0, 0, 0],
-                backgroundColor: hasAny ? ['#0284c7', '#be123c', '#f59e0b', '#059669', '#7c3aed', '#64748b'] : ['#e2e8f0'],
+                backgroundColor: hasAny ? ['#08a7ad', '#f7941d', '#ffab3d', '#007f86', '#00a0a8', '#64748b'] : ['#e2e8f0'],
                 borderWidth: 2, borderColor: '#ffffff'
               }]
             },
@@ -1271,7 +1271,7 @@
             type: 'bar',
             data: {
               labels: dShort,
-              datasets: [{ label: 'Jumlah Isolat', data: dCounts, backgroundColor: ['#0f766e', '#be123c', '#d97706', '#2563eb', '#7c3aed'], borderRadius: 6 }]
+              datasets: [{ label: 'Jumlah Isolat', data: dCounts, backgroundColor: ['#007f86', '#f7941d', '#ffab3d', '#08a7ad', '#00a0a8'], borderRadius: 6 }]
             },
             options: {
               responsive: true, maintainAspectRatio: false,
@@ -1300,7 +1300,7 @@
           type: 'bar',
           data: {
             labels: rows.map(function (r) { return r.unit; }),
-            datasets: [{ label: 'Total Kasus MDRO', data: rows.map(function (r) { return r.count; }), backgroundColor: '#047857', borderRadius: 5 }]
+            datasets: [{ label: 'Total Kasus MDRO', data: rows.map(function (r) { return r.count; }), backgroundColor: '#007f86', borderRadius: 5 }]
           },
           options: {
             responsive: true, maintainAspectRatio: false,

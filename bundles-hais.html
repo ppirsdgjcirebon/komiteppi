@@ -7,21 +7,21 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-page: #f4f7f5;
+      --bg-page: #f5fafb;
       --bg-card: #ffffff;
-      --bg-subtle: #eef3f0;
-      --border: #d8e2dc;
-      --border-strong: #bccbc2;
-      --text-main: #13221c;
-      --text-muted: #4b5d55;
-      --emerald-950: #06281e;
-      --emerald-900: #0b3b2c;
-      --emerald-800: #0f513c;
-      --emerald-700: #0f6b4f;
-      --emerald-600: #15805d;
-      --emerald-100: #dcfce7;
-      --amber-600: #d97706;
-      --amber-100: #fef3c7;
+      --bg-subtle: #eefafa;
+      --border: #d6e8e9;
+      --border-strong: #b9d7da;
+      --text-main: #16464c;
+      --text-muted: #4c6b70;
+      --emerald-950: #004d55;
+      --emerald-900: #00727d;
+      --emerald-800: #007f86;
+      --emerald-700: #08a7ad;
+      --emerald-600: #00a0a8;
+      --emerald-100: #d7f5f5;
+      --amber-600: #f7941d;
+      --amber-100: #fff0d9;
       --rose-600: #dc2626;
       --rose-100: #fee2e2;
       --blue-600: #2563eb;
@@ -48,6 +48,7 @@
       padding: 18px 22px;
       box-shadow: var(--shadow-md);
       margin-bottom: 16px;
+      border-bottom: 4px solid #f7941d;
     }
     .hero-top {
       display: flex;
@@ -115,12 +116,12 @@
     }
     .btn:hover { background: rgba(255,255,255,0.24); }
     .btn-primary {
-      background: #10b981;
-      border-color: #34d399;
-      color: #052e16;
+      background: #f7941d;
+      border-color: #ffab3d;
+      color: #ffffff;
       font-weight: 700;
     }
-    .btn-primary:hover { background: #34d399; }
+    .btn-primary:hover { background: #ffab3d; }
     .btn-white {
       background: #fff;
       color: var(--emerald-900);
@@ -175,8 +176,8 @@
       color: #fff;
     }
     .tab-btn.tab-input-highlight {
-      border-color: #a7f3d0;
-      background: #ecfdf5;
+      border-color: #9bdfe1;
+      background: #eafafa;
       color: var(--emerald-800);
     }
     .tab-btn.tab-input-highlight.active {
@@ -296,8 +297,8 @@
       font-size: 0.84rem;
     }
     .preview-box {
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
+      background: #eafafa;
+      border: 1px solid #9bdfe1;
       border-radius: 10px;
       padding: 12px 16px;
       display: flex;
@@ -790,7 +791,7 @@
           </select>
         </div>
 
-        <div id="questionChecklist" class="form-field span-3 question-checklist" style="padding:16px; border:1px solid #d1fae5; border-radius:12px; background:#f0fdf4;">
+        <div id="questionChecklist" class="form-field span-3 question-checklist" style="padding:16px; border:1px solid #b8e9eb; border-radius:12px; background:#effbfb;">
           <strong>Pertanyaan Audit Bundles</strong>
           <p style="margin:6px 0 0; font-size:.82rem; color:#64748b;">Pilih Jenis Bundles setelah mengisi identitas observasi. Pertanyaan Bulan tidak ditampilkan karena sudah mengikuti Tanggal Observasi.</p>
         </div>

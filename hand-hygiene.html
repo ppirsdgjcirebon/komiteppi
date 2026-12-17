@@ -8,25 +8,25 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-page: #f1f5f9;
+      --bg-page: #f5fafb;
       --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --text-light: #64748b;
-      --emerald-950: #022c22;
-      --emerald-900: #064e3b;
-      --emerald-800: #065f46;
-      --emerald-700: #047857;
-      --emerald-600: #059669;
-      --emerald-100: #d1fae5;
-      --emerald-50: #ecfdf5;
-      --teal-800: #115e59;
-      --teal-700: #0f766e;
-      --amber-100: #fef3c7;
-      --amber-800: #92400e;
+      --bg-subtle: #eefafa;
+      --border: #d6e8e9;
+      --border-strong: #b9d7da;
+      --text-main: #16464c;
+      --text-muted: #4c6b70;
+      --text-light: #6d8589;
+      --emerald-950: #004d55;
+      --emerald-900: #00727d;
+      --emerald-800: #007f86;
+      --emerald-700: #08a7ad;
+      --emerald-600: #00a0a8;
+      --emerald-100: #d7f5f5;
+      --emerald-50: #eafafa;
+      --teal-800: #008f96;
+      --teal-700: #007f86;
+      --amber-100: #fff0d9;
+      --amber-800: #a35300;
       --rose-100: #ffe4e6;
       --rose-700: #be123c;
       --radius-lg: 16px;
@@ -119,17 +119,17 @@
     }
 
     .pill-ppi {
-      background: rgba(16, 185, 129, 0.28);
-      color: #d1fae5;
-      border: 1px solid rgba(110, 231, 183, 0.35);
+      background: rgba(8, 167, 173, 0.28);
+      color: #e4ffff;
+      border: 1px solid rgba(184, 247, 248, 0.45);
       text-transform: uppercase;
       user-select: none;
     }
 
     .pill-sync-ok {
-      background: rgba(52, 211, 153, 0.22);
-      color: #ecfdf5;
-      border: 1px solid rgba(167, 243, 208, 0.4);
+      background: rgba(8, 167, 173, 0.22);
+      color: #e4ffff;
+      border: 1px solid rgba(184, 247, 248, 0.4);
     }
 
     .pill-sync-busy {
@@ -148,7 +148,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #6ee7b7;
+      background: #b8f7f8;
       display: inline-block;
     }
 
@@ -167,7 +167,7 @@
 
     .app-subtitle {
       font-size: 0.8rem;
-      color: #d1fae5;
+      color: #e4ffff;
       margin-top: 4px;
     }
 
@@ -200,31 +200,31 @@
     }
 
     .btn-sync {
-      background: #34d399;
-      color: #022c22;
+      background: #f7941d;
+      color: #ffffff;
     }
 
     .btn-sync:hover {
-      background: #6ee7b7;
+      background: #ffab3d;
     }
 
     .btn-queue {
-      background: #fbbf24;
+      background: #f7941d;
       color: #1e293b;
     }
 
     .btn-queue:hover {
-      background: #fcd34d;
+      background: #ffab3d;
     }
 
     .btn-admin-on {
-      background: #fbbf24;
-      color: #0f172a;
-      border-color: #f59e0b;
+      background: #f7941d;
+      color: #ffffff;
+      border-color: #ffab3d;
     }
 
     .btn-admin-on:hover {
-      background: #fcd34d;
+      background: #ffab3d;
     }
 
     .btn-glass {
@@ -924,7 +924,7 @@
 
   <!-- Toast Notifikasi -->
   <div id="toast" class="toast" role="status" aria-live="polite">
-    <span style="width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+    <span style="width:9px;height:9px;border-radius:50%;background:#f7941d;display:inline-block;"></span>
     <span id="toast-msg">Data berhasil disimpan</span>
   </div>
 
@@ -954,7 +954,7 @@
       <div class="header-top">
         <div class="brand-group">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="26" height="26" fill="none" stroke="#a7f3d0" stroke-width="2" viewBox="0 0 24 24">
+            <svg width="26" height="26" fill="none" stroke="#b8f7f8" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
           </div>
@@ -965,7 +965,7 @@
                 <span id="gas-status-dot" class="status-dot"></span>
                 <span id="gas-status-text">Terhubung ke Google Sheets Pusat</span>
               </span>
-              <span id="last-sync-text" style="font-size:11px;color:#a7f3d0;"></span>
+              <span id="last-sync-text" style="font-size:11px;color:#b8f7f8;"></span>
             </div>
             <h1 class="app-title">DASHBOARD AUDIT KEBERSIHAN TANGAN — RSD GUNUNG JATI</h1>
             <p class="app-subtitle">
@@ -1298,7 +1298,7 @@
         <div class="card-header-emerald">
           <div>
             <div style="font-size:16px;font-weight:800;">Form Input Observasi Kebersihan Tangan (WHO 5 Moments)</div>
-            <div style="font-size:12px;color:#d1fae5;margin-top:2px;">Data langsung tersimpan ke Google Sheets Pusat &amp; terakumulasi otomatis di Dashboard Utama</div>
+            <div style="font-size:12px;color:#e4ffff;margin-top:2px;">Data langsung tersimpan ke Google Sheets Pusat &amp; terakumulasi otomatis di Dashboard Utama</div>
           </div>
           <span class="pill-badge pill-ppi">6 Langkah Cuci Tangan Tepat</span>
         </div>
@@ -2197,7 +2197,7 @@
         document.getElementById('kpi-compliance-pct').textContent = formatPct(globalPct);
         var bar = document.getElementById('kpi-progress-bar');
         bar.style.width = Math.min(globalPct, 100) + '%';
-        bar.style.background = totalOpp === 0 ? '#cbd5e1' : (globalPct >= TARGET_INM ? '#059669' : '#be123c');
+          bar.style.background = totalOpp === 0 ? '#cbd5e1' : (globalPct >= TARGET_INM ? '#007f86' : '#f7941d');
 
         var diffBadge = document.getElementById('kpi-diff-badge');
         if (totalOpp === 0) {
@@ -2411,7 +2411,7 @@
                   type: 'bar',
                   label: 'Kepatuhan (%)',
                   data: momentStats.map(function (m) { return Number(m.pct.toFixed(1)); }),
-                  backgroundColor: momentStats.map(function (m) { return m.pct >= 85 ? '#059669' : (m.opp === 0 ? '#cbd5e1' : '#f59e0b'); }),
+                  backgroundColor: momentStats.map(function (m) { return m.pct >= 85 ? '#007f86' : (m.opp === 0 ? '#cbd5e1' : '#f7941d'); }),
                   borderRadius: 6
                 },
                 {
@@ -2445,7 +2445,7 @@
                   type: 'bar',
                   label: 'Kepatuhan (%)',
                   data: profStats.map(function (p) { return Number(p.pct.toFixed(1)); }),
-                  backgroundColor: profStats.map(function (p) { return p.pct >= 85 ? '#047857' : (p.opp === 0 ? '#cbd5e1' : '#0284c7'); }),
+                  backgroundColor: profStats.map(function (p) { return p.pct >= 85 ? '#08a7ad' : (p.opp === 0 ? '#cbd5e1' : '#f7941d'); }),
                   borderRadius: 6
                 },
                 {
@@ -2479,7 +2479,7 @@
               labels: ['Handrub (ABHR)', 'Handwash (Sabun & Air)', 'Tidak Patuh'],
               datasets: [{
                 data: hasAny ? [hr, hw, tp] : [1, 0, 0],
-                backgroundColor: hasAny ? ['#059669', '#0f766e', '#be123c'] : ['#e2e8f0', '#e2e8f0', '#e2e8f0'],
+                backgroundColor: hasAny ? ['#007f86', '#08a7ad', '#f7941d'] : ['#e2e8f0', '#e2e8f0', '#e2e8f0'],
                 borderWidth: 2,
                 borderColor: '#ffffff'
               }]
@@ -2527,7 +2527,7 @@
                 type: 'bar',
                 label: 'Kepatuhan Unit (%)',
                 data: unitRows.map(function (u) { return u.pct; }),
-                backgroundColor: unitRows.map(function (u) { return u.pct >= 85 ? '#059669' : '#f59e0b'; }),
+                backgroundColor: unitRows.map(function (u) { return u.pct >= 85 ? '#007f86' : '#f7941d'; }),
                 borderRadius: 5
               },
               {
@@ -2804,7 +2804,7 @@
                   {
                     label: 'Capaian Kepatuhan ' + year + ' (%)',
                     data: monthlyStats.map(function (m) { return m.pct !== null ? Number(m.pct.toFixed(1)) : null; }),
-                    borderColor: '#059669',
+                    borderColor: '#007f86',
                     backgroundColor: 'rgba(5, 150, 105, 0.12)',
                     borderWidth: 3,
                     pointRadius: 5,

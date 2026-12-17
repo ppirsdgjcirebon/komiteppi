@@ -22,6 +22,12 @@
     .status { display:flex; align-items:center; gap:8px; margin-bottom:14px; color:var(--muted); font-size:.78rem; }
     .dot { width:9px; height:9px; border-radius:50%; background:#f59e0b; display:inline-block; }
     .dot.ok { background:#10b981; }
+    .period-filter { display:flex; align-items:end; gap:10px; flex-wrap:wrap; padding:13px 15px; margin-bottom:16px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--orange); border-radius:12px; box-shadow:0 5px 18px rgba(0,90,100,.05); }
+    .period-filter label { display:flex; flex-direction:column; gap:5px; color:var(--muted); font-size:.72rem; font-weight:800; }
+    .period-filter select { min-width:145px; padding:8px 10px; color:var(--ink); background:#fff; border:1px solid #b9d7da; border-radius:8px; font:inherit; font-size:.78rem; }
+    .period-filter button { padding:8px 11px; color:#fff; background:var(--green); border:1px solid var(--green); border-radius:8px; font:inherit; font-size:.78rem; font-weight:800; cursor:pointer; }
+    .period-filter button:hover { background:var(--green2); }
+    .period-note { color:var(--muted); font-size:.72rem; padding-bottom:9px; }
     .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
     .kpi,.card,.module { background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 5px 18px rgba(15,70,50,.05); }
     .kpi { padding:16px 18px; }
@@ -57,13 +63,37 @@
       </div>
       <div class="actions">
         <button id="btnRefresh" class="btn" type="button">↻ Segarkan Data</button>
-        <a class="btn" href="index.html">Menu Modul</a>
       </div>
     </div>
   </header>
 
   <main>
     <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Mengambil ringkasan data...</span><span id="updatedText"></span></div>
+
+    <div class="period-filter" aria-label="Filter periode dashboard">
+      <label>Bulan
+        <select id="dashboardMonth">
+          <option value="ALL">Semua Bulan</option>
+          <option value="01">Januari</option>
+          <option value="02">Februari</option>
+          <option value="03">Maret</option>
+          <option value="04">April</option>
+          <option value="05">Mei</option>
+          <option value="06">Juni</option>
+          <option value="07">Juli</option>
+          <option value="08">Agustus</option>
+          <option value="09">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Desember</option>
+        </select>
+      </label>
+      <label>Tahun
+        <select id="dashboardYear"><option value="ALL">Semua Tahun</option></select>
+      </label>
+      <button id="btnClearPeriod" type="button">Tampilkan Semua</button>
+      <span id="periodNote" class="period-note">Ringkasan seluruh periode</span>
+    </div>
 
     <section class="modules" id="moduleCards" aria-label="Ringkasan lima modul"></section>
 
@@ -94,18 +124,130 @@
       bundles: { label:'Bundles HAIs', icon:'📋', href:'bundles-hais.html', url:null, local:'rsdgj_bundles_hais_cache_v1', color:'#00727d' }
     };
     let charts = {};
+    let rawPayloads = {};
+    let period = { month: 'ALL', year: 'ALL' };
+    const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
     function readLocal(key) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(v) ? v : v; } catch (_) { return null; } }
     function num(v) { const n = Number(String(v ?? '').replace(',', '.').replace('%','')); return Number.isFinite(n) ? n : 0; }
     function pick(o, names) { if (!o || typeof o !== 'object') return ''; const keys = Object.keys(o); for (const n of names) { const k = keys.find(x => x.toLowerCase().replace(/[^a-z0-9]/g,'') === n.toLowerCase().replace(/[^a-z0-9]/g,'')); if (k) return o[k]; } return ''; }
     function pctFrom(o, patuhNames, totalNames, directNames) { const direct = num(pick(o, directNames || [])); if (direct) return direct <= 1 ? direct * 100 : direct; const p = num(pick(o, patuhNames || [])); const t = num(pick(o, totalNames || [])); return t > 0 ? (p / t) * 100 : null; }
+    function cellValue(cell) { return cell ? (cell.f ?? cell.v ?? '') : ''; }
     function parseGviz(text) { const m = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/); if (!m) throw new Error('Respons GViz tidak dikenali'); const j = JSON.parse(m[1]); if (j.status === 'error') throw new Error('Google Sheets error'); return j.table; }
+    function parseDate(value) {
+      const text = String(value ?? '').trim();
+      if (!text) return '';
+      let m = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+      m = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+      if (m) return m[3] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0');
+      return '';
+    }
+    function monthNumber(value) {
+      const text = String(value ?? '').trim().toLowerCase();
+      if (/^\d{1,2}$/.test(text)) return String(Number(text)).padStart(2, '0');
+      const index = MONTH_NAMES.findIndex(m => m.toLowerCase() === text);
+      return index >= 0 ? String(index + 1).padStart(2, '0') : '';
+    }
+    function rowDate(row, key) {
+      const names = key === 'mdro'
+        ? ['tgl_masuk','tanggal masuk','admit_date','tanggal','date','timestamp']
+        : ['tanggal','date','tgl_observasi','tanggal observasi','timestamp'];
+      return parseDate(pick(row, names));
+    }
+    function rowMatchesPeriod(row, key) {
+      if (period.month === 'ALL' && period.year === 'ALL') return true;
+      const date = rowDate(row, key);
+      const month = date ? date.slice(5, 7) : monthNumber(pick(row, ['bulan','month']));
+      const year = date ? date.slice(0, 4) : String(pick(row, ['tahun','year']) || '').slice(0, 4);
+      return (period.month === 'ALL' || month === period.month) && (period.year === 'ALL' || year === period.year);
+    }
+    function getRows(key, payload) {
+      const local = readLocal(SOURCES[key].local);
+      return Array.isArray(payload?.data) ? payload.data : (Array.isArray(payload?.rows) ? payload.rows : (Array.isArray(local) ? local : []));
+    }
+    function buildMonthly(rows) {
+      const grouped = {};
+      rows.forEach(row => {
+        const date = rowDate(row, 'bundles');
+        const label = String(pick(row, ['bulan','month']) || (date ? MONTH_NAMES[Number(date.slice(5, 7)) - 1] : '')).trim();
+        if (!label) return;
+        if (!grouped[label]) grouped[label] = { label, ya:0, tidak:0 };
+        grouped[label].ya += num(pick(row, ['ya','patuh','itemPatuh']));
+        grouped[label].tidak += num(pick(row, ['tidak','tidak patuh','itemTidak']));
+      });
+      return MONTH_NAMES.filter(m => grouped[m]).map(m => { const r = grouped[m]; const dinilai = r.ya + r.tidak; return { label:r.label, pct:dinilai ? r.ya / dinilai * 100 : 0 }; });
+    }
     async function fetchJson(url) { if (!url) return null; const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache:'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); const text = await r.text(); try { return JSON.parse(text); } catch (_) { return null; } }
-    async function fetchBundles() { const [raw, rekap] = await Promise.all([fetch(BUNDLE_GVIZ + 'DATA_NORMALISASI&_=' + Date.now()).then(r=>r.text()).then(parseGviz), fetch(BUNDLE_GVIZ + 'REKAP_ANALISIS&_=' + Date.now()).then(r=>r.text()).then(parseGviz)]); const rows=(raw.rows||[]).length; let total=0, ya=0, dinilai=0; (rekap.rows||[]).forEach(r=>{const c=r.c||[]; if(c[8]?.v){ total+=num(c[9]?.v); ya+=num(c[10]?.v); dinilai+=num(c[13]?.v); }}); return { count:rows || total, pct:dinilai?ya/dinilai*100:null, monthly:(rekap.rows||[]).map(r=>{const c=r.c||[];return {label:String(c[0]?.f??c[0]?.v??''),pct:num(String(c[6]?.f??c[6]?.v??''))};}).filter(x=>x.label&&x.label!=='Bulan') }; }
-    function summarize(key, payload) { const local=readLocal(SOURCES[key].local); const rows=Array.isArray(payload?.data)?payload.data:(Array.isArray(payload?.rows)?payload.rows:(Array.isArray(local)?local:[])); if(key==='bundles') return payload || {count:0,pct:null}; if(!rows.length) return {count:0,pct:null}; if(key==='surveilans') return {count:rows.length,pct:null}; if(key==='hh') return {count:rows.length,pct:pctFrom(rows.reduce((a,r)=>({opportunities:num(a.opportunities)+num(pick(r,['opportunities','opp','total'])),compliant:num(a.compliant)+num(pick(r,['compliant','patuh','itemPatuh']))}),{}),['compliant'],['opportunities'],['pct','compliancePct','kepatuhan'])}; if(key==='apd') { const p=rows.reduce((a,r)=>a+num(pick(r,['itemPatuh','patuh','Item Patuh'])),0); const t=rows.reduce((a,r)=>a+num(pick(r,['totalDinilai','total','Total Item Dinilai'])),0); return {count:rows.length,pct:t?p/t*100:null}; } if(key==='mdro') { const vals=rows.map(r=>num(pick(r,['bundle','bundlePct','kepatuhan_bundle','kepatuhan bundle kontak (%)']))).filter(Boolean); return {count:rows.length,pct:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null}; } return {count:rows.length,pct:null}; }
-    async function load() { const results={}; await Promise.all(Object.keys(SOURCES).map(async key=>{ try { results[key]=summarize(key,key==='bundles'?await fetchBundles():await fetchJson(SOURCES[key].url)); } catch (_) { results[key]=summarize(key,null); } })); render(results); }
-    function render(data) { const keys=Object.keys(SOURCES); const connected=keys.filter(k=>data[k].count>0).length; const records=keys.reduce((s,k)=>s+data[k].count,0); const pctRows=keys.filter(k=>data[k].pct!==null); const avg=pctRows.length?pctRows.reduce((s,k)=>s+data[k].pct,0)/pctRows.length:null; const attention=pctRows.filter(k=>data[k].pct<85).length; document.getElementById('kpiModules').textContent=connected+'/'+keys.length; document.getElementById('kpiRecords').textContent=records.toLocaleString('id-ID'); document.getElementById('kpiCompliance').textContent=avg===null?'-':avg.toFixed(1)+'%'; document.getElementById('kpiAttention').textContent=attention; document.getElementById('statusDot').className='dot ok'; document.getElementById('statusText').textContent='Ringkasan dashboard diperbarui'; document.getElementById('updatedText').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WIB'; renderCharts(data); document.getElementById('moduleCards').innerHTML=keys.map(k=>{const s=SOURCES[k],d=data[k];return '<article class="module" style="border-top-color:'+s.color+'"><div class="module-head"><h3>'+s.label+'</h3><span class="module-icon">'+s.icon+'</span></div><div class="module-value">'+(d.pct===null?'—':d.pct.toFixed(1)+'%')+'</div><div class="module-note">'+d.count.toLocaleString('id-ID')+' data tersedia'+(d.pct===null?' • indikator insiden / belum ada persentase':' • target 85%')+'</div><a class="module-link" href="'+s.href+'">Buka modul →</a></article>';}).join(''); }
+    async function fetchBundles() {
+      const [raw, rekap] = await Promise.all([
+        fetch(BUNDLE_GVIZ + 'DATA_NORMALISASI&_=' + Date.now()).then(r=>r.text()).then(parseGviz),
+        fetch(BUNDLE_GVIZ + 'REKAP_ANALISIS&_=' + Date.now()).then(r=>r.text()).then(parseGviz)
+      ]);
+      const rows = (raw.rows || []).map(r => {
+        const c = r.c || [];
+        return { tanggal:String(cellValue(c[0])).trim(), bulan:String(cellValue(c[1])).trim(), bundle:String(cellValue(c[4])).trim(), ya:num(cellValue(c[8])), tidak:num(cellValue(c[9])), tdd:num(cellValue(c[10])), dinilai:num(cellValue(c[11])) };
+      }).filter(r => r.tanggal || r.bundle);
+      const monthlyFallback = (rekap.rows || []).map(r => { const c=r.c||[]; return { label:String(cellValue(c[0])).trim(), pct:num(cellValue(c[6])) }; }).filter(x => x.label && x.label.toLowerCase() !== 'bulan');
+      return { rows, monthly:monthlyFallback };
+    }
+    function summarize(key, payload) {
+      const rows = getRows(key, payload);
+      const filtered = rows.filter(row => rowMatchesPeriod(row, key));
+      if (!filtered.length) return { count:0, pct:null, monthly:key === 'bundles' ? [] : undefined };
+      if (key === 'bundles') {
+        const ya = filtered.reduce((s,r) => s + num(pick(r,['ya','patuh','itemPatuh'])), 0);
+        const tidak = filtered.reduce((s,r) => s + num(pick(r,['tidak','tidak patuh','itemTidak'])), 0);
+        return { count:filtered.length, pct:(ya + tidak) ? ya / (ya + tidak) * 100 : null, monthly:buildMonthly(filtered) };
+      }
+      if (key === 'surveilans') return { count:filtered.length, pct:null };
+      if (key === 'hh') return { count:filtered.length, pct:pctFrom(filtered.reduce((a,r)=>({ opportunities:num(a.opportunities)+num(pick(r,['opportunities','opp','total'])), compliant:num(a.compliant)+num(pick(r,['compliant','patuh','itemPatuh'])) }),{}),['compliant'],['opportunities'],['pct','compliancePct','kepatuhan']) };
+      if (key === 'apd') { const p=filtered.reduce((a,r)=>a+num(pick(r,['itemPatuh','patuh','Item Patuh'])),0); const t=filtered.reduce((a,r)=>a+num(pick(r,['totalDinilai','total','Total Item Dinilai'])),0); return { count:filtered.length, pct:t?p/t*100:null }; }
+      if (key === 'mdro') { const vals=filtered.map(r=>num(pick(r,['bundle','bundlePct','kepatuhan_bundle','kepatuhan bundle kontak (%)']))).filter(Boolean); return { count:filtered.length, pct:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null }; }
+      return { count:filtered.length, pct:null };
+    }
+    function populateYears() {
+      const select = document.getElementById('dashboardYear');
+      const current = select.value;
+      const years = new Set();
+      Object.keys(SOURCES).forEach(key => getRows(key, rawPayloads[key]).forEach(row => { const date=rowDate(row,key); const year=date ? date.slice(0,4) : String(pick(row,['tahun','year']) || '').slice(0,4); if (/^\d{4}$/.test(year)) years.add(year); }));
+      years.add(String(new Date().getFullYear()));
+      select.innerHTML = '<option value="ALL">Semua Tahun</option>' + Array.from(years).sort().reverse().map(y => '<option value="'+y+'">'+y+'</option>').join('');
+      if (Array.from(years).includes(current)) select.value = current;
+    }
+    function renderCurrent() { const results={}; Object.keys(SOURCES).forEach(key => { results[key]=summarize(key,rawPayloads[key]); }); render(results); }
+    async function load() {
+      document.getElementById('statusText').textContent = 'Mengambil ringkasan data...';
+      const fetched={};
+      await Promise.all(Object.keys(SOURCES).map(async key => { try { fetched[key]=key==='bundles' ? await fetchBundles() : await fetchJson(SOURCES[key].url); } catch (_) { fetched[key]=null; } }));
+      rawPayloads=fetched;
+      populateYears();
+      renderCurrent();
+    }
+    function render(data) {
+      const keys=Object.keys(SOURCES);
+      const connected=keys.filter(k=>data[k].count>0).length;
+      const records=keys.reduce((s,k)=>s+data[k].count,0);
+      const pctRows=keys.filter(k=>data[k].pct!==null);
+      const avg=pctRows.length?pctRows.reduce((s,k)=>s+data[k].pct,0)/pctRows.length:null;
+      const attention=pctRows.filter(k=>data[k].pct<85).length;
+      document.getElementById('kpiModules').textContent=connected+'/'+keys.length;
+      document.getElementById('kpiRecords').textContent=records.toLocaleString('id-ID');
+      document.getElementById('kpiCompliance').textContent=avg===null?'-':avg.toFixed(1)+'%';
+      document.getElementById('kpiAttention').textContent=attention;
+      document.getElementById('statusDot').className='dot ok';
+      document.getElementById('statusText').textContent='Ringkasan dashboard diperbarui';
+      document.getElementById('updatedText').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WIB';
+      const monthLabel=period.month==='ALL'?'Semua Bulan':MONTH_NAMES[Number(period.month)-1];
+      const periodLabel=monthLabel+(period.year==='ALL'?'':' '+period.year);
+      document.getElementById('periodNote').textContent='Periode aktif: '+periodLabel;
+      renderCharts(data);
+      document.getElementById('moduleCards').innerHTML=keys.map(k=>{const s=SOURCES[k],d=data[k];return '<article class="module" style="border-top-color:'+s.color+'"><div class="module-head"><h3>'+s.label+'</h3><span class="module-icon">'+s.icon+'</span></div><div class="module-value">'+(d.pct===null?'—':d.pct.toFixed(1)+'%')+'</div><div class="module-note">'+d.count.toLocaleString('id-ID')+' data tersedia'+(d.pct===null?' • indikator insiden / belum ada persentase':' • target 85%')+'</div></article>';}).join('');
+    }
     function renderCharts(data) { const pctKeys=['hh','apd','mdro','bundles'].filter(k=>data[k].pct!==null); const labels=pctKeys.map(k=>SOURCES[k].label); if(charts.comp)charts.comp.destroy(); charts.comp=new Chart(document.getElementById('complianceChart'),{type:'bar',data:{labels,datasets:[{label:'Kepatuhan (%)',data:pctKeys.map(k=>Number(data[k].pct.toFixed(1))),backgroundColor:pctKeys.map(k=>data[k].pct>=85?'#007f86':'#f7941d'),borderRadius:7}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}},plugins:{legend:{display:false}}}}); const keys=Object.keys(SOURCES); if(charts.volume)charts.volume.destroy(); charts.volume=new Chart(document.getElementById('volumeChart'),{type:'doughnut',data:{labels:keys.map(k=>SOURCES[k].label),datasets:[{data:keys.map(k=>data[k].count),backgroundColor:keys.map(k=>SOURCES[k].color),borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}}}}); const m=data.bundles.monthly||[]; if(charts.trend)charts.trend.destroy(); charts.trend=new Chart(document.getElementById('bundleTrendChart'),{type:'line',data:{labels:m.map(x=>x.label),datasets:[{label:'Kepatuhan Bundles (%)',data:m.map(x=>x.pct),borderColor:'#007f86',backgroundColor:'rgba(0,127,134,.12)',fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}}); }
+    document.getElementById('dashboardMonth').addEventListener('change', e => { period.month=e.target.value; renderCurrent(); });
+    document.getElementById('dashboardYear').addEventListener('change', e => { period.year=e.target.value; renderCurrent(); });
+    document.getElementById('btnClearPeriod').addEventListener('click', () => { period={month:'ALL',year:'ALL'}; document.getElementById('dashboardMonth').value='ALL'; document.getElementById('dashboardYear').value='ALL'; renderCurrent(); });
     document.getElementById('btnRefresh').addEventListener('click', load); load();
   </script>
 </body>

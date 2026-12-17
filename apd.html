@@ -7,24 +7,24 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-page: #f1f5f9;
+      --bg-page: #f5fafb;
       --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --text-light: #64748b;
-      --emerald-950: #022c22;
-      --emerald-900: #064e3b;
-      --emerald-800: #065f46;
-      --emerald-700: #047857;
-      --emerald-600: #059669;
-      --emerald-100: #d1fae5;
-      --emerald-50: #ecfdf5;
-      --teal-800: #115e59;
-      --amber-100: #fef3c7;
-      --amber-800: #92400e;
+      --bg-subtle: #eefafa;
+      --border: #d6e8e9;
+      --border-strong: #b9d7da;
+      --text-main: #16464c;
+      --text-muted: #4c6b70;
+      --text-light: #6d8589;
+      --emerald-950: #004d55;
+      --emerald-900: #00727d;
+      --emerald-800: #007f86;
+      --emerald-700: #08a7ad;
+      --emerald-600: #00a0a8;
+      --emerald-100: #d7f5f5;
+      --emerald-50: #eafafa;
+      --teal-800: #008f96;
+      --amber-100: #fff0d9;
+      --amber-800: #a35300;
       --rose-100: #ffe4e6;
       --rose-700: #be123c;
       --radius-lg: 16px;
@@ -61,15 +61,15 @@
 
     .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
     .pill-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
-    .pill-ppi { background: rgba(16, 185, 129, 0.28); color: #d1fae5; border: 1px solid rgba(110, 231, 183, 0.35); text-transform: uppercase; user-select: none; cursor: pointer; }
-    .pill-sync-ok { background: rgba(52, 211, 153, 0.22); color: #ecfdf5; border: 1px solid rgba(167, 243, 208, 0.4); }
+    .pill-ppi { background: rgba(8, 167, 173, 0.28); color: #e4ffff; border: 1px solid rgba(184, 247, 248, 0.45); text-transform: uppercase; user-select: none; cursor: pointer; }
+    .pill-sync-ok { background: rgba(8, 167, 173, 0.22); color: #e4ffff; border: 1px solid rgba(184, 247, 248, 0.4); }
     .pill-sync-busy { background: rgba(56, 189, 248, 0.25); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.45); }
     .pill-sync-warn { background: rgba(251, 191, 36, 0.25); color: #fef3c7; border: 1px solid rgba(253, 224, 71, 0.45); }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; display: inline-block; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8f7f8; display: inline-block; }
 
     .app-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
     @media (min-width: 640px) { .app-title { font-size: 1.45rem; } }
-    .app-subtitle { font-size: 0.8rem; color: #d1fae5; margin-top: 4px; }
+    .app-subtitle { font-size: 0.8rem; color: #e4ffff; margin-top: 4px; }
 
     .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .btn {
@@ -77,10 +77,10 @@
       padding: 8px 13px; border-radius: 10px; font-size: 12px; font-weight: 700;
       cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; white-space: nowrap;
     }
-    .btn-sync { background: #34d399; color: #022c22; }
-    .btn-sync:hover { background: #6ee7b7; }
+    .btn-sync { background: #f7941d; color: #ffffff; }
+    .btn-sync:hover { background: #ffab3d; }
     .btn-queue { background: #fbbf24; color: #1e293b; }
-    .btn-admin-on { background: #fbbf24; color: #0f172a; border-color: #f59e0b; }
+    .btn-admin-on { background: #f7941d; color: #ffffff; border-color: #ffab3d; }
     .btn-glass { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
     .btn-glass:hover { background: rgba(255, 255, 255, 0.22); }
     .btn-white { background: #ffffff; color: var(--emerald-900); }
@@ -96,7 +96,7 @@
     .tab-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .tab-btn {
       padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
-      border: none; cursor: pointer; background: transparent; color: #d1fae5; transition: all 0.15s ease;
+      border: none; cursor: pointer; background: transparent; color: #e4ffff; transition: all 0.15s ease;
     }
     .tab-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
     .tab-btn.active { background: #ffffff; color: var(--emerald-900); box-shadow: var(--shadow-sm); }
@@ -107,7 +107,7 @@
       background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 10px; padding: 5px 10px; font-size: 12px;
     }
-    .filter-box span { color: #a7f3d0; font-weight: 600; }
+    .filter-box span { color: #b8f7f8; font-weight: 600; }
     .filter-box select { background: transparent; color: #ffffff; font-weight: 700; font-size: 12px; border: none; outline: none; cursor: pointer; max-width: 190px; }
     .filter-box select option { color: var(--text-main); background: #ffffff; }
 
@@ -156,7 +156,7 @@
     .sticky-head thead th { position: sticky; top: 0; z-index: 5; }
     tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tbody tr:hover { background: #f8fafc; }
-    .row-total td { background: #ecfdf5; font-weight: 800; border-top: 2px solid #a7f3d0; }
+    .row-total td { background: #eafafa; font-weight: 800; border-top: 2px solid #9bdfe1; }
 
     .text-right { text-align: right; }
     .text-center { text-align: center; }
@@ -184,7 +184,7 @@
       border: 1px solid var(--border-strong); background: #ffffff; cursor: pointer; user-select: none;
     }
     .apd-radio-pill input { display: none; }
-    .apd-radio-pill.sel-patuh { background: #d1fae5; color: #065f46; border-color: #10b981; }
+    .apd-radio-pill.sel-patuh { background: #d7f5f5; color: #00727d; border-color: #08a7ad; }
     .apd-radio-pill.sel-tidak { background: #ffe4e6; color: #be123c; border-color: #f43f5e; }
     .apd-radio-pill.sel-na { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
 
@@ -215,7 +215,7 @@
 <body>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
-    <span style="width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+    <span style="width:9px;height:9px;border-radius:50%;background:#f7941d;display:inline-block;"></span>
     <span id="toast-msg">Data berhasil disimpan</span>
   </div>
 
@@ -261,7 +261,7 @@
       <div class="header-top">
         <div class="brand-group">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="26" height="26" fill="none" stroke="#a7f3d0" stroke-width="2" viewBox="0 0 24 24">
+            <svg width="26" height="26" fill="none" stroke="#b8f7f8" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
           </div>
@@ -272,7 +272,7 @@
                 <span id="gas-status-dot" class="status-dot" style="background:#6ee7b7;"></span>
                 <span id="gas-status-text">Terhubung ke Google Sheets APD</span>
               </span>
-              <span id="last-sync-text" style="font-size:11px;color:#a7f3d0;"></span>
+              <span id="last-sync-text" style="font-size:11px;color:#b8f7f8;"></span>
             </div>
             <h1 class="app-title">DASHBOARD KEPATUHAN PENGGUNAAN APD — RSD GUNUNG JATI</h1>
             <p class="app-subtitle">
@@ -531,7 +531,7 @@
         <div class="card-header-emerald">
           <div>
             <div style="font-size:16px;font-weight:800;">Formulir Observasi Kepatuhan Penggunaan APD</div>
-            <div style="font-size:12px;color:#d1fae5;margin-top:2px;">Selaras dengan kolom sheet Data Olahan APD &amp; Google Form Komite PPI RSD Gunung Jati</div>
+            <div style="font-size:12px;color:#e4ffff;margin-top:2px;">Selaras dengan kolom sheet Data Olahan APD &amp; Google Form Komite PPI RSD Gunung Jati</div>
           </div>
           <span id="live-score-pill" class="pill-badge" style="background:rgba(255,255,255,0.2);color:#fff;">Skor Live: 0/0 (0.0%)</span>
         </div>
@@ -936,7 +936,7 @@
         } else {
           var st = c.tidak === 0 ? 'PATUH PENUH (100%)' : 'TIDAK PATUH (' + c.tidak + ' item terlewat)';
           sumEl.textContent = 'Item Patuh: ' + c.patuh + ' | Tidak Patuh: ' + c.tidak + ' | Dinilai: ' + c.total + ' — Status: ' + st;
-          sumEl.style.color = c.tidak === 0 ? '#047857' : '#be123c';
+          sumEl.style.color = c.tidak === 0 ? '#007f86' : '#f7941d';
         }
       }
 
@@ -1180,7 +1180,7 @@
         document.getElementById('kpi-compliance-pct').textContent = fmtPct(itemCompliancePct);
         var bar = document.getElementById('kpi-compliance-bar');
         bar.style.width = Math.min(itemCompliancePct, 100) + '%';
-        bar.style.background = totalAudits === 0 ? '#cbd5e1' : (itemCompliancePct >= TARGET_APD ? '#059669' : '#be123c');
+        bar.style.background = totalAudits === 0 ? '#cbd5e1' : (itemCompliancePct >= TARGET_APD ? '#007f86' : '#f7941d');
 
         var tBadge = document.getElementById('kpi-target-badge');
         if (totalAudits === 0) {
@@ -1295,7 +1295,7 @@
               datasets: [{
                 label: 'Kepatuhan APD (%)',
                 data: trStats.map(function (s) { return Number(s.pct.toFixed(1)); }),
-                backgroundColor: trStats.map(function (s) { return s.pct >= 85 ? '#059669' : '#be123c'; }),
+                backgroundColor: trStats.map(function (s) { return s.pct >= 85 ? '#007f86' : '#f7941d'; }),
                 borderRadius: 6
               }]
             },
@@ -1361,7 +1361,7 @@
               {
                 type: 'bar', label: 'Kepatuhan APD (%)',
                 data: rows.map(function (r) { return Number(r.pct.toFixed(1)); }),
-                backgroundColor: rows.map(function (r) { return r.d === 0 ? '#cbd5e1' : (r.pct >= 85 ? '#059669' : '#f59e0b'); }),
+                backgroundColor: rows.map(function (r) { return r.d === 0 ? '#cbd5e1' : (r.pct >= 85 ? '#007f86' : '#f7941d'); }),
                 borderRadius: 5
               }
             ]
@@ -1479,7 +1479,7 @@
                   {
                     type: 'line', label: 'Kepatuhan Item APD (%)',
                     data: stats.map(function (s) { return s.pct !== null ? Number(s.pct.toFixed(1)) : null; }),
-                    borderColor: '#059669', backgroundColor: '#059669', borderWidth: 3, tension: 0.25, spanGaps: true, yAxisID: 'y'
+                    borderColor: '#007f86', backgroundColor: '#007f86', borderWidth: 3, tension: 0.25, spanGaps: true, yAxisID: 'y'
                   },
                   {
                     type: 'bar', label: 'Jumlah Sesi Audit',
