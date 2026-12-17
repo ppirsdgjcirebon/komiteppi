@@ -507,6 +507,12 @@
       <div class="btn-group">
         <button id="btnSync" class="btn btn-primary admin-only" type="button">↻ Sinkronkan Sekarang</button>
         <button id="btnSetUrl" class="btn admin-only" type="button">Atur URL</button>
+        <button id="btnExportCsv" class="btn admin-only" type="button">Export CSV</button>
+        <button id="btnBackupJson" class="btn admin-only" type="button">Backup JSON</button>
+        <label class="btn admin-only" style="cursor:pointer;">
+          Restore JSON
+          <input id="inputRestoreJson" type="file" accept=".json" hidden />
+        </label>
         <button id="btnPrint" class="btn btn-white admin-only" type="button">Cetak</button>
       </div>
       <div class="btn-group">
@@ -1075,6 +1081,69 @@
       return Number(v || 0).toFixed(1) + '%';
     }
 
+    function downloadText(filename, text, type) {
+      const blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(value) {
+      return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+    }
+
+    function exportCSV() {
+      if (!isAdmin) return showToast('Export CSV hanya tersedia untuk Admin.');
+      const rows = normRows || [];
+      const headers = ['Tanggal', 'Bulan', 'Triwulan', 'Unit', 'Jenis Bundles', 'Nama Pasien', 'No. RM', 'Diagnosa', 'YA', 'TIDAK', 'TDD', 'Dinilai', 'Kepatuhan', 'Status Data'];
+      const lines = [headers.map(csvCell).join(',')];
+      rows.forEach(r => lines.push([
+        r.tanggal, r.bulan, r.triwulan, r.unit, r.bundle, r.pasien, r.rm,
+        r.diagnosa, r.ya, r.tidak, r.tdd, r.dinilai, fmtPct(r.kepatuhan), r.statusData
+      ].map(csvCell).join(',')));
+      downloadText('bundles_hais_rsdgj_' + new Date().toISOString().slice(0, 10) + '.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+      showToast('Export CSV Bundles HAIs berhasil.');
+    }
+
+    function backupJSON() {
+      if (!isAdmin) return showToast('Backup JSON hanya tersedia untuk Admin.');
+      downloadText(
+        'backup_bundles_hais_rsdgj_' + new Date().toISOString().slice(0, 10) + '.json',
+        JSON.stringify({ exportedAt: new Date().toISOString(), localInputRows: localInputRows }, null, 2),
+        'application/json'
+      );
+      showToast('Backup JSON Bundles HAIs berhasil.');
+    }
+
+    function restoreJSON(e) {
+      if (!isAdmin) return showToast('Restore JSON hanya tersedia untuk Admin.');
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const rows = Array.isArray(parsed.localInputRows) ? parsed.localInputRows : parsed.rows;
+          if (!Array.isArray(rows)) throw new Error('Format tidak sesuai');
+          localInputRows = rows.map(r => ({ ...r, isLocal: true, localId: r.localId || Date.now() + Math.random() }));
+          saveLocalInputs();
+          rebuildCombinedNorm();
+          populateFilters();
+          renderAll();
+          showToast('Backup JSON berhasil dipulihkan.');
+        } catch (_) {
+          showToast('Format file JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
     async function fetchSheet(sheetName) {
       const url = GVIZ_BASE + encodeURIComponent(sheetName) + '&_=' + Date.now();
       const res = await fetch(url);
@@ -1565,6 +1634,9 @@
     document.getElementById('btnSetUrl').addEventListener('click', openUrlModal);
     document.getElementById('btnCancelUrl').addEventListener('click', closeUrlModal);
     document.getElementById('btnSaveUrl').addEventListener('click', saveScriptUrl);
+    document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
+    document.getElementById('btnBackupJson').addEventListener('click', backupJSON);
+    document.getElementById('inputRestoreJson').addEventListener('change', restoreJSON);
 
     // Secret 3-click on KOMITE PPI badge also opens Admin Modal
     let badgeClicks = 0, badgeTimer = null;

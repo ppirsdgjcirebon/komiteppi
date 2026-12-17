@@ -198,6 +198,7 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     .hidden { display: none !important; }
+    .admin-locked-hidden { display: none !important; }
     .app-footer { background: #ffffff; border-top: 1px solid var(--border); padding: 16px; text-align: center; font-size: 12px; color: var(--text-light); }
 
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -964,6 +965,47 @@
       var isAdminUnlocked = false;
       var secretClicks = 0;
       var chartDaily = null, chartPlebitis = null, chartRates = null, chartTopUnits = null;
+
+      var ADMIN_CONTROL_IDS = [
+        'btn-import-excel', 'btn-import-banner', 'btn-import-excel-2',
+        'btn-config-gas', 'btn-sync-now', 'btn-retry-queue',
+        'btn-export-rekap-csv', 'btn-export-csv', 'btn-export-json', 'btn-print'
+      ];
+
+      function syncAdminControls() {
+        var admin = !!isAdminUnlocked;
+        ADMIN_CONTROL_IDS.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.classList.add('admin-only-control');
+          el.classList.toggle('admin-locked-hidden', !admin);
+        });
+        ['import-json-input'].forEach(function (id) {
+          var input = document.getElementById(id);
+          var label = input && input.closest('label');
+          if (label) {
+            label.classList.add('admin-only-control');
+            label.classList.toggle('admin-locked-hidden', !admin);
+          }
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest && e.target.closest('.admin-only-control');
+        if (el && !isAdminUnlocked) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showToast('Fitur ini hanya tersedia untuk Admin.');
+        }
+      }, true);
+      document.addEventListener('change', function (e) {
+        var el = e.target.closest && e.target.closest('.admin-only-control');
+        if (el && !isAdminUnlocked) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showToast('Fitur ini hanya tersedia untuk Admin.');
+        }
+      }, true);
 
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -1972,6 +2014,7 @@
         e.preventDefault();
         if (document.getElementById('admin-pin-input').value.trim() === ADMIN_PIN) {
           isAdminUnlocked = true;
+          syncAdminControls();
           document.getElementById('admin-pin-modal').classList.add('hidden');
           document.getElementById('btn-admin-lock').classList.remove('hidden');
           document.getElementById('th-aksi-admin').classList.remove('hidden');
@@ -1984,6 +2027,7 @@
       });
       document.getElementById('btn-admin-lock').addEventListener('click', function () {
         isAdminUnlocked = false;
+        syncAdminControls();
         document.getElementById('btn-admin-lock').classList.add('hidden');
         document.getElementById('th-aksi-admin').classList.add('hidden');
         document.getElementById('btn-clear-all-admin').classList.add('hidden');
@@ -2000,6 +2044,7 @@
       });
 
       // Init
+      syncAdminControls();
       populateUnitDropdowns();
       document.getElementById('inp-date').value = new Date().toISOString().slice(0, 10);
       updateGasBadge(gasSurvUrl ? 'connecting' : 'warn', gasSurvUrl ? 'Menyinkronkan Google Sheets...' : 'Mode Lokal / Import Excel');

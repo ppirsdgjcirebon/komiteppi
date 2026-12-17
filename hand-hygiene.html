@@ -890,6 +890,9 @@
     .hidden {
       display: none !important;
     }
+      .admin-locked-hidden {
+        display: none !important;
+      }
 
     /* Footer */
     .app-footer {
@@ -1726,6 +1729,44 @@
       var secretTapCount = 0;
       var secretTapTimer = null;
 
+      var ADMIN_CONTROL_IDS = [
+        'btn-sync-now', 'btn-sync-banner', 'btn-offline-queue',
+        'btn-export-csv', 'btn-backup-json', 'btn-print'
+      ];
+
+      function syncAdminControls() {
+        var admin = !!isAdminMode;
+        ADMIN_CONTROL_IDS.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.classList.add('admin-only-control');
+          el.classList.toggle('admin-locked-hidden', !admin);
+        });
+        var restoreInput = document.getElementById('input-restore-json');
+        var restoreLabel = restoreInput && restoreInput.closest('label');
+        if (restoreLabel) {
+          restoreLabel.classList.add('admin-only-control');
+          restoreLabel.classList.toggle('admin-locked-hidden', !admin);
+        }
+      }
+
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest && e.target.closest('.admin-only-control');
+        if (el && !isAdminMode) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showToast('Fitur ini hanya tersedia untuk Admin.');
+        }
+      }, true);
+      document.addEventListener('change', function (e) {
+        var el = e.target.closest && e.target.closest('.admin-only-control');
+        if (el && !isAdminMode) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showToast('Fitur ini hanya tersedia untuk Admin.');
+        }
+      }, true);
+
       var customUnits = safeReadStorage('rsdgj_hh_custom_units_v2', []);
       var observations = safeReadStorage('rsdgj_hh_observations_v2', []).filter(function (o) {
         return o && !o.isSim && String(o.id || '').indexOf('sim-') !== 0;
@@ -1771,6 +1812,7 @@
       }
 
       function updateAdminUI() {
+        syncAdminControls();
         var lockBtn = document.getElementById('btn-admin-lock');
         var thAction = document.getElementById('th-log-action');
         var logCard = document.getElementById('admin-log-card');

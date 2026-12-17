@@ -188,6 +188,7 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     .hidden { display: none !important; }
+    .admin-locked-hidden { display: none !important; }
     .app-footer { background: #ffffff; border-top: 1px solid var(--border); padding: 16px; text-align: center; font-size: 12px; color: var(--text-light); }
 
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -790,6 +791,44 @@
       var isAdminMode = false;
       var secretTapCount = 0;
       var secretTapTimer = null;
+
+      var ADMIN_CONTROL_IDS = [
+        'btn-sync-now', 'btn-sync-banner', 'btn-offline-queue',
+        'btn-export-csv', 'btn-backup-json', 'btn-print'
+      ];
+
+      function syncAdminControls() {
+        var admin = !!isAdminMode;
+        ADMIN_CONTROL_IDS.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.classList.add('admin-only-control');
+          el.classList.toggle('admin-locked-hidden', !admin);
+        });
+        var restoreInput = document.getElementById('input-restore-json');
+        var restoreLabel = restoreInput && restoreInput.closest('label');
+        if (restoreLabel) {
+          restoreLabel.classList.add('admin-only-control');
+          restoreLabel.classList.toggle('admin-locked-hidden', !admin);
+        }
+      }
+
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest && e.target.closest('.admin-only-control');
+        if (el && !isAdminMode) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showToast('Fitur ini hanya tersedia untuk Admin.');
+        }
+      }, true);
+      document.addEventListener('change', function (e) {
+        var el = e.target.closest && e.target.closest('.admin-only-control');
+        if (el && !isAdminMode) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showToast('Fitur ini hanya tersedia untuk Admin.');
+        }
+      }, true);
 
       var customUnits = safeRead('rsdgj_mdro_custom_units_v2', []);
       var mdroCases = safeRead('rsdgj_mdro_cases_v2', []);
@@ -1539,6 +1578,7 @@
           e.preventDefault();
           if (document.getElementById('admin-pin-input').value.trim() === ADMIN_PIN) {
             isAdminMode = true;
+            syncAdminControls();
             document.getElementById('admin-pin-modal').classList.add('hidden');
             document.getElementById('btn-admin-lock').classList.remove('hidden');
             document.getElementById('th-log-action').classList.remove('hidden');
@@ -1551,6 +1591,7 @@
 
         document.getElementById('btn-admin-lock').addEventListener('click', function () {
           isAdminMode = false;
+          syncAdminControls();
           document.getElementById('btn-admin-lock').classList.add('hidden');
           document.getElementById('th-log-action').classList.add('hidden');
           renderLogTable();
@@ -1568,6 +1609,7 @@
           showToast('Data dihapus dari daftar');
         });
 
+        syncAdminControls();
         document.getElementById('btn-sync-now').addEventListener('click', function () { pullFromGas(true); });
         document.getElementById('btn-sync-banner').addEventListener('click', function () { pullFromGas(true); });
         document.getElementById('btn-goto-input-banner').addEventListener('click', function () { switchTab('tab-input'); });
