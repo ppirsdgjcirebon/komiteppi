@@ -89,7 +89,10 @@
         </select>
       </label>
       <label>Tahun
-        <select id="dashboardYear"><option value="ALL">Semua Tahun</option></select>
+        <select id="dashboardYear">
+          <option value="ALL">Semua Tahun</option>
+          <option value="2026">2026</option>
+        </select>
       </label>
       <button id="btnClearPeriod" type="button">Tampilkan Semua</button>
       <span id="periodNote" class="period-note">Ringkasan seluruh periode</span>
@@ -211,8 +214,10 @@
       const current = select.value;
       const years = new Set();
       Object.keys(SOURCES).forEach(key => getRows(key, rawPayloads[key]).forEach(row => { const date=rowDate(row,key); const year=date ? date.slice(0,4) : String(pick(row,['tahun','year']) || '').slice(0,4); if (/^\d{4}$/.test(year)) years.add(year); }));
-      years.add(String(new Date().getFullYear()));
-      select.innerHTML = '<option value="ALL">Semua Tahun</option>' + Array.from(years).sort().reverse().map(y => '<option value="'+y+'">'+y+'</option>').join('');
+      const firstYear = 2026;
+      const lastYear = Math.max(firstYear + 5, new Date().getFullYear() + 5);
+      for (let year = firstYear; year <= lastYear; year++) years.add(String(year));
+      select.innerHTML = '<option value="ALL">Semua Tahun</option>' + Array.from(years).sort().map(y => '<option value="'+y+'">'+y+'</option>').join('');
       if (Array.from(years).includes(current)) select.value = current;
     }
     function renderCurrent() { const results={}; Object.keys(SOURCES).forEach(key => { results[key]=summarize(key,rawPayloads[key]); }); render(results); }
