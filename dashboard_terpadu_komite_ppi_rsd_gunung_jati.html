@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Terpadu Komite PPI — RSD Gunung Jati Kota Cirebon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          },
+          colors: {
+            ppi: {
+              950: '#022c22',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+              600: '#059669',
+              100: '#d1fae5',
+              50: '#ecfdf5'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .sidebar-transition {
+      transition: transform 0.25s ease-in-out;
+    }
+    .chart-box {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+    .chart-box-lg {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .table-scroll-x {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-scroll-y {
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    .sticky-th thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    /* Toast notifikasi */
+    #toast-banner {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      #sidebar-drawer, #sidebar-overlay {
+        display: none !important;
+      }
+      main {
+        padding: 0 !important;
+      }
+      body {
+        background-color: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Banner Notifikasi Toast -->
+  <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 flex items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-semibold">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-text">Perubahan tersimpan</span>
+  </div>
+
+  <!-- Overlay Sidebar Mobile/Tablet -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-slate-950/55 z-40 hidden lg:hidden no-print"></div>
+
+  <div class="flex flex-1 min-h-screen">
+    <!-- SIDEBAR NAVIGASI MODUL -->
+    <aside id="sidebar-drawer" class="sidebar-transition fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 bg-gradient-to-b from-ppi-950 via-ppi-900 to-teal-900 text-white flex flex-col justify-between -translate-x-full lg:translate-x-0 shadow-2xl no-print" aria-label="Navigasi Modul Komite PPI">
+      <div class="overflow-y-auto">
+        <!-- Brand & Logo Komite PPI RSD Gunung Jati -->
+        <div class="p-4 border-b border-white/15 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-white/15 border border-emerald-300/40 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold tracking-tight truncate">KOMITE PPI RSDGJ</div>
+              <div class="text-[11px] text-emerald-200 font-medium truncate">RSD Gunung Jati &bull; Cirebon</div>
+            </div>
+          </div>
+          <button type="button" id="btn-close-sidebar" class="lg:hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">
+            Tutup
+          </button>
+        </div>
+
+        <!-- Daftar 5 Modul Utama -->
+        <div class="px-4 pt-4 pb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+          Modul Surveilans &amp; Audit
+        </div>
+        <nav class="px-2.5 space-y-1" role="navigation">
+          <button type="button" data-nav="overview" class="nav-module-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold bg-white text-ppi-950 shadow-sm transition">
+            <span class="w-6 h-6 rounded-lg bg-ppi-100 text-ppi-800 flex items-center justify-center text-[11px] font-extrabold shrink-0">01</span>
+            <span class="truncate">Ringkasan / Overview</span>
+          </button>
+
+          <button type="button" data-nav="hand-hygiene" class="nav-module-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white transition">
+            <span class="w-6 h-6 rounded-lg bg-white/10 text-emerald-200 flex items-center justify-center text-[11px] font-extrabold shrink-0">02</span>
+            <span class="truncate">Audit Hand Hygiene</span>
+          </button>
+
+          <button type="button" data-nav="hais-bundles" class="nav-module-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white transition">
+            <span class="w-6 h-6 rounded-lg bg-white/10 text-emerald-200 flex items-center justify-center text-[11px] font-extrabold shrink-0">03</span>
+            <span class="truncate">Surveilans HAIs &amp; Bundles</span>
+          </button>
+
+          <button type="button" data-nav="apd" class="nav-module-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white transition">
+            <span class="w-6 h-6 rounded-lg bg-white/10 text-emerald-200 flex items-center justify-center text-[11px] font-extrabold shrink-0">04</span>
+            <span class="truncate">Kepatuhan APD &amp; Isolasi</span>
+          </button>
+
+          <button type="button" data-nav="mdro" class="nav-module-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white transition">
+            <span class="w-6 h-6 rounded-lg bg-white/10 text-emerald-200 flex items-center justify-center text-[11px] font-extrabold shrink-0">05</span>
+            <span class="truncate">Surveilans MDRO &amp; AMR</span>
+          </button>
+        </nav>
+
+        <!-- Utilitas Data & Integrasi -->
+        <div class="px-4 pt-5 pb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+          Data &amp; Integrasi
+        </div>
+        <div class="px-2.5 pb-4 space-y-1.5">
+          <button type="button" id="side-open-input" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 border border-emerald-300/30 transition">
+            <span>+ Input Observasi Baru</span>
+          </button>
+          <button type="button" id="side-open-sheets" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-emerald-100 hover:bg-white/10 transition">
+            <span>Panduan &amp; URL Google Sheets</span>
+          </button>
+          <button type="button" id="side-export-json" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-emerald-100 hover:bg-white/10 transition">
+            <span>Ekspor Cadangan (.JSON)</span>
+          </button>
+          <button type="button" id="side-export-csv" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-emerald-100 hover:bg-white/10 transition">
+            <span>Ekspor Rekap (.CSV)</span>
+          </button>
+          <label class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-emerald-100 hover:bg-white/10 transition cursor-pointer">
+            <span>Impor Data (.JSON)</span>
+            <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+          </label>
+          <button type="button" id="side-reset-demo" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-semibold text-rose-200 hover:bg-rose-500/20 transition">
+            <span>Reset Data Bawaan 2026</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Sidebar -->
+      <div class="p-3.5 border-t border-white/15 text-[11px] text-emerald-200/90 space-y-0.5">
+        <div class="font-semibold text-white">komiteppirsdgj.netlify.app</div>
+        <div>INM Target: &ge; 85.0% &bull; PMK 27/2017 &amp; 30/2022</div>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN UTAMA -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- HEADER & FILTER INTERAKTIF GLOBAL -->
+      <header class="bg-gradient-to-r from-ppi-900 via-ppi-800 to-teal-800 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <button type="button" id="btn-open-sidebar" class="lg:hidden mt-0.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1.5 no-print" aria-label="Buka Menu Navigasi">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span>Menu</span>
+              </button>
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-100 border border-emerald-300/35">
+                    Komite PPI RSD Gunung Jati
+                  </span>
+                  <span id="sync-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-300/20 text-white border border-emerald-200/40 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+                    <span id="sync-status-label">Mode Lokal Aktif</span>
+                  </span>
+                </div>
+                <h1 id="top-module-title" class="text-lg sm:text-2xl font-extrabold tracking-tight leading-snug">
+                  RINGKASAN TERPADU KOMITE PPI — RSD GUNUNG JATI
+                </h1>
+                <p id="top-module-subtitle" class="text-xs sm:text-[13px] text-emerald-100 mt-0.5">
+                  Pemantauan Mutu INM Kemenkes RI, Surveilans HAIs &amp; Bundles, Kepatuhan APD, serta MDRO/AMR Kota Cirebon
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" id="btn-quick-add" class="px-3 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-ppi-950 text-xs font-extrabold shadow-sm transition">
+                + Tambah Observasi
+              </button>
+              <button type="button" id="btn-sync-sheets" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold transition">
+                Sinkronkan URL
+              </button>
+              <button type="button" id="btn-print-page" class="px-3 py-2 rounded-xl bg-white text-ppi-900 hover:bg-emerald-50 text-xs font-extrabold shadow-sm transition">
+                Cetak / PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Interaktif: Tahun Audit (Default 2026), Bulan/Triwulan, Unit/Ruangan -->
+          <div class="pt-3 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 no-print">
+            <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <label for="filter-year" class="text-xs font-semibold text-emerald-200 shrink-0">Tahun Audit:</label>
+              <select id="filter-year" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer w-full text-right">
+                <option value="2026" selected class="text-slate-900 bg-white">2026 (Default)</option>
+                <option value="2025" class="text-slate-900 bg-white">2025</option>
+                <option value="ALL" class="text-slate-900 bg-white">Semua Tahun</option>
+              </select>
+            </div>
+
+            <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <label for="filter-period" class="text-xs font-semibold text-emerald-200 shrink-0">Periode:</label>
+              <select id="filter-period" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer w-full text-right">
+                <option value="ALL" selected class="text-slate-900 bg-white">Semua Bulan / Triwulan</option>
+                <optgroup label="Triwulan" class="text-slate-900 bg-white">
+                  <option value="Q1" class="text-slate-900 bg-white">TW I (Jan – Mar)</option>
+                  <option value="Q2" class="text-slate-900 bg-white">TW II (Apr – Jun)</option>
+                  <option value="Q3" class="text-slate-900 bg-white">TW III (Jul – Sep)</option>
+                  <option value="Q4" class="text-slate-900 bg-white">TW IV (Okt – Des)</option>
+                </optgroup>
+                <optgroup label="Bulan" class="text-slate-900 bg-white">
+                  <option value="01" class="text-slate-900 bg-white">Januari</option>
+                  <option value="02" class="text-slate-900 bg-white">Februari</option>
+                  <option value="03" class="text-slate-900 bg-white">Maret</option>
+                  <option value="04" class="text-slate-900 bg-white">April</option>
+                  <option value="05" class="text-slate-900 bg-white">Mei</option>
+                  <option value="06" class="text-slate-900 bg-white">Juni</option>
+                  <option value="07" class="text-slate-900 bg-white">Juli</option>
+                  <option value="08" class="text-slate-900 bg-white">Agustus</option>
+                  <option value="09" class="text-slate-900 bg-white">September</option>
+                  <option value="10" class="text-slate-900 bg-white">Oktober</option>
+                  <option value="11" class="text-slate-900 bg-white">November</option>
+                  <option value="12" class="text-slate-900 bg-white">Desember</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <label for="filter-unit" class="text-xs font-semibold text-emerald-200 shrink-0">Unit / Ruang:</label>
+              <select id="filter-unit" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer w-full text-right truncate">
+                <option value="ALL" selected class="text-slate-900 bg-white">Semua Unit / Ruangan</option>
+              </select>
+            </div>
+
+            <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <span class="text-xs text-emerald-200">Filter Aktif:</span>
+              <span id="active-filter-summary" class="text-xs font-extrabold text-white truncate">2026 &bull; Semua Periode &bull; Semua Unit</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- KONTEN PER MODUL -->
+      <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- ============================================================= -->
+        <!-- MODUL 1: RINGKASAN / OVERVIEW                                 -->
+        <!-- ============================================================= -->
+        <section id="sec-overview" class="module-section space-y-6">
+          <!-- 4 Kartu KPI Utama -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kepatuhan Hand Hygiene</div>
+                  <div id="ov-kpi-hh-pct" class="text-3xl font-extrabold text-slate-900 mt-1">0.0%</div>
+                </div>
+                <span id="ov-kpi-hh-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">Target &ge;85%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-3.5">
+                <div id="ov-kpi-hh-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-xs text-slate-600">
+                <span>Patuh / Kesempatan:</span>
+                <strong id="ov-kpi-hh-sub">0 / 0</strong>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kepatuhan Bundles HAIs</div>
+                  <div id="ov-kpi-bundles-pct" class="text-3xl font-extrabold text-slate-900 mt-1">0.0%</div>
+                </div>
+                <span id="ov-kpi-bundles-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">Target &ge;85%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-3.5">
+                <div id="ov-kpi-bundles-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-xs text-slate-600">
+                <span>Kejadian HAIs Terdeteksi:</span>
+                <strong id="ov-kpi-hais-events" class="text-rose-700">0 kasus</strong>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kepatuhan Penggunaan APD</div>
+                  <div id="ov-kpi-apd-pct" class="text-3xl font-extrabold text-slate-900 mt-1">0.0%</div>
+                </div>
+                <span id="ov-kpi-apd-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">Target &ge;85%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-3.5">
+                <div id="ov-kpi-apd-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-xs text-slate-600">
+                <span>Sesi Audit APD:</span>
+                <strong id="ov-kpi-apd-sub">0 sesi</strong>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Isolat MDRO / AMR</div>
+                  <div id="ov-kpi-mdro-cnt" class="text-3xl font-extrabold text-rose-700 mt-1">0</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Surveilans</span>
+              </div>
+              <div class="mt-3.5 pt-2.5 border-t border-slate-100 flex justify-between text-xs text-slate-600">
+                <span>Kepatuhan Isolasi Kontak:</span>
+                <strong id="ov-kpi-mdro-iso" class="text-emerald-700">0.0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grafik Utama Overview -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="mb-3">
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Tren Kepatuhan Bulanan (HH, Bundles &amp; APD)</h2>
+                <p class="text-xs text-slate-500">Garis putus-putus merah menunjukkan ambang batas mutu INM 85%</p>
+              </div>
+              <div class="chart-box"><canvas id="chart-ov-trend"></canvas></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="mb-3">
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Distribusi Kejadian HAIs per Jenis Infeksi</h2>
+                <p class="text-xs text-slate-500">IDO, ISK, VAP, HAP, IADP, dan Plebitis pada periode terpilih</p>
+              </div>
+              <div class="chart-box"><canvas id="chart-ov-hais"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Tabel Rekapitulasi Lintas Unit / Ruangan -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Rekapitulasi Mutu PPI per Unit / Ruangan RSD Gunung Jati</h2>
+                <p class="text-xs text-slate-500">Gabungan kepatuhan Hand Hygiene, Bundles HAIs, APD, dan kasus HAIs per ruangan</p>
+              </div>
+              <input type="text" id="ov-search-unit" placeholder="Cari unit (misal: ICU, IGD, NICU)..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-60" />
+            </div>
+            <div class="table-scroll-x table-scroll-y sticky-th">
+              <table class="w-full text-xs sm:text-[13px] text-left border-collapse">
+                <thead>
+                  <tr class="bg-ppi-900 text-white uppercase text-[11px] tracking-wider">
+                    <th class="py-3 px-4 text-center w-12">No</th>
+                    <th class="py-3 px-4">Unit / Ruangan</th>
+                    <th class="py-3 px-4 text-right">Hand Hygiene</th>
+                    <th class="py-3 px-4 text-right">Bundles HAIs</th>
+                    <th class="py-3 px-4 text-right">Kepatuhan APD</th>
+                    <th class="py-3 px-4 text-right">Kasus HAIs</th>
+                    <th class="py-3 px-4 text-center">Status Mutu</th>
+                  </tr>
+                </thead>
+                <tbody id="ov-table-units" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- MODUL 2: AUDIT HAND HYGIENE (WHO 5 MOMENTS)                   -->
+        <!-- ============================================================= -->
+        <section id="sec-hand-hygiene" class="module-section hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Capaian Hand Hygiene</div>
+              <div id="hh-kpi-pct" class="text-3xl font-extrabold text-slate-900 mt-1">0.0%</div>
+              <div class="mt-2 text-xs text-slate-600">Target INM PMK 30/2022: <strong>&ge; 85.0%</strong></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Total Kesempatan (N)</div>
+              <div id="hh-kpi-opp" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="hh-kpi-sessions" class="mt-2 text-xs text-slate-600">0 sesi observasi</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Aksi Patuh (HR + HW)</div>
+              <div id="hh-kpi-comp" class="text-3xl font-extrabold text-emerald-700 mt-1">0</div>
+              <div id="hh-kpi-hr-hw" class="mt-2 text-xs text-slate-600">HR: 0 &bull; HW: 0</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Terlewat (MISSED / TP)</div>
+              <div id="hh-kpi-missed" class="text-3xl font-extrabold text-rose-700 mt-1">0</div>
+              <div class="mt-2 text-xs text-slate-600">Perlu coaching 6 langkah WHO</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Kepatuhan per Momen WHO (M1 – M5)</h2>
+              <div class="chart-box"><canvas id="chart-hh-moments"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Kepatuhan per Profesi &amp; Shift</h2>
+              <div class="chart-box"><canvas id="chart-hh-professions"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Log Observasi Hand Hygiene (WHO 5 Moments)</h2>
+                <p class="text-xs text-slate-500">HR = Handrub, HW = Handwash, MISSED = Tidak Dilakukan</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select id="hh-filter-prof" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white">
+                  <option value="ALL">Semua Profesi</option>
+                  <option value="Perawat">Perawat</option>
+                  <option value="Dokter">Dokter</option>
+                  <option value="Bidan">Bidan</option>
+                  <option value="Analis / Penunjang">Analis / Penunjang</option>
+                  <option value="Cleaning Service / Umum">Cleaning Service / Umum</option>
+                </select>
+                <select id="hh-filter-shift" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white">
+                  <option value="ALL">Semua Shift</option>
+                  <option value="Pagi">Pagi</option>
+                  <option value="Siang / Sore">Siang / Sore</option>
+                  <option value="Malam">Malam</option>
+                </select>
+                <input type="text" id="hh-search" placeholder="Cari petugas / auditor / unit..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white w-48" />
+              </div>
+            </div>
+            <div class="table-scroll-x table-scroll-y sticky-th">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-ppi-900 text-white uppercase text-[11px]">
+                    <th class="py-3 px-3">Tanggal</th>
+                    <th class="py-3 px-3">Unit</th>
+                    <th class="py-3 px-3">Shift</th>
+                    <th class="py-3 px-3">Petugas &amp; Profesi</th>
+                    <th class="py-3 px-3 text-center">M1</th>
+                    <th class="py-3 px-3 text-center">M2</th>
+                    <th class="py-3 px-3 text-center">M3</th>
+                    <th class="py-3 px-3 text-center">M4</th>
+                    <th class="py-3 px-3 text-center">M5</th>
+                    <th class="py-3 px-3 text-right">Patuh / N</th>
+                    <th class="py-3 px-3 text-right">% Patuh</th>
+                    <th class="py-3 px-3">Auditor</th>
+                  </tr>
+                </thead>
+                <tbody id="hh-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- MODUL 3: SURVEILANS HAIs & BUNDLES                            -->
+        <!-- ============================================================= -->
+        <section id="sec-hais-bundles" class="module-section hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Kepatuhan Bundles HAIs</div>
+              <div id="hb-kpi-pct" class="text-3xl font-extrabold text-slate-900 mt-1">0.0%</div>
+              <div class="mt-2 text-xs text-slate-600">Target kepatuhan: <strong>&ge; 85.0%</strong></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Total Kasus HAIs</div>
+              <div id="hb-kpi-cases" class="text-3xl font-extrabold text-rose-700 mt-1">0</div>
+              <div class="mt-2 text-xs text-slate-600">IDO, ISK, VAP, HAP, IADP, Plebitis</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Elemen YA / Dinilai</div>
+              <div id="hb-kpi-items" class="text-3xl font-extrabold text-emerald-700 mt-1">0 / 0</div>
+              <div class="mt-2 text-xs text-slate-600">TIDAK dihitung sebagai ketidakpatuhan</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Sesi Observasi Bundle</div>
+              <div id="hb-kpi-obs" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
+              <div class="mt-2 text-xs text-slate-600">Terpantau aktif di unit/ruangan</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Kepatuhan Bundles per Jenis Tindakan (%)</h2>
+              <div class="chart-box"><canvas id="chart-hb-bundles"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Kejadian Infeksi per Kategori HAIs</h2>
+              <div class="chart-box"><canvas id="chart-hb-types"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Rekapitulasi Surveilans HAIs &amp; Kepatuhan Bundles</h2>
+                <p class="text-xs text-slate-500">Mencakup IDO, ISK, VAP, HAP, IADP, dan Plebitis</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select id="hb-filter-type" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white">
+                  <option value="ALL">Semua Jenis HAIs / Bundle</option>
+                  <option value="IDO">IDO</option>
+                  <option value="ISK">ISK</option>
+                  <option value="VAP">VAP</option>
+                  <option value="HAP">HAP</option>
+                  <option value="IADP">IADP</option>
+                  <option value="Plebitis">Plebitis</option>
+                </select>
+                <input type="text" id="hb-search" placeholder="Cari unit / pasien / catatan..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white w-48" />
+              </div>
+            </div>
+            <div class="table-scroll-x table-scroll-y sticky-th">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-ppi-900 text-white uppercase text-[11px]">
+                    <th class="py-3 px-3">Tanggal</th>
+                    <th class="py-3 px-3">Unit / Ruangan</th>
+                    <th class="py-3 px-3">Jenis</th>
+                    <th class="py-3 px-3 text-right">YA</th>
+                    <th class="py-3 px-3 text-right">TIDAK</th>
+                    <th class="py-3 px-3 text-right">Kepatuhan</th>
+                    <th class="py-3 px-3 text-center">Kasus HAIs</th>
+                    <th class="py-3 px-3">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="hb-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- MODUL 4: KEPATUHAN APD & KEWASPADAAN ISOLASI                   -->
+        <!-- ============================================================= -->
+        <section id="sec-apd" class="module-section hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Kepatuhan Penggunaan APD</div>
+              <div id="apd-kpi-pct" class="text-3xl font-extrabold text-slate-900 mt-1">0.0%</div>
+              <div class="mt-2 text-xs text-slate-600">Standar Mutu: <strong>&ge; 85.0%</strong></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Total Sesi Audit APD</div>
+              <div id="apd-kpi-sessions" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
+              <div id="apd-kpi-full" class="mt-2 text-xs text-emerald-700 font-semibold">0 sesi patuh penuh</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Item APD Patuh / Dinilai</div>
+              <div id="apd-kpi-items" class="text-3xl font-extrabold text-emerald-700 mt-1">0 / 0</div>
+              <div class="mt-2 text-xs text-slate-600">Sesuai indikasi &amp; transmisi</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Sesi Tidak Patuh</div>
+              <div id="apd-kpi-nc" class="text-3xl font-extrabold text-rose-700 mt-1">0</div>
+              <div class="mt-2 text-xs text-slate-600">Perlu edukasi ulang APD</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Kepatuhan APD Berdasarkan Kewaspadaan Isolasi</h2>
+              <div class="chart-box"><canvas id="chart-apd-isolation"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Kepatuhan APD Berdasarkan Profesi</h2>
+              <div class="chart-box"><canvas id="chart-apd-prof"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Log Audit Kepatuhan APD &amp; Kewaspadaan Isolasi</h2>
+                <p class="text-xs text-slate-500">Kontak, Droplet, dan Airborne pada unit pelayanan RSD Gunung Jati</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select id="apd-filter-iso" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white">
+                  <option value="ALL">Semua Kewaspadaan</option>
+                  <option value="Kontak">Kontak</option>
+                  <option value="Droplet">Droplet</option>
+                  <option value="Airborne">Airborne</option>
+                </select>
+                <input type="text" id="apd-search" placeholder="Cari unit / profesi / auditor..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white w-48" />
+              </div>
+            </div>
+            <div class="table-scroll-x table-scroll-y sticky-th">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-ppi-900 text-white uppercase text-[11px]">
+                    <th class="py-3 px-3">Tanggal</th>
+                    <th class="py-3 px-3">Unit / Ruangan</th>
+                    <th class="py-3 px-3">Profesi</th>
+                    <th class="py-3 px-3">Transmisi</th>
+                    <th class="py-3 px-3 text-right">Patuh / Dinilai</th>
+                    <th class="py-3 px-3 text-right">% Kepatuhan</th>
+                    <th class="py-3 px-3 text-center">Status</th>
+                    <th class="py-3 px-3">Auditor &amp; Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="apd-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- MODUL 5: SURVEILANS MDRO & ANTIMIKROBA                        -->
+        <!-- ============================================================= -->
+        <section id="sec-mdro" class="module-section hidden space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Total Isolat MDRO</div>
+              <div id="mdro-kpi-total" class="text-3xl font-extrabold text-rose-700 mt-1">0</div>
+              <div class="mt-2 text-xs text-slate-600">MRSA, ESBL, CRE/CRKP, MDR-Acinetobacter</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Kepatuhan Isolasi Kontak</div>
+              <div id="mdro-kpi-iso" class="text-3xl font-extrabold text-emerald-700 mt-1">0.0%</div>
+              <div class="mt-2 text-xs text-slate-600">Kohort / ruang isolasi &amp; APD kontak</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Rasionalitas Antibiotik</div>
+              <div id="mdro-kpi-amr" class="text-3xl font-extrabold text-slate-900 mt-1">0.0%</div>
+              <div class="mt-2 text-xs text-slate-600">Kesesuaian empiris / definitif PPRA</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Patogen Dominan</div>
+              <div id="mdro-kpi-top" class="text-xl font-extrabold text-slate-900 mt-2 truncate">-</div>
+              <div class="mt-2 text-xs text-slate-600">Berdasarkan spesimen kultur</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Sebaran Jenis Isolat MDRO</h2>
+              <div class="chart-box"><canvas id="chart-mdro-types"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Profil Resistensi &amp; Kepatuhan Isolasi per Unit</h2>
+              <div class="chart-box"><canvas id="chart-mdro-units"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">Log Surveilans MDRO &amp; Penggunaan Antimikroba</h2>
+                <p class="text-xs text-slate-500">Pemantauan isolat resisten obat ganda, spesimen, dan kewaspadaan isolasi</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select id="mdro-filter-type" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white">
+                  <option value="ALL">Semua Jenis MDRO</option>
+                  <option value="ESBL">ESBL</option>
+                  <option value="MRSA">MRSA</option>
+                  <option value="CRE / CRKP">CRE / CRKP</option>
+                  <option value="MDR-Acinetobacter">MDR-Acinetobacter</option>
+                </select>
+                <input type="text" id="mdro-search" placeholder="Cari unit / spesimen / antibiotik..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white w-48" />
+              </div>
+            </div>
+            <div class="table-scroll-x table-scroll-y sticky-th">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-ppi-900 text-white uppercase text-[11px]">
+                    <th class="py-3 px-3">Tanggal</th>
+                    <th class="py-3 px-3">Unit / Ruangan</th>
+                    <th class="py-3 px-3">Jenis MDRO</th>
+                    <th class="py-3 px-3">Spesimen</th>
+                    <th class="py-3 px-3">Antibiotik / Regimen</th>
+                    <th class="py-3 px-3 text-center">Isolasi Kontak</th>
+                    <th class="py-3 px-3 text-center">Rasional AMR</th>
+                  </tr>
+                </thead>
+                <tbody id="mdro-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+        Komite Pencegahan dan Pengendalian Infeksi (PPI) — <strong class="text-slate-700">RSD Gunung Jati Kota Cirebon</strong> &bull; Portal Terpadu (<span class="font-semibold text-ppi-700">komiteppirsdgj.netlify.app</span>)
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH DATA OBSERVASI / AUDIT LOKAL -->
+  <div id="modal-input-data" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modal-input-title">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 id="modal-input-title" class="text-base sm:text-lg font-extrabold text-ppi-900">Tambah Data Observasi / Audit Lokal</h2>
+          <p class="text-xs text-slate-500">Tersimpan langsung di browser (localStorage) dan siap diekspor atau dikirim ke Google Sheets</p>
+        </div>
+        <button type="button" id="btn-close-input-modal" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Tutup</button>
+      </div>
+
+      <form id="form-add-observation" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="inp-module" class="block text-xs font-bold text-slate-700 mb-1">Modul *</label>
+            <select id="inp-module" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold" required>
+              <option value="hh">Audit Hand Hygiene (M1-M5)</option>
+              <option value="hais">Surveilans HAIs &amp; Bundles</option>
+              <option value="apd">Kepatuhan APD &amp; Isolasi</option>
+              <option value="mdro">Surveilans MDRO &amp; AMR</option>
+            </select>
+          </div>
+          <div>
+            <label for="inp-date" class="block text-xs font-bold text-slate-700 mb-1">Tanggal *</label>
+            <input type="date" id="inp-date" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" required />
+          </div>
+          <div>
+            <label for="inp-unit" class="block text-xs font-bold text-slate-700 mb-1">Unit / Ruangan *</label>
+            <select id="inp-unit" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold" required></select>
+          </div>
+        </div>
+
+        <!-- Subform Hand Hygiene -->
+        <div id="subform-hh" class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="hh-inp-shift" class="block text-xs font-bold text-slate-700 mb-1">Shift</label>
+              <select id="hh-inp-shift" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                <option value="Pagi">Pagi</option>
+                <option value="Siang / Sore">Siang / Sore</option>
+                <option value="Malam">Malam</option>
+              </select>
+            </div>
+            <div>
+              <label for="hh-inp-prof" class="block text-xs font-bold text-slate-700 mb-1">Profesi</label>
+              <select id="hh-inp-prof" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                <option value="Perawat">Perawat</option>
+                <option value="Dokter">Dokter</option>
+                <option value="Bidan">Bidan</option>
+                <option value="Analis / Penunjang">Analis / Penunjang</option>
+                <option value="Cleaning Service / Umum">Cleaning Service / Umum</option>
+              </select>
+            </div>
+            <div>
+              <label for="hh-inp-staff" class="block text-xs font-bold text-slate-700 mb-1">Petugas / Auditor</label>
+              <input type="text" id="hh-inp-staff" placeholder="Contoh: Ns. Dina / IPCN-01" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">M1 (Kontak)</label>
+              <select id="hh-m1" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                <option value="HR">HR</option><option value="HW">HW</option><option value="MISSED">MISSED</option><option value="">-</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">M2 (Aseptik)</label>
+              <select id="hh-m2" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                <option value="HR">HR</option><option value="HW">HW</option><option value="MISSED">MISSED</option><option value="">-</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">M3 (Cairan)</label>
+              <select id="hh-m3" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                <option value="HR">HR</option><option value="HW">HW</option><option value="MISSED">MISSED</option><option value="">-</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">M4 (Pasca)</label>
+              <select id="hh-m4" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                <option value="HR">HR</option><option value="HW">HW</option><option value="MISSED">MISSED</option><option value="">-</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">M5 (Lingk.)</label>
+              <select id="hh-m5" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                <option value="HR">HR</option><option value="HW">HW</option><option value="MISSED">MISSED</option><option value="">-</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subform HAIs & Bundles -->
+        <div id="subform-hais" class="hidden space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="hb-inp-type" class="block text-xs font-bold text-slate-700 mb-1">Jenis HAIs / Bundle</label>
+              <select id="hb-inp-type" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                <option value="ISK">ISK</option><option value="VAP">VAP</option><option value="IADP">IADP</option>
+                <option value="IDO">IDO</option><option value="HAP">HAP</option><option value="Plebitis">Plebitis</option>
+              </select>
+            </div>
+            <div>
+              <label for="hb-inp-ya" class="block text-xs font-bold text-slate-700 mb-1">Item YA</label>
+              <input type="number" id="hb-inp-ya" min="0" max="20" value="4" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+            </div>
+            <div>
+              <label for="hb-inp-tidak" class="block text-xs font-bold text-slate-700 mb-1">Item TIDAK</label>
+              <input type="number" id="hb-inp-tidak" min="0" max="20" value="1" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+            </div>
+            <div>
+              <label for="hb-inp-cases" class="block text-xs font-bold text-slate-700 mb-1">Kasus HAIs</label>
+              <input type="number" id="hb-inp-cases" min="0" max="20" value="0" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+            </div>
+          </div>
+          <div>
+            <label for="hb-inp-note" class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Temuan Bundle</label>
+            <input type="text" id="hb-inp-note" placeholder="Contoh: Urine bag terjaga di bawah kandung kemih" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+          </div>
+        </div>
+
+        <!-- Subform APD -->
+        <div id="subform-apd" class="hidden space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="apd-inp-prof" class="block text-xs font-bold text-slate-700 mb-1">Profesi</label>
+              <select id="apd-inp-prof" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                <option value="Perawat">Perawat</option><option value="Dokter">Dokter</option><option value="Bidan">Bidan</option>
+                <option value="Radiografer">Radiografer</option><option value="Analis Lab">Analis Lab</option><option value="Cleaning Service">Cleaning Service</option>
+              </select>
+            </div>
+            <div>
+              <label for="apd-inp-iso" class="block text-xs font-bold text-slate-700 mb-1">Transmisi / Isolasi</label>
+              <select id="apd-inp-iso" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                <option value="Kontak">Kontak</option><option value="Droplet">Droplet</option><option value="Airborne">Airborne</option>
+              </select>
+            </div>
+            <div>
+              <label for="apd-inp-patuh" class="block text-xs font-bold text-slate-700 mb-1">Item Patuh</label>
+              <input type="number" id="apd-inp-patuh" min="0" max="10" value="3" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+            </div>
+            <div>
+              <label for="apd-inp-dinilai" class="block text-xs font-bold text-slate-700 mb-1">Total Dinilai</label>
+              <input type="number" id="apd-inp-dinilai" min="1" max="10" value="3" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+            </div>
+          </div>
+          <div>
+            <label for="apd-inp-note" class="block text-xs font-bold text-slate-700 mb-1">Auditor &amp; Catatan</label>
+            <input type="text" id="apd-inp-note" placeholder="Contoh: IPCLN Ruang • APD lengkap sesuai indikasi" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+          </div>
+        </div>
+
+        <!-- Subform MDRO -->
+        <div id="subform-mdro" class="hidden space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="mdro-inp-type" class="block text-xs font-bold text-slate-700 mb-1">Jenis MDRO</label>
+              <select id="mdro-inp-type" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                <option value="ESBL">ESBL</option><option value="MRSA">MRSA</option>
+                <option value="CRE / CRKP">CRE / CRKP</option><option value="MDR-Acinetobacter">MDR-Acinetobacter</option>
+              </select>
+            </div>
+            <div>
+              <label for="mdro-inp-spec" class="block text-xs font-bold text-slate-700 mb-1">Spesimen</label>
+              <input type="text" id="mdro-inp-spec" value="Urine / Sputum / Darah" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+            </div>
+            <div>
+              <label for="mdro-inp-abx" class="block text-xs font-bold text-slate-700 mb-1">Antibiotik / Regimen</label>
+              <input type="text" id="mdro-inp-abx" value="Meropenem / Amikacin" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="mdro-inp-iso" class="block text-xs font-bold text-slate-700 mb-1">Isolasi Kontak Terlaksana?</label>
+              <select id="mdro-inp-iso" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                <option value="Ya">Ya (Kohort / Isolasi + APD)</option>
+                <option value="Sebagian">Sebagian</option>
+                <option value="Tidak">Tidak</option>
+              </select>
+            </div>
+            <div>
+              <label for="mdro-inp-amr" class="block text-xs font-bold text-slate-700 mb-1">Kesesuaian Rasionalitas AMR</label>
+              <select id="mdro-inp-amr" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                <option value="Rasional">Rasional</option>
+                <option value="Perlu Evaluasi PPRA">Perlu Evaluasi PPRA</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-cancel-input-modal" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-ppi-700 hover:bg-ppi-800 text-white text-xs font-extrabold shadow-sm">Simpan ke Penyimpanan Lokal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN & KONFIGURASI GOOGLE SHEETS / APPS SCRIPT / FORMS -->
+  <div id="modal-sheets-guide" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="modal-sheets-title">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 id="modal-sheets-title" class="text-base sm:text-lg font-extrabold text-ppi-900">Koneksi Google Sheets, Apps Script &amp; Google Forms</h2>
+          <p class="text-xs text-slate-500">Panduan menghubungkan dashboard lokal/Netlify dengan spreadsheet Komite PPI RSD Gunung Jati</p>
+        </div>
+        <button type="button" id="btn-close-sheets-modal" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Tutup</button>
+      </div>
+
+      <form id="form-sheets-urls" class="space-y-3">
+        <div>
+          <label for="cfg-url-hh" class="block text-xs font-bold text-slate-700 mb-1">URL Web App Google Apps Script — Hand Hygiene</label>
+          <input type="url" id="cfg-url-hh" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label for="cfg-url-hais" class="block text-xs font-bold text-slate-700 mb-1">URL Google Sheets / GViz — Surveilans HAIs &amp; Bundles</label>
+          <input type="url" id="cfg-url-hais" placeholder="https://docs.google.com/spreadsheets/d/.../gviz/tq?tqx=out:json&sheet=..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label for="cfg-url-apd" class="block text-xs font-bold text-slate-700 mb-1">URL Web App Google Apps Script — Kepatuhan APD</label>
+          <input type="url" id="cfg-url-apd" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-ppi-700 hover:bg-ppi-800 text-white text-xs font-extrabold">Simpan URL Konfigurasi</button>
+        </div>
+      </form>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs text-slate-700">
+        <div class="font-bold text-ppi-900">Langkah Ringkas Integrasi Google Forms &rarr; Sheets &rarr; Apps Script:</div>
+        <ol class="list-decimal list-inside space-y-1 text-slate-600">
+          <li>Hubungkan <strong>Google Forms</strong> observasi (Hand Hygiene / Bundles / APD) ke tab <strong>Google Sheets</strong> respon.</li>
+          <li>Buka <em>Extensions &gt; Apps Script</em> pada spreadsheet, buat fungsi <code class="bg-white px-1.5 py-0.5 rounded border">doGet(e)</code> untuk mengembalikan JSON baris data dan <code class="bg-white px-1.5 py-0.5 rounded border">doPost(e)</code> untuk menambah baris baru.</li>
+          <li>Klik <em>Deploy &gt; New deployment &gt; Web app</em> dengan akses <strong>Anyone</strong>, lalu tempel URL <code class="bg-white px-1.5 py-0.5 rounded border">/exec</code> pada kolom di atas.</li>
+          <li>Gunakan tombol <strong>Ekspor Cadangan (.JSON)</strong> atau <strong>Ekspor Rekap (.CSV)</strong> untuk arsip laporan bulanan/triwulanan Komite PPI.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // KONFIGURASI MASTER UNIT / RUANGAN RSD GUNUNG JATI KOTA CIREBON
+      // =====================================================================
+      var RSDGJ_UNITS = [
+        'ARYA KEMUNING',
+        'ANSA',
+        'CAKRABUANA Lt 1',
+        'CAKRABUANA Lt 2',
+        'CATHLAB',
+        'DIALISIS',
+        'ENDANG GEULIS',
+        'HCU',
+        'HCU NEO',
+        'IBS / KAMAR OPERASI',
+        'ICCU',
+        'ICU 1',
+        'ICU 2',
+        'ICU 3',
+        'IGD',
+        'IGD PONEK LT. 3',
+        'KIAN SANTANG',
+        'LABORATORIUM',
+        'NGS 1',
+        'NGS 2',
+        'NGS 3',
+        'NGS 4',
+        'NGS 5',
+        'NICU',
+        'PANGERAN SUCIMANA',
+        'PANGERAN SURYA NEGARA',
+        'PICU',
+        'PS 1',
+        'PS 2',
+        'PS 3',
+        'PS 4',
+        'RADIOLOGI',
+        'RAWAT BAYI',
+        'STROKE UNIT',
+        'SYARIFAH MUDAIM',
+        'SYEKH NURJATI',
+        'VK / BERSALIN'
+      ];
+
+      var TARGET_INM = 85.0;
+      var STORAGE_KEY = 'rsdgj_ppi_terpadu_v1';
+      var CONFIG_KEY = 'rsdgj_ppi_urls_v1';
+
+      var MONTHS_LABEL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+
+      // =====================================================================
+      // DATA BAWAAN REALISTIS TAHUN 2026 & 2025 UNTUK SIMULASI & ANALISIS
+      // =====================================================================
+      function createSeedData() {
+        return {
+          hh: [
+            { id: 'hh-1', date: '2026-01-12', unit: 'ICU 1', shift: 'Pagi', profession: 'Perawat', staff: 'Ns. Hendra / IPCN-1', m1: 'HR', m2: 'HR', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-2', date: '2026-02-08', unit: 'IGD', shift: 'Siang / Sore', profession: 'Dokter', staff: 'dr. Rina / IPCLN-IGD', m1: 'HR', m2: 'HR', m3: 'HW', m4: 'MISSED', m5: 'HR' },
+            { id: 'hh-3', date: '2026-03-19', unit: 'NICU', shift: 'Malam', profession: 'Perawat', staff: 'Ns. Sari / IPCN-2', m1: 'HR', m2: 'HR', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-4', date: '2026-04-14', unit: 'VK / BERSALIN', shift: 'Pagi', profession: 'Bidan', staff: 'Bd. Wulan / IPCLN-VK', m1: 'HR', m2: 'HR', m3: 'HW', m4: 'HR', m5: 'MISSED' },
+            { id: 'hh-5', date: '2026-05-21', unit: 'HCU', shift: 'Siang / Sore', profession: 'Perawat', staff: 'Ns. Arif / IPCN-1', m1: 'HR', m2: 'MISSED', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-6', date: '2026-06-11', unit: 'IBS / KAMAR OPERASI', shift: 'Pagi', profession: 'Dokter', staff: 'dr. Bagus / IPCLN-IBS', m1: 'HR', m2: 'HR', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-7', date: '2026-07-16', unit: 'ICCU', shift: 'Malam', profession: 'Perawat', staff: 'Ns. Maya / IPCN-2', m1: 'HR', m2: 'HR', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-8', date: '2026-08-22', unit: 'CATHLAB', shift: 'Pagi', profession: 'Analis / Penunjang', staff: 'Amd. Rad Tono', m1: 'HR', m2: 'HR', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-9', date: '2026-09-10', unit: 'STROKE UNIT', shift: 'Siang / Sore', profession: 'Perawat', staff: 'Ns. Lia / IPCLN-SU', m1: 'MISSED', m2: 'HR', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-10', date: '2026-10-18', unit: 'DIALISIS', shift: 'Pagi', profession: 'Perawat', staff: 'Ns. Dedi / IPCN-1', m1: 'HR', m2: 'HR', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-11', date: '2026-11-09', unit: 'ARYA KEMUNING', shift: 'Pagi', profession: 'Cleaning Service / Umum', staff: 'CS Agus / IPCLN', m1: '', m2: '', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-12', date: '2026-12-05', unit: 'PICU', shift: 'Malam', profession: 'Perawat', staff: 'Ns. Ratna / IPCN-2', m1: 'HR', m2: 'HR', m3: 'HW', m4: 'HR', m5: 'HR' },
+            { id: 'hh-13', date: '2025-11-15', unit: 'ICU 2', shift: 'Pagi', profession: 'Perawat', staff: 'Ns. Hendra / IPCN-1', m1: 'HR', m2: 'MISSED', m3: 'HW', m4: 'HR', m5: 'MISSED' }
+          ],
+          hais: [
+            { id: 'hb-1', date: '2026-01-18', unit: 'ICU 1', type: 'VAP', ya: 5, tidak: 0, cases: 0, note: 'Head-of-bed 30-45°, oral care CHX rutin' },
+            { id: 'hb-2', date: '2026-02-20', unit: 'ARYA KEMUNING', type: 'ISK', ya: 4, tidak: 1, cases: 1, note: '1 kasus ISK terdeteksi, perbaikan fiksasi kateter' },
+            { id: 'hb-3', date: '2026-03-25', unit: 'IBS / KAMAR OPERASI', type: 'IDO', ya: 5, tidak: 0, cases: 0, note: 'Profilaksis antibiotik & persiapan kulit sesuai SOP' },
+            { id: 'hb-4', date: '2026-04-12', unit: 'HCU', type: 'IADP', ya: 4, tidak: 1, cases: 0, note: 'Balutan transparan diganti berkala' },
+            { id: 'hb-5', date: '2026-06-08', unit: 'CAKRABUANA Lt 1', type: 'Plebitis', ya: 4, tidak: 1, cases: 1, note: '1 kejadian plebitis ringan, evaluasi rotasi infus' },
+            { id: 'hb-6', date: '2026-08-14', unit: 'STROKE UNIT', type: 'HAP', ya: 4, tidak: 0, cases: 1, note: '1 kasus HAP pada pasien tirah baring lama' },
+            { id: 'hb-7', date: '2026-10-22', unit: 'ICU 2', type: 'VAP', ya: 5, tidak: 0, cases: 0, note: 'Kepatuhan bundle VAP 100%' },
+            { id: 'hb-8', date: '2026-12-03', unit: 'NICU', type: 'IADP', ya: 5, tidak: 0, cases: 0, note: 'Akses sentral terawat baik, 0 infeksi' },
+            { id: 'hb-9', date: '2025-10-12', unit: 'ICU 1', type: 'ISK', ya: 3, tidak: 2, cases: 1, note: 'Rekap tahun 2025' }
+          ],
+          apd: [
+            { id: 'apd-1', date: '2026-01-22', unit: 'IGD', profession: 'Perawat', isolation: 'Droplet', compliant: 3, assessed: 3, auditor: 'IPCN-1 • Masker bedah & goggle lengkap' },
+            { id: 'apd-2', date: '2026-03-11', unit: 'ICU 1', profession: 'Dokter', isolation: 'Airborne', compliant: 4, assessed: 4, auditor: 'IPCN-2 • N95 fit & gaun pelindung' },
+            { id: 'apd-3', date: '2026-05-15', unit: 'VK / BERSALIN', profession: 'Bidan', isolation: 'Kontak', compliant: 2, assessed: 3, auditor: 'IPCLN-VK • Apron & sarung tangan' },
+            { id: 'apd-4', date: '2026-07-19', unit: 'RADIOLOGI', profession: 'Radiografer', isolation: 'Droplet', compliant: 3, assessed: 3, auditor: 'IPCN-1 • Patuh penuh' },
+            { id: 'apd-5', date: '2026-09-27', unit: 'LABORATORIUM', profession: 'Analis Lab', isolation: 'Kontak', compliant: 3, assessed: 3, auditor: 'IPCLN-Lab • Jas lab & sarung tangan' },
+            { id: 'apd-6', date: '2026-11-18', unit: 'NICU', profession: 'Perawat', isolation: 'Kontak', compliant: 3, assessed: 3, auditor: 'IPCN-2 • Kepatuhan APD sangat baik' },
+            { id: 'apd-7', date: '2026-12-09', unit: 'CATHLAB', profession: 'Dokter', isolation: 'Kontak', compliant: 3, assessed: 3, auditor: 'IPCN-1 • Patuh penuh' },
+            { id: 'apd-8', date: '2025-09-05', unit: 'IGD', profession: 'Perawat', isolation: 'Droplet', compliant: 2, assessed: 3, auditor: 'IPCN-1 • Rekap 2025' }
+          ],
+          mdro: [
+            { id: 'md-1', date: '2026-02-14', unit: 'ICU 1', type: 'CRE / CRKP', specimen: 'Sputum / Endotrakeal', antibiotic: 'Meropenem + Colistin (PPRA)', isolationOk: 'Ya', amrStatus: 'Rasional' },
+            { id: 'md-2', date: '2026-04-28', unit: 'HCU', type: 'ESBL', specimen: 'Urine Kateter', antibiotic: 'Cefoperazone-Sulbactam', isolationOk: 'Ya', amrStatus: 'Rasional' },
+            { id: 'md-3', date: '2026-07-04', unit: 'ARYA KEMUNING', type: 'MRSA', specimen: 'Pus / Luka', antibiotic: 'Vancomycin', isolationOk: 'Sebagian', amrStatus: 'Perlu Evaluasi PPRA' },
+            { id: 'md-4', date: '2026-09-16', unit: 'ICU 2', type: 'MDR-Acinetobacter', specimen: 'Darah', antibiotic: 'Ampicillin-Sulbactam', isolationOk: 'Ya', amrStatus: 'Rasional' },
+            { id: 'md-5', date: '2026-11-26', unit: 'STROKE UNIT', type: 'ESBL', specimen: 'Urine', antibiotic: 'Fosfo / Ceftriaxone', isolationOk: 'Ya', amrStatus: 'Rasional' }
+          ]
+        };
+      }
+
+      // =====================================================================
+      // STATE APLIKASI & PENYIMPANAN LOKAL
+      // =====================================================================
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.hh) && Array.isArray(parsed.hais) && Array.isArray(parsed.apd) && Array.isArray(parsed.mdro)) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          // fallback ke data awal bila storage tidak tersedia
+        }
+        var seed = createSeedData();
+        saveState(seed);
+        return seed;
+      }
+
+      function saveState(st) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        } catch (err) {
+          // abaikan jika kuota penuh
+        }
+      }
+
+      function loadUrlConfig() {
+        try {
+          var raw = localStorage.getItem(CONFIG_KEY);
+          return raw ? JSON.parse(raw) : { hh: '', hais: '', apd: '' };
+        } catch (err) {
+          return { hh: '', hais: '', apd: '' };
+        }
+      }
+
+      function saveUrlConfig(cfg) {
+        try {
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+        } catch (err) {}
+      }
+
+      var state = loadState();
+      var urlConfig = loadUrlConfig();
+      var activeModule = 'overview';
+      var charts = {};
+
+      var MODULE_INFO = {
+        overview: {
+          title: 'RINGKASAN TERPADU KOMITE PPI — RSD GUNUNG JATI',
+          subtitle: 'Pemantauan Mutu INM Kemenkes RI, Surveilans HAIs & Bundles, Kepatuhan APD, serta MDRO/AMR Kota Cirebon'
+        },
+        'hand-hygiene': {
+          title: 'AUDIT HAND HYGIENE (WHO 5 MOMENTS) — RSD GUNUNG JATI',
+          subtitle: 'Penilaian M1–M5, metode Handrub (HR) & Handwash (HW) vs MISSED berdasarkan profesi, shift, dan unit ruangan'
+        },
+        'hais-bundles': {
+          title: 'SURVEILANS HAIs & KEPATUHAN BUNDLES — RSD GUNUNG JATI',
+          subtitle: 'Pemantauan IDO, ISK, VAP, HAP, IADP, Plebitis serta kepatuhan elemen Bundles HAIs (Target ≥ 85.0%)'
+        },
+        apd: {
+          title: 'KEPATUHAN APD & KEWASPADAAN ISOLASI — RSD GUNUNG JATI',
+          subtitle: 'Audit kepatuhan penggunaan APD dan kewaspadaan transmisi (Kontak, Droplet, Airborne) per unit & profesi'
+        },
+        mdro: {
+          title: 'SURVEILANS MDRO & ANTIMIKROBA (AMR) — RSD GUNUNG JATI',
+          subtitle: 'Pemantauan isolat MDRO (ESBL, MRSA, CRE, MDR-Acinetobacter), kepatuhan isolasi kontak & rasionalitas antibiotik'
+        }
+      };
+
+      // =====================================================================
+      // UTILITAS FORMAT & FILTER
+      // =====================================================================
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtPct(val) {
+        return Number(val || 0).toFixed(1) + '%';
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast-banner');
+        var txt = document.getElementById('toast-text');
+        txt.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(window.__ppiToastTimer);
+        window.__ppiToastTimer = setTimeout(function () {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+        }, 3000);
+      }
+
+      function getFilterValues() {
+        return {
+          year: document.getElementById('filter-year').value || '2026',
+          period: document.getElementById('filter-period').value || 'ALL',
+          unit: document.getElementById('filter-unit').value || 'ALL'
+        };
+      }
+
+      function matchesPeriod(dateStr, period) {
+        if (!period || period === 'ALL') return true;
+        if (!dateStr || dateStr.length < 7) return false;
+        var mm = dateStr.slice(5, 7);
+        if (period === 'Q1') return mm === '01' || mm === '02' || mm === '03';
+        if (period === 'Q2') return mm === '04' || mm === '05' || mm === '06';
+        if (period === 'Q3') return mm === '07' || mm === '08' || mm === '09';
+        if (period === 'Q4') return mm === '10' || mm === '11' || mm === '12';
+        return mm === period;
+      }
+
+      function filterRecords(list) {
+        var f = getFilterValues();
+        return (list || []).filter(function (item) {
+          var yr = item.date ? String(item.date).slice(0, 4) : '';
+          var okYear = f.year === 'ALL' || yr === f.year;
+          var okPeriod = matchesPeriod(item.date, f.period);
+          var okUnit = f.unit === 'ALL' || item.unit === f.unit;
+          return okYear && okPeriod && okUnit;
+        });
+      }
+
+      function updateFilterSummaryBadge() {
+        var f = getFilterValues();
+        var yrText = f.year === 'ALL' ? 'Semua Tahun' : 'Tahun ' + f.year;
+        var pEl = document.getElementById('filter-period');
+        var pText = pEl.options[pEl.selectedIndex] ? pEl.options[pEl.selectedIndex].text : f.period;
+        var uText = f.unit === 'ALL' ? 'Semua Unit' : f.unit;
+        document.getElementById('active-filter-summary').textContent = yrText + ' • ' + pText + ' • ' + uText;
+      }
+
+      // =====================================================================
+      // PERHITUNGAN METRIK PER MODUL
+      // =====================================================================
+      function calcHhStats(records) {
+        var n = 0, compliant = 0, hr = 0, hw = 0, missed = 0;
+        var moments = {
+          m1: { opp: 0, comp: 0 },
+          m2: { opp: 0, comp: 0 },
+          m3: { opp: 0, comp: 0 },
+          m4: { opp: 0, comp: 0 },
+          m5: { opp: 0, comp: 0 }
+        };
+        var byProf = {};
+
+        records.forEach(function (r) {
+          ['m1', 'm2', 'm3', 'm4', 'm5'].forEach(function (k) {
+            var v = r[k];
+            if (v === 'HR' || v === 'HW' || v === 'MISSED') {
+              n++;
+              moments[k].opp++;
+              if (!byProf[r.profession]) byProf[r.profession] = { opp: 0, comp: 0 };
+              byProf[r.profession].opp++;
+
+              if (v === 'HR') {
+                hr++; compliant++; moments[k].comp++; byProf[r.profession].comp++;
+              } else if (v === 'HW') {
+                hw++; compliant++; moments[k].comp++; byProf[r.profession].comp++;
+              } else {
+                missed++;
+              }
+            }
+          });
+        });
+
+        return {
+          sessions: records.length,
+          n: n,
+          compliant: compliant,
+          hr: hr,
+          hw: hw,
+          missed: missed,
+          pct: n > 0 ? (compliant / n) * 100 : 0,
+          moments: moments,
+          byProf: byProf
+        };
+      }
+
+      function calcHaisStats(records) {
+        var ya = 0, tidak = 0, cases = 0;
+        var byType = {};
+        records.forEach(function (r) {
+          var y = Number(r.ya || 0);
+          var t = Number(r.tidak || 0);
+          var c = Number(r.cases || 0);
+          ya += y;
+          tidak += t;
+          cases += c;
+          if (!byType[r.type]) byType[r.type] = { ya: 0, tidak: 0, cases: 0, obs: 0 };
+          byType[r.type].ya += y;
+          byType[r.type].tidak += t;
+          byType[r.type].cases += c;
+          byType[r.type].obs++;
+        });
+        var assessed = ya + tidak;
+        return {
+          obs: records.length,
+          ya: ya,
+          tidak: tidak,
+          assessed: assessed,
+          cases: cases,
+          pct: assessed > 0 ? (ya / assessed) * 100 : 0,
+          byType: byType
+        };
+      }
+
+      function calcApdStats(records) {
+        var compliant = 0, assessed = 0, fullCount = 0, ncCount = 0;
+        var byIso = {
+          Kontak: { comp: 0, ass: 0 },
+          Droplet: { comp: 0, ass: 0 },
+          Airborne: { comp: 0, ass: 0 }
+        };
+        var byProf = {};
+
+        records.forEach(function (r) {
+          var c = Number(r.compliant || 0);
+          var a = Number(r.assessed || 0);
+          compliant += c;
+          assessed += a;
+          if (a > 0 && c >= a) fullCount++;
+          else ncCount++;
+
+          if (byIso[r.isolation]) {
+            byIso[r.isolation].comp += c;
+            byIso[r.isolation].ass += a;
+          }
+          if (!byProf[r.profession]) byProf[r.profession] = { comp: 0, ass: 0 };
+          byProf[r.profession].comp += c;
+          byProf[r.profession].ass += a;
+        });
+
+        return {
+          sessions: records.length,
+          compliant: compliant,
+          assessed: assessed,
+          fullCount: fullCount,
+          ncCount: ncCount,
+          pct: assessed > 0 ? (compliant / assessed) * 100 : 0,
+          byIso: byIso,
+          byProf: byProf
+        };
+      }
+
+      function calcMdroStats(records) {
+        var isoOk = 0, amrOk = 0;
+        var byType = {};
+        var byUnit = {};
+
+        records.forEach(function (r) {
+          if (r.isolationOk === 'Ya') isoOk++;
+          if (r.amrStatus === 'Rasional') amrOk++;
+          byType[r.type] = (byType[r.type] || 0) + 1;
+          byUnit[r.unit] = (byUnit[r.unit] || 0) + 1;
+        });
+
+        var topType = '-';
+        var topVal = 0;
+        Object.keys(byType).forEach(function (k) {
+          if (byType[k] > topVal) {
+            topVal = byType[k];
+            topType = k + ' (' + byType[k] + ')';
+          }
+        });
+
+        var tot = records.length;
+        return {
+          total: tot,
+          isoPct: tot > 0 ? (isoOk / tot) * 100 : 0,
+          amrPct: tot > 0 ? (amrOk / tot) * 100 : 0,
+          topType: topType,
+          byType: byType,
+          byUnit: byUnit
+        };
+      }
+
+      // =====================================================================
+      // GRAFIK (CHART.JS)
+      // =====================================================================
+      function renderChart(key, canvasId, config) {
+        var canvas = document.getElementById(canvasId);
+        if (!canvas || typeof window.Chart === 'undefined') return;
+        if (charts[key]) {
+          charts[key].destroy();
+        }
+        charts[key] = new Chart(canvas.getContext('2d'), config);
+      }
+
+      function buildBarConfig(labels, data, color, labelName) {
+        return {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: labelName || 'Capaian (%)',
+              data: data,
+              backgroundColor: color || '#059669',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: { callback: function (v) { return v + '%'; } }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        };
+      }
+
+      // =====================================================================
+      // RENDER TIAP MODUL
+      // =====================================================================
+      function setBadgeTarget(el, pct) {
+        if (pct >= TARGET_INM) {
+          el.textContent = 'Tercapai ≥85%';
+          el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        } else {
+          el.textContent = 'Di Bawah 85%';
+          el.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+        }
+      }
+
+      function renderOverview() {
+        var hhRows = filterRecords(state.hh);
+        var hbRows = filterRecords(state.hais);
+        var apdRows = filterRecords(state.apd);
+        var mdroRows = filterRecords(state.mdro);
+
+        var hh = calcHhStats(hhRows);
+        var hb = calcHaisStats(hbRows);
+        var apd = calcApdStats(apdRows);
+        var md = calcMdroStats(mdroRows);
+
+        document.getElementById('ov-kpi-hh-pct').textContent = fmtPct(hh.pct);
+        document.getElementById('ov-kpi-hh-bar').style.width = Math.min(100, hh.pct) + '%';
+        document.getElementById('ov-kpi-hh-sub').textContent = hh.compliant + ' / ' + hh.n;
+        setBadgeTarget(document.getElementById('ov-kpi-hh-badge'), hh.pct);
+
+        document.getElementById('ov-kpi-bundles-pct').textContent = fmtPct(hb.pct);
+        document.getElementById('ov-kpi-bundles-bar').style.width = Math.min(100, hb.pct) + '%';
+        document.getElementById('ov-kpi-hais-events').textContent = hb.cases + ' kasus';
+        setBadgeTarget(document.getElementById('ov-kpi-bundles-badge'), hb.pct);
+
+        document.getElementById('ov-kpi-apd-pct').textContent = fmtPct(apd.pct);
+        document.getElementById('ov-kpi-apd-bar').style.width = Math.min(100, apd.pct) + '%';
+        document.getElementById('ov-kpi-apd-sub').textContent = apd.sessions + ' sesi';
+        setBadgeTarget(document.getElementById('ov-kpi-apd-badge'), apd.pct);
+
+        document.getElementById('ov-kpi-mdro-cnt').textContent = md.total;
+        document.getElementById('ov-kpi-mdro-iso').textContent = fmtPct(md.isoPct);
+
+        // Tren bulanan tahun terpilih (atau 2026)
+        var yr = getFilterValues().year === 'ALL' ? '2026' : getFilterValues().year;
+        var hhSeries = [];
+        var hbSeries = [];
+        var apdSeries = [];
+        for (var m = 1; m <= 12; m++) {
+          var pfx = yr + '-' + String(m).padStart(2, '0');
+          var sHh = calcHhStats(state.hh.filter(function (x) { return x.date && x.date.indexOf(pfx) === 0; }));
+          var sHb = calcHaisStats(state.hais.filter(function (x) { return x.date && x.date.indexOf(pfx) === 0; }));
+          var sAp = calcApdStats(state.apd.filter(function (x) { return x.date && x.date.indexOf(pfx) === 0; }));
+          hhSeries.push(sHh.n > 0 ? Number(sHh.pct.toFixed(1)) : null);
+          hbSeries.push(sHb.assessed > 0 ? Number(sHb.pct.toFixed(1)) : null);
+          apdSeries.push(sAp.assessed > 0 ? Number(sAp.pct.toFixed(1)) : null);
+        }
+
+        renderChart('ov_trend', 'chart-ov-trend', {
+          type: 'line',
+          data: {
+            labels: MONTHS_LABEL,
+            datasets: [
+              { label: 'Hand Hygiene (%)', data: hhSeries, borderColor: '#059669', backgroundColor: '#059669', tension: 0.25, spanGaps: true },
+              { label: 'Bundles HAIs (%)', data: hbSeries, borderColor: '#0284c7', backgroundColor: '#0284c7', tension: 0.25, spanGaps: true },
+              { label: 'APD (%)', data: apdSeries, borderColor: '#d97706', backgroundColor: '#d97706', tension: 0.25, spanGaps: true },
+              { label: 'Target 85%', data: MONTHS_LABEL.map(function () { return 85; }), borderColor: '#be123c', borderDash: [5, 5], borderWidth: 1.8, pointRadius: 0 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + '%'; } } } },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+
+        var haiCats = ['IDO', 'ISK', 'VAP', 'HAP', 'IADP', 'Plebitis'];
+        var haiCounts = haiCats.map(function (cat) {
+          return hbRows.filter(function (x) { return x.type === cat; }).reduce(function (acc, item) { return acc + Number(item.cases || 0); }, 0);
+        });
+        renderChart('ov_hais', 'chart-ov-hais', {
+          type: 'bar',
+          data: {
+            labels: haiCats,
+            datasets: [{ label: 'Jumlah Kasus HAIs', data: haiCounts, backgroundColor: '#be123c', borderRadius: 6 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        // Tabel lintas unit
+        var q = (document.getElementById('ov-search-unit').value || '').toLowerCase().trim();
+        var units = RSDGJ_UNITS.filter(function (u) { return !q || u.toLowerCase().indexOf(q) !== -1; });
+
+        document.getElementById('ov-table-units').innerHTML = units.map(function (u, idx) {
+          var uHh = calcHhStats(hhRows.filter(function (x) { return x.unit === u; }));
+          var uHb = calcHaisStats(hbRows.filter(function (x) { return x.unit === u; }));
+          var uAp = calcApdStats(apdRows.filter(function (x) { return x.unit === u; }));
+
+          var hasAny = uHh.n > 0 || uHb.assessed > 0 || uAp.assessed > 0;
+          var avgScore = 0, divCnt = 0;
+          if (uHh.n > 0) { avgScore += uHh.pct; divCnt++; }
+          if (uHb.assessed > 0) { avgScore += uHb.pct; divCnt++; }
+          if (uAp.assessed > 0) { avgScore += uAp.pct; divCnt++; }
+          var meanPct = divCnt > 0 ? avgScore / divCnt : 0;
+
+          var badgeHtml = !hasAny
+            ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500">Belum Ada Data</span>'
+            : (meanPct >= 85
+              ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Tercapai (≥85%)</span>'
+              : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Perlu Pembinaan</span>');
+
+          return '<tr class="hover:bg-slate-50">' +
+            '<td class="py-2.5 px-4 text-center text-slate-400 font-semibold">' + (idx + 1) + '</td>' +
+            '<td class="py-2.5 px-4 font-bold text-slate-900">' + escapeHtml(u) + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-semibold">' + (uHh.n > 0 ? fmtPct(uHh.pct) : '<span class="text-slate-400">-</span>') + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-semibold">' + (uHb.assessed > 0 ? fmtPct(uHb.pct) : '<span class="text-slate-400">-</span>') + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-semibold">' + (uAp.assessed > 0 ? fmtPct(uAp.pct) : '<span class="text-slate-400">-</span>') + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-bold ' + (uHb.cases > 0 ? 'text-rose-700' : 'text-slate-700') + '">' + uHb.cases + '</td>' +
+            '<td class="py-2.5 px-4 text-center">' + badgeHtml + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderHandHygiene() {
+        var rows = filterRecords(state.hh);
+        var st = calcHhStats(rows);
+
+        document.getElementById('hh-kpi-pct').textContent = fmtPct(st.pct);
+        document.getElementById('hh-kpi-opp').textContent = st.n;
+        document.getElementById('hh-kpi-sessions').textContent = st.sessions + ' sesi observasi';
+        document.getElementById('hh-kpi-comp').textContent = st.compliant;
+        document.getElementById('hh-kpi-hr-hw').textContent = 'HR: ' + st.hr + ' • HW: ' + st.hw;
+        document.getElementById('hh-kpi-missed').textContent = st.missed;
+
+        var mKeys = ['m1', 'm2', 'm3', 'm4', 'm5'];
+        var mLabels = ['M1: Sebelum Kontak', 'M2: Aseptik', 'M3: Cairan Tubuh', 'M4: Pasca Kontak', 'M5: Lingkungan'];
+        var mVals = mKeys.map(function (k) {
+          return st.moments[k].opp > 0 ? Number(((st.moments[k].comp / st.moments[k].opp) * 100).toFixed(1)) : 0;
+        });
+        renderChart('hh_m', 'chart-hh-moments', buildBarConfig(mLabels, mVals, '#059669', 'Kepatuhan Momen (%)'));
+
+        var profs = Object.keys(st.byProf);
+        var pVals = profs.map(function (p) {
+          return st.byProf[p].opp > 0 ? Number(((st.byProf[p].comp / st.byProf[p].opp) * 100).toFixed(1)) : 0;
+        });
+        renderChart('hh_p', 'chart-hh-professions', buildBarConfig(profs.length ? profs : ['Belum Ada'], profs.length ? pVals : [0], '#0284c7', 'Kepatuhan Profesi (%)'));
+
+        var fProf = document.getElementById('hh-filter-prof').value;
+        var fShift = document.getElementById('hh-filter-shift').value;
+        var q = (document.getElementById('hh-search').value || '').toLowerCase().trim();
+
+        var filteredLog = rows.filter(function (r) {
+          var okP = fProf === 'ALL' || r.profession === fProf;
+          var okS = fShift === 'ALL' || r.shift === fShift;
+          var okQ = !q || (r.staff + ' ' + r.unit + ' ' + r.profession).toLowerCase().indexOf(q) !== -1;
+          return okP && okS && okQ;
+        });
+
+        document.getElementById('hh-table-body').innerHTML = filteredLog.length === 0
+          ? '<tr><td colspan="12" class="py-6 text-center text-slate-400">Tidak ada data observasi Hand Hygiene sesuai filter.</td></tr>'
+          : filteredLog.map(function (r) {
+            var opp = 0, comp = 0;
+            var cells = ['m1', 'm2', 'm3', 'm4', 'm5'].map(function (k) {
+              var v = r[k] || '-';
+              if (v === 'HR' || v === 'HW' || v === 'MISSED') {
+                opp++;
+                if (v === 'HR' || v === 'HW') comp++;
+              }
+              var cls = (v === 'HR' || v === 'HW')
+                ? 'bg-emerald-100 text-emerald-800'
+                : (v === 'MISSED' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-400');
+              return '<td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ' + cls + '">' + escapeHtml(v) + '</span></td>';
+            }).join('');
+            var rowPct = opp > 0 ? (comp / opp) * 100 : 0;
+
+            return '<tr class="hover:bg-slate-50">' +
+              '<td class="py-2.5 px-3 whitespace-nowrap">' + escapeHtml(r.date) + '</td>' +
+              '<td class="py-2.5 px-3 font-bold whitespace-nowrap">' + escapeHtml(r.unit) + '</td>' +
+              '<td class="py-2.5 px-3 whitespace-nowrap">' + escapeHtml(r.shift) + '</td>' +
+              '<td class="py-2.5 px-3"><div class="font-semibold">' + escapeHtml(r.staff) + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(r.profession) + '</div></td>' +
+              cells +
+              '<td class="py-2.5 px-3 text-right font-bold">' + comp + '/' + opp + '</td>' +
+              '<td class="py-2.5 px-3 text-right font-extrabold ' + (rowPct >= 85 ? 'text-emerald-700' : 'text-rose-700') + '">' + fmtPct(rowPct) + '</td>' +
+              '<td class="py-2.5 px-3 text-slate-600">' + escapeHtml(r.staff) + '</td>' +
+            '</tr>';
+          }).join('');
+      }
+
+      function renderHaisBundles() {
+        var rows = filterRecords(state.hais);
+        var st = calcHaisStats(rows);
+
+        document.getElementById('hb-kpi-pct').textContent = fmtPct(st.pct);
+        document.getElementById('hb-kpi-cases').textContent = st.cases;
+        document.getElementById('hb-kpi-items').textContent = st.ya + ' / ' + st.assessed;
+        document.getElementById('hb-kpi-obs').textContent = st.obs;
+
+        var types = ['ISK', 'VAP', 'IADP', 'IDO', 'HAP', 'Plebitis'];
+        var bPct = types.map(function (t) {
+          var b = st.byType[t];
+          if (!b || (b.ya + b.tidak) === 0) return 0;
+          return Number(((b.ya / (b.ya + b.tidak)) * 100).toFixed(1));
+        });
+        var bCases = types.map(function (t) {
+          return st.byType[t] ? st.byType[t].cases : 0;
+        });
+
+        renderChart('hb_b', 'chart-hb-bundles', buildBarConfig(types, bPct, '#047857', 'Kepatuhan Bundle (%)'));
+        renderChart('hb_t', 'chart-hb-types', {
+          type: 'bar',
+          data: {
+            labels: types,
+            datasets: [{ label: 'Kasus HAIs', data: bCases, backgroundColor: '#be123c', borderRadius: 6 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        var fType = document.getElementById('hb-filter-type').value;
+        var q = (document.getElementById('hb-search').value || '').toLowerCase().trim();
+        var filtered = rows.filter(function (r) {
+          var okT = fType === 'ALL' || r.type === fType;
+          var okQ = !q || (r.unit + ' ' + r.type + ' ' + (r.note || '')).toLowerCase().indexOf(q) !== -1;
+          return okT && okQ;
+        });
+
+        document.getElementById('hb-table-body').innerHTML = filtered.length === 0
+          ? '<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada data surveilans HAIs &amp; Bundles sesuai filter.</td></tr>'
+          : filtered.map(function (r) {
+            var y = Number(r.ya || 0);
+            var t = Number(r.tidak || 0);
+            var p = (y + t) > 0 ? (y / (y + t)) * 100 : 0;
+            return '<tr class="hover:bg-slate-50">' +
+              '<td class="py-2.5 px-3 whitespace-nowrap">' + escapeHtml(r.date) + '</td>' +
+              '<td class="py-2.5 px-3 font-bold">' + escapeHtml(r.unit) + '</td>' +
+              '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">' + escapeHtml(r.type) + '</span></td>' +
+              '<td class="py-2.5 px-3 text-right font-bold text-emerald-700">' + y + '</td>' +
+              '<td class="py-2.5 px-3 text-right font-bold text-rose-700">' + t + '</td>' +
+              '<td class="py-2.5 px-3 text-right font-extrabold">' + fmtPct(p) + '</td>' +
+              '<td class="py-2.5 px-3 text-center font-bold ' + (Number(r.cases) > 0 ? 'text-rose-700' : 'text-slate-600') + '">' + Number(r.cases || 0) + '</td>' +
+              '<td class="py-2.5 px-3 text-slate-600">' + escapeHtml(r.note || '-') + '</td>' +
+            '</tr>';
+          }).join('');
+      }
+
+      function renderApd() {
+        var rows = filterRecords(state.apd);
+        var st = calcApdStats(rows);
+
+        document.getElementById('apd-kpi-pct').textContent = fmtPct(st.pct);
+        document.getElementById('apd-kpi-sessions').textContent = st.sessions;
+        document.getElementById('apd-kpi-full').textContent = st.fullCount + ' sesi patuh penuh';
+        document.getElementById('apd-kpi-items').textContent = st.compliant + ' / ' + st.assessed;
+        document.getElementById('apd-kpi-nc').textContent = st.ncCount;
+
+        var isoLabels = ['Kontak', 'Droplet', 'Airborne'];
+        var isoVals = isoLabels.map(function (k) {
+          var b = st.byIso[k];
+          return b && b.ass > 0 ? Number(((b.comp / b.ass) * 100).toFixed(1)) : 0;
+        });
+        renderChart('apd_i', 'chart-apd-isolation', buildBarConfig(isoLabels, isoVals, '#059669', 'Kepatuhan Isolasi (%)'));
+
+        var profs = Object.keys(st.byProf);
+        var pVals = profs.map(function (p) {
+          var b = st.byProf[p];
+          return b && b.ass > 0 ? Number(((b.comp / b.ass) * 100).toFixed(1)) : 0;
+        });
+        renderChart('apd_p', 'chart-apd-prof', buildBarConfig(profs.length ? profs : ['Belum Ada'], profs.length ? pVals : [0], '#0d9488', 'Kepatuhan Profesi (%)'));
+
+        var fIso = document.getElementById('apd-filter-iso').value;
+        var q = (document.getElementById('apd-search').value || '').toLowerCase().trim();
+        var filtered = rows.filter(function (r) {
+          var okI = fIso === 'ALL' || r.isolation === fIso;
+          var okQ = !q || (r.unit + ' ' + r.profession + ' ' + (r.auditor || '')).toLowerCase().indexOf(q) !== -1;
+          return okI && okQ;
+        });
+
+        document.getElementById('apd-table-body').innerHTML = filtered.length === 0
+          ? '<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada data audit APD sesuai filter.</td></tr>'
+          : filtered.map(function (r) {
+            var c = Number(r.compliant || 0);
+            var a = Number(r.assessed || 0);
+            var pct = a > 0 ? (c / a) * 100 : 0;
+            var isFull = a > 0 && c >= a;
+            return '<tr class="hover:bg-slate-50">' +
+              '<td class="py-2.5 px-3 whitespace-nowrap">' + escapeHtml(r.date) + '</td>' +
+              '<td class="py-2.5 px-3 font-bold">' + escapeHtml(r.unit) + '</td>' +
+              '<td class="py-2.5 px-3">' + escapeHtml(r.profession) + '</td>' +
+              '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">' + escapeHtml(r.isolation) + '</span></td>' +
+              '<td class="py-2.5 px-3 text-right font-bold">' + c + '/' + a + '</td>' +
+              '<td class="py-2.5 px-3 text-right font-extrabold ' + (pct >= 85 ? 'text-emerald-700' : 'text-rose-700') + '">' + fmtPct(pct) + '</td>' +
+              '<td class="py-2.5 px-3 text-center">' + (isFull
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Patuh</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Tidak Patuh</span>') + '</td>' +
+              '<td class="py-2.5 px-3 text-slate-600">' + escapeHtml(r.auditor || '-') + '</td>' +
+            '</tr>';
+          }).join('');
+      }
+
+      function renderMdro() {
+        var rows = filterRecords(state.mdro);
+        var st = calcMdroStats(rows);
+
+        document.getElementById('mdro-kpi-total').textContent = st.total;
+        document.getElementById('mdro-kpi-iso').textContent = fmtPct(st.isoPct);
+        document.getElementById('mdro-kpi-amr').textContent = fmtPct(st.amrPct);
+        document.getElementById('mdro-kpi-top').textContent = st.topType;
+
+        var tKeys = Object.keys(st.byType);
+        renderChart('md_t', 'chart-mdro-types', {
+          type: 'bar',
+          data: {
+            labels: tKeys.length ? tKeys : ['Belum Ada'],
+            datasets: [{ label: 'Jumlah Isolat', data: tKeys.length ? tKeys.map(function (k) { return st.byType[k]; }) : [0], backgroundColor: '#be123c', borderRadius: 6 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        var uKeys = Object.keys(st.byUnit);
+        renderChart('md_u', 'chart-mdro-units', {
+          type: 'bar',
+          data: {
+            labels: uKeys.length ? uKeys : ['Belum Ada'],
+            datasets: [{ label: 'Kasus MDRO per Unit', data: uKeys.length ? uKeys.map(function (k) { return st.byUnit[k]; }) : [0], backgroundColor: '#0284c7', borderRadius: 6 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        var fType = document.getElementById('mdro-filter-type').value;
+        var q = (document.getElementById('mdro-search').value || '').toLowerCase().trim();
+        var filtered = rows.filter(function (r) {
+          var okT = fType === 'ALL' || r.type === fType;
+          var okQ = !q || (r.unit + ' ' + r.type + ' ' + r.specimen + ' ' + r.antibiotic).toLowerCase().indexOf(q) !== -1;
+          return okT && okQ;
+        });
+
+        document.getElementById('mdro-table-body').innerHTML = filtered.length === 0
+          ? '<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data surveilans MDRO / AMR sesuai filter.</td></tr>'
+          : filtered.map(function (r) {
+            return '<tr class="hover:bg-slate-50">' +
+              '<td class="py-2.5 px-3 whitespace-nowrap">' + escapeHtml(r.date) + '</td>' +
+              '<td class="py-2.5 px-3 font-bold">' + escapeHtml(r.unit) + '</td>' +
+              '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">' + escapeHtml(r.type) + '</span></td>' +
+              '<td class="py-2.5 px-3">' + escapeHtml(r.specimen) + '</td>' +
+              '<td class="py-2.5 px-3">' + escapeHtml(r.antibiotic) + '</td>' +
+              '<td class="py-2.5 px-3 text-center font-semibold">' + escapeHtml(r.isolationOk) + '</td>' +
+              '<td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (r.amrStatus === 'Rasional' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escapeHtml(r.amrStatus) + '</span></td>' +
+            '</tr>';
+          }).join('');
+      }
+
+      function renderAll() {
+        updateFilterSummaryBadge();
+        renderOverview();
+        renderHandHygiene();
+        renderHaisBundles();
+        renderApd();
+        renderMdro();
+      }
+
+      // =====================================================================
+      // NAVIGASI & INTERAKSI PENGGUNA
+      // =====================================================================
+      function navigateTo(modKey) {
+        activeModule = modKey;
+        var info = MODULE_INFO[modKey] || MODULE_INFO.overview;
+        document.getElementById('top-module-title').textContent = info.title;
+        document.getElementById('top-module-subtitle').textContent = info.subtitle;
+
+        document.querySelectorAll('.module-section').forEach(function (sec) {
+          sec.classList.toggle('hidden', sec.id !== 'sec-' + modKey);
+        });
+
+        document.querySelectorAll('.nav-module-btn').forEach(function (btn) {
+          var isAct = btn.getAttribute('data-nav') === modKey;
+          btn.className = isAct
+            ? 'nav-module-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold bg-white text-ppi-950 shadow-sm transition'
+            : 'nav-module-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white transition';
+        });
+
+        // Sinkronkan pilihan modul pada modal tambah data
+        var mapInp = { 'hand-hygiene': 'hh', 'hais-bundles': 'hais', apd: 'apd', mdro: 'mdro' };
+        if (mapInp[modKey]) {
+          document.getElementById('inp-module').value = mapInp[modKey];
+          toggleSubform(mapInp[modKey]);
+        }
+
+        closeSidebarDrawer();
+        renderAll();
+      }
+
+      function openSidebarDrawer() {
+        document.getElementById('sidebar-drawer').classList.remove('-translate-x-full');
+        document.getElementById('sidebar-overlay').classList.remove('hidden');
+      }
+
+      function closeSidebarDrawer() {
+        document.getElementById('sidebar-drawer').classList.add('-translate-x-full');
+        document.getElementById('sidebar-overlay').classList.add('hidden');
+      }
+
+      function toggleSubform(mode) {
+        ['hh', 'hais', 'apd', 'mdro'].forEach(function (k) {
+          document.getElementById('subform-' + k).classList.toggle('hidden', k !== mode);
+        });
+      }
+
+      function exportJSON() {
+        var blob = new Blob([JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          portal: 'komiteppirsdgj.netlify.app',
+          data: state
+        }, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'komite-ppi-rsdgj-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File cadangan JSON berhasil diunduh');
+      }
+
+      function exportCSV() {
+        var rows = filterRecords(state.hh);
+        var header = ['Tanggal', 'Unit', 'Shift', 'Profesi', 'Petugas', 'M1', 'M2', 'M3', 'M4', 'M5'];
+        var csvLines = [header.join(',')];
+        rows.forEach(function (r) {
+          csvLines.push([
+            r.date, r.unit, r.shift, r.profession, r.staff, r.m1, r.m2, r.m3, r.m4, r.m5
+          ].map(function (v) {
+            return '"' + String(v || '').replace(/"/g, '""') + '"';
+          }).join(','));
+        });
+        var blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'rekap-hand-hygiene-rsdgj-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File CSV rekap berhasil diunduh');
+      }
+
+      function syncFromConfiguredUrls() {
+        var hasUrl = Boolean(urlConfig.hh || urlConfig.hais || urlConfig.apd);
+        if (!hasUrl) {
+          document.getElementById('cfg-url-hh').value = urlConfig.hh || '';
+          document.getElementById('cfg-url-hais').value = urlConfig.hais || '';
+          document.getElementById('cfg-url-apd').value = urlConfig.apd || '';
+          document.getElementById('modal-sheets-guide').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('sync-status-label').textContent = 'Menyinkronkan...';
+        var tasks = [];
+        if (urlConfig.hh) {
+          tasks.push(fetch(urlConfig.hh).then(function (r) { return r.json(); }).then(function (j) {
+            if (Array.isArray(j.data)) state.hh = j.data;
+          }).catch(function () {}));
+        }
+        if (urlConfig.apd) {
+          tasks.push(fetch(urlConfig.apd).then(function (r) { return r.json(); }).then(function (j) {
+            if (Array.isArray(j.data)) state.apd = j.data;
+          }).catch(function () {}));
+        }
+        Promise.all(tasks).then(function () {
+          saveState(state);
+          renderAll();
+          document.getElementById('sync-status-label').textContent = 'Tersinkron URL';
+          showToast('Sinkronisasi endpoint selesai');
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        // Isi dropdown unit RSD Gunung Jati
+        var unitFilterEl = document.getElementById('filter-unit');
+        var unitInpEl = document.getElementById('inp-unit');
+        RSDGJ_UNITS.forEach(function (u) {
+          var opt1 = document.createElement('option');
+          opt1.value = u;
+          opt1.textContent = u;
+          opt1.className = 'text-slate-900 bg-white';
+          unitFilterEl.appendChild(opt1);
+
+          var opt2 = document.createElement('option');
+          opt2.value = u;
+          opt2.textContent = u;
+          unitInpEl.appendChild(opt2);
+        });
+
+        document.getElementById('inp-date').value = new Date().toISOString().slice(0, 10);
+
+        // Event navigasi sidebar
+        document.getElementById('btn-open-sidebar').addEventListener('click', openSidebarDrawer);
+        document.getElementById('btn-close-sidebar').addEventListener('click', closeSidebarDrawer);
+        document.getElementById('sidebar-overlay').addEventListener('click', closeSidebarDrawer);
+
+        document.querySelectorAll('.nav-module-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            navigateTo(btn.getAttribute('data-nav'));
+          });
+        });
+
+        // Event filter global & tabel
+        ['filter-year', 'filter-period', 'filter-unit', 'hh-filter-prof', 'hh-filter-shift', 'hb-filter-type', 'apd-filter-iso', 'mdro-filter-type'].forEach(function (id) {
+          document.getElementById(id).addEventListener('change', renderAll);
+        });
+        ['ov-search-unit', 'hh-search', 'hb-search', 'apd-search', 'mdro-search'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', renderAll);
+        });
+
+        // Event modal tambah data
+        function openInputModal() {
+          document.getElementById('modal-input-data').classList.remove('hidden');
+        }
+        function closeInputModal() {
+          document.getElementById('modal-input-data').classList.add('hidden');
+        }
+        document.getElementById('btn-quick-add').addEventListener('click', openInputModal);
+        document.getElementById('side-open-input').addEventListener('click', function () {
+          closeSidebarDrawer();
+          openInputModal();
+        });
+        document.getElementById('btn-close-input-modal').addEventListener('click', closeInputModal);
+        document.getElementById('btn-cancel-input-modal').addEventListener('click', closeInputModal);
+
+        document.getElementById('inp-module').addEventListener('change', function (e) {
+          toggleSubform(e.target.value);
+        });
+
+        document.getElementById('form-add-observation').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var mod = document.getElementById('inp-module').value;
+          var dt = document.getElementById('inp-date').value;
+          var un = document.getElementById('inp-unit').value;
+          var id = 'loc-' + Date.now();
+
+          if (mod === 'hh') {
+            state.hh.unshift({
+              id: id,
+              date: dt,
+              unit: un,
+              shift: document.getElementById('hh-inp-shift').value,
+              profession: document.getElementById('hh-inp-prof').value,
+              staff: document.getElementById('hh-inp-staff').value.trim() || 'Auditor PPI',
+              m1: document.getElementById('hh-m1').value,
+              m2: document.getElementById('hh-m2').value,
+              m3: document.getElementById('hh-m3').value,
+              m4: document.getElementById('hh-m4').value,
+              m5: document.getElementById('hh-m5').value
+            });
+          } else if (mod === 'hais') {
+            state.hais.unshift({
+              id: id,
+              date: dt,
+              unit: un,
+              type: document.getElementById('hb-inp-type').value,
+              ya: Number(document.getElementById('hb-inp-ya').value || 0),
+              tidak: Number(document.getElementById('hb-inp-tidak').value || 0),
+              cases: Number(document.getElementById('hb-inp-cases').value || 0),
+              note: document.getElementById('hb-inp-note').value.trim()
+            });
+          } else if (mod === 'apd') {
+            state.apd.unshift({
+              id: id,
+              date: dt,
+              unit: un,
+              profession: document.getElementById('apd-inp-prof').value,
+              isolation: document.getElementById('apd-inp-iso').value,
+              compliant: Number(document.getElementById('apd-inp-patuh').value || 0),
+              assessed: Number(document.getElementById('apd-inp-dinilai').value || 1),
+              auditor: document.getElementById('apd-inp-note').value.trim() || 'IPCLN Unit'
+            });
+          } else if (mod === 'mdro') {
+            state.mdro.unshift({
+              id: id,
+              date: dt,
+              unit: un,
+              type: document.getElementById('mdro-inp-type').value,
+              specimen: document.getElementById('mdro-inp-spec').value.trim() || 'Spesimen Klinis',
+              antibiotic: document.getElementById('mdro-inp-abx').value.trim() || 'Regimen PPRA',
+              isolationOk: document.getElementById('mdro-inp-iso').value,
+              amrStatus: document.getElementById('mdro-inp-amr').value
+            });
+          }
+
+          saveState(state);
+          closeInputModal();
+          renderAll();
+          showToast('Data observasi baru tersimpan secara lokal');
+        });
+
+        // Modal Google Sheets / Apps Script
+        function openSheetsModal() {
+          document.getElementById('cfg-url-hh').value = urlConfig.hh || '';
+          document.getElementById('cfg-url-hais').value = urlConfig.hais || '';
+          document.getElementById('cfg-url-apd').value = urlConfig.apd || '';
+          document.getElementById('modal-sheets-guide').classList.remove('hidden');
+        }
+        document.getElementById('btn-sync-sheets').addEventListener('click', syncFromConfiguredUrls);
+        document.getElementById('side-open-sheets').addEventListener('click', function () {
+          closeSidebarDrawer();
+          openSheetsModal();
+        });
+        document.getElementById('btn-close-sheets-modal').addEventListener('click', function () {
+          document.getElementById('modal-sheets-guide').classList.add('hidden');
+        });
+        document.getElementById('form-sheets-urls').addEventListener('submit', function (e) {
+          e.preventDefault();
+          urlConfig = {
+            hh: document.getElementById('cfg-url-hh').value.trim(),
+            hais: document.getElementById('cfg-url-hais').value.trim(),
+            apd: document.getElementById('cfg-url-apd').value.trim()
+          };
+          saveUrlConfig(urlConfig);
+          document.getElementById('modal-sheets-guide').classList.add('hidden');
+          showToast('Konfigurasi URL tersimpan');
+        });
+
+        // Ekspor / Impor / Reset / Cetak
+        document.getElementById('side-export-json').addEventListener('click', exportJSON);
+        document.getElementById('side-export-csv').addEventListener('click', exportCSV);
+        document.getElementById('btn-print-page').addEventListener('click', function () { window.print(); });
+
+        document.getElementById('input-import-json').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(ev.target.result);
+              var src = parsed.data || parsed;
+              if (src && Array.isArray(src.hh) && Array.isArray(src.hais) && Array.isArray(src.apd) && Array.isArray(src.mdro)) {
+                state = src;
+                saveState(state);
+                renderAll();
+                showToast('Data JSON berhasil diimpor');
+              } else {
+                showToast('Struktur file JSON tidak sesuai');
+              }
+            } catch (err) {
+              showToast('Gagal membaca file JSON');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('side-reset-demo').addEventListener('click', function () {
+          state = createSeedData();
+          saveState(state);
+          renderAll();
+          closeSidebarDrawer();
+          showToast('Data dikembalikan ke set bawaan 2026');
+        });
+
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
