@@ -278,16 +278,16 @@
 
         <div class="header-actions no-print">
           <button type="button" id="btn-admin-lock" class="btn btn-admin-on hidden">Mode Admin: AKTIF (Kunci)</button>
-          <button type="button" id="btn-import-excel" class="btn btn-excel">Import Excel (.xlsx)</button>
-          <button type="button" id="btn-config-gas" class="btn btn-glass">Atur URL Sheets</button>
-          <button type="button" id="btn-sync-now" class="btn btn-sync">
+          <button type="button" id="btn-import-excel" class="btn btn-excel admin-only-control hidden">Import Excel (.xlsx)</button>
+          <button type="button" id="btn-config-gas" class="btn btn-glass admin-only-control hidden">Atur URL Sheets</button>
+          <button type="button" id="btn-sync-now" class="btn btn-sync admin-only-control hidden">
             <svg id="sync-spinner" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             Sinkronkan
           </button>
-          <button type="button" id="btn-retry-queue" class="btn btn-queue hidden">Kirim Antrean (<span id="queue-count">0</span>)</button>
-          <button type="button" id="btn-print" class="btn btn-white">Cetak PDF</button>
+          <button type="button" id="btn-retry-queue" class="btn btn-queue admin-only-control hidden">Kirim Antrean (<span id="queue-count">0</span>)</button>
+          <button type="button" id="btn-print" class="btn btn-white admin-only-control hidden">Cetak PDF</button>
         </div>
       </div>
 
@@ -360,7 +360,7 @@
           <p style="font-size:12px;color:#92400e;margin-top:2px;">Klik <strong>Import Excel (.xlsx)</strong> untuk membaca langsung file <em>Dashboard_Surveilans_PPI_RSD_Gunung_Jati READY.xlsx</em> (34 unit), isi entri harian pada Tab 3, atau hubungkan ke Google Sheets.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="btn-import-banner" class="btn btn-excel">Import File Excel (.xlsx)</button>
+          <button type="button" id="btn-import-banner" class="btn btn-excel admin-only-control hidden">Import File Excel (.xlsx)</button>
           <button type="button" id="btn-goto-input-banner" class="btn btn-primary">+ Input Surveilans Harian</button>
         </div>
       </div>
@@ -543,7 +543,7 @@
               <option value="BELUM LENGKAP">Belum Lengkap</option>
               <option value="BELUM DIISI">Belum Diisi</option>
             </select>
-            <button type="button" id="btn-export-rekap-csv" class="btn btn-outline" style="padding:6px 12px;font-size:12px;">Ekspor CSV Rekap</button>
+            <button type="button" id="btn-export-rekap-csv" class="btn btn-outline admin-only-control hidden" style="padding:6px 12px;font-size:12px;">Ekspor CSV Rekap</button>
           </div>
         </div>
         <div class="table-scroll table-scroll-tall sticky-head">
@@ -749,10 +749,10 @@
             <div class="card-sub">Data dari import workbook Excel, input form web, maupun sinkronisasi Google Sheets</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="btn-import-excel-2" class="btn btn-excel" style="padding:7px 12px;">Import Excel (.xlsx)</button>
-            <button type="button" id="btn-export-csv" class="btn btn-outline" style="padding:7px 12px;font-size:12px;">Ekspor CSV</button>
-            <button type="button" id="btn-export-json" class="btn btn-outline" style="padding:7px 12px;font-size:12px;">Backup JSON</button>
-            <label class="btn btn-outline" style="padding:7px 12px;font-size:12px;cursor:pointer;">
+            <button type="button" id="btn-import-excel-2" class="btn btn-excel admin-only-control hidden" style="padding:7px 12px;">Import Excel (.xlsx)</button>
+            <button type="button" id="btn-export-csv" class="btn btn-outline admin-only-control hidden" style="padding:7px 12px;font-size:12px;">Ekspor CSV</button>
+            <button type="button" id="btn-export-json" class="btn btn-outline admin-only-control hidden" style="padding:7px 12px;font-size:12px;">Backup JSON</button>
+            <label class="btn btn-outline admin-only-control hidden" style="padding:7px 12px;font-size:12px;cursor:pointer;">
               Restore JSON
               <input type="file" id="import-json-input" accept=".json" style="display:none;" />
             </label>
@@ -965,6 +965,14 @@
       var secretClicks = 0;
       var chartDaily = null, chartPlebitis = null, chartRates = null, chartTopUnits = null;
 
+      function updateAdminControls() {
+        document.querySelectorAll('.admin-only-control').forEach(function (control) {
+          var isQueue = control.id === 'btn-retry-queue';
+          var visible = isAdminUnlocked && (!isQueue || (offlineQueue.length > 0 && gasSurvUrl));
+          control.classList.toggle('hidden', !visible);
+        });
+      }
+
       function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
           return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -1036,10 +1044,8 @@
       }
 
       function refreshQueueBadge() {
-        var btn = document.getElementById('btn-retry-queue');
         document.getElementById('queue-count').textContent = offlineQueue.length;
-        if (offlineQueue.length > 0 && gasSurvUrl) btn.classList.remove('hidden');
-        else btn.classList.add('hidden');
+        updateAdminControls();
       }
 
       // Parse Excel Workbook (Dashboard_Surveilans_PPI_RSD_Gunung_Jati READY.xlsx)
@@ -1976,6 +1982,7 @@
           document.getElementById('btn-admin-lock').classList.remove('hidden');
           document.getElementById('th-aksi-admin').classList.remove('hidden');
           document.getElementById('btn-clear-all-admin').classList.remove('hidden');
+          updateAdminControls();
           renderAll();
           showToast('Mode Admin Surveilans AKTIF');
         } else {
@@ -1987,6 +1994,7 @@
         document.getElementById('btn-admin-lock').classList.add('hidden');
         document.getElementById('th-aksi-admin').classList.add('hidden');
         document.getElementById('btn-clear-all-admin').classList.add('hidden');
+        updateAdminControls();
         renderAll();
         showToast('Mode Admin dikunci');
       });

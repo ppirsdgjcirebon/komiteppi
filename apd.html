@@ -282,21 +282,21 @@
 
         <div class="header-actions no-print">
           <button type="button" id="btn-admin-lock" class="btn btn-admin-on hidden">Mode Admin: AKTIF (Kunci)</button>
-          <button type="button" id="btn-config-gas" class="btn btn-glass">Atur URL Sheets</button>
-          <button type="button" id="btn-sync-now" class="btn btn-sync">
+          <button type="button" id="btn-config-gas" class="btn btn-glass admin-only-control hidden">Atur URL Sheets</button>
+          <button type="button" id="btn-sync-now" class="btn btn-sync admin-only-control hidden">
             <svg id="sync-spinner" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             Sinkronkan Sekarang
           </button>
-          <button type="button" id="btn-offline-queue" class="btn btn-queue hidden">Kirim Antrean (<span id="offline-queue-count">0</span>)</button>
-          <button type="button" id="btn-export-csv" class="btn btn-glass">Export CSV</button>
-          <button type="button" id="btn-backup-json" class="btn btn-glass">Backup JSON</button>
-          <label class="btn btn-glass" style="cursor:pointer;">
+          <button type="button" id="btn-offline-queue" class="btn btn-queue admin-only-control hidden">Kirim Antrean (<span id="offline-queue-count">0</span>)</button>
+          <button type="button" id="btn-export-csv" class="btn btn-glass admin-only-control hidden">Export CSV</button>
+          <button type="button" id="btn-backup-json" class="btn btn-glass admin-only-control hidden">Backup JSON</button>
+          <label class="btn btn-glass admin-only-control hidden" style="cursor:pointer;">
             Restore JSON
             <input type="file" id="input-restore-json" accept=".json" class="hidden" />
           </label>
-          <button type="button" id="btn-print" class="btn btn-white">Cetak</button>
+          <button type="button" id="btn-print" class="btn btn-white admin-only-control hidden">Cetak</button>
         </div>
       </div>
 
@@ -342,7 +342,7 @@
           <p style="font-size:12px;color:#92400e;margin-top:2px;">Pasang kode Google Apps Script pada spreadsheet APD Anda, lalu klik tombol di samping untuk menempelkan URL Web App-nya.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="btn-open-gas-banner" class="btn btn-queue">Pasang URL Apps Script</button>
+          <button type="button" id="btn-open-gas-banner" class="btn btn-queue admin-only-control hidden">Pasang URL Apps Script</button>
           <button type="button" id="btn-goto-input-banner" class="btn btn-primary">+ Input Observasi APD</button>
         </div>
       </div>
@@ -801,6 +801,14 @@
       var itemSelections = {};
       var charts = { transmisi: null, profesi: null, units: null, monthly: null };
 
+      function updateAdminControls() {
+        document.querySelectorAll('.admin-only-control').forEach(function (control) {
+          var isQueue = control.id === 'btn-offline-queue';
+          var visible = isAdminMode && (!isQueue || offlineQueue.length > 0);
+          control.classList.toggle('hidden', !visible);
+        });
+      }
+
       function esc(s) {
         if (s === null || s === undefined) return '';
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -914,19 +922,14 @@
         var badge = document.getElementById('gas-status-badge');
         var dot = document.getElementById('gas-status-dot');
         var text = document.getElementById('gas-status-text');
-        var qBtn = document.getElementById('btn-offline-queue');
         var qCnt = document.getElementById('offline-queue-count');
         var setupBanner = document.getElementById('gas-setup-banner');
 
         if (gasApdUrl) setupBanner.classList.add('hidden');
         else setupBanner.classList.remove('hidden');
 
-        if (offlineQueue.length > 0) {
-          qBtn.classList.remove('hidden');
-          qCnt.textContent = offlineQueue.length;
-        } else {
-          qBtn.classList.add('hidden');
-        }
+        qCnt.textContent = offlineQueue.length;
+        updateAdminControls();
 
         if (!gasApdUrl) {
           badge.className = 'pill-badge pill-sync-warn';
@@ -1652,6 +1655,7 @@
             document.getElementById('admin-pin-modal').classList.add('hidden');
             document.getElementById('btn-admin-lock').classList.remove('hidden');
             document.getElementById('th-log-action').classList.remove('hidden');
+            updateAdminControls();
             renderLogTable();
             showToast('Mode Admin APD AKTIF');
           } else {
@@ -1662,6 +1666,7 @@
           isAdminMode = false;
           document.getElementById('btn-admin-lock').classList.add('hidden');
           document.getElementById('th-log-action').classList.add('hidden');
+          updateAdminControls();
           renderLogTable();
           showToast('Mode Admin dikunci kembali');
         });
@@ -1715,6 +1720,7 @@
           showToast('Unit "' + nm + '" ditambahkan');
         });
 
+        updateAdminControls();
         refreshAllViews();
         if (gasApdUrl) pullFromGas(false);
       });
