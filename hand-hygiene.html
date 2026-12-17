@@ -978,22 +978,22 @@
             </svg>
             <span>Mode Admin: AKTIF (Kunci)</span>
           </button>
-          <button type="button" id="btn-sync-now" class="btn btn-sync admin-only-control hidden">
+          <button type="button" id="btn-sync-now" class="btn btn-sync">
             <svg id="sync-spinner" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             Sinkronkan Sekarang
           </button>
-          <button type="button" id="btn-offline-queue" class="btn btn-queue admin-only-control hidden">
+          <button type="button" id="btn-offline-queue" class="btn btn-queue hidden">
             Kirim Antrean Offline (<span id="offline-queue-count">0</span>)
           </button>
-          <button type="button" id="btn-export-csv" class="btn btn-glass admin-only-control hidden">Export CSV</button>
-          <button type="button" id="btn-backup-json" class="btn btn-glass admin-only-control hidden">Backup JSON</button>
-          <label class="btn btn-glass admin-only-control hidden" style="cursor:pointer;">
+          <button type="button" id="btn-export-csv" class="btn btn-glass">Export CSV</button>
+          <button type="button" id="btn-backup-json" class="btn btn-glass">Backup JSON</button>
+          <label class="btn btn-glass" style="cursor:pointer;">
             Restore JSON
             <input type="file" id="input-restore-json" accept=".json" class="hidden" />
           </label>
-          <button type="button" id="btn-print" class="btn btn-white admin-only-control hidden">Cetak</button>
+          <button type="button" id="btn-print" class="btn btn-white">Cetak</button>
         </div>
       </div>
 
@@ -1041,7 +1041,7 @@
           <p style="font-size:12px;color:#92400e;margin-top:2px;">Silakan klik "Sinkronkan Sekarang" untuk menarik data dari Google Sheets atau input observasi baru pada Tab 2.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="btn-sync-banner" class="btn btn-queue admin-only-control hidden">Sinkronkan Sekarang</button>
+          <button type="button" id="btn-sync-banner" class="btn btn-queue">Sinkronkan Sekarang</button>
           <button type="button" id="btn-goto-input-banner" class="btn btn-primary">+ Input Observasi</button>
         </div>
       </div>
@@ -1736,14 +1736,6 @@
       var monthlyRtl = safeReadStorage('rsdgj_hh_monthly_rtl_v2', {});
       var chartInstances = { moments: null, professions: null, methods: null, units: null, monthly: null };
 
-      function updateAdminControls() {
-        document.querySelectorAll('.admin-only-control').forEach(function (control) {
-          var isQueue = control.id === 'btn-offline-queue';
-          var visible = isAdminMode && (!isQueue || offlineQueue.length > 0);
-          control.classList.toggle('hidden', !visible);
-        });
-      }
-
       function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -1783,8 +1775,6 @@
         var thAction = document.getElementById('th-log-action');
         var logCard = document.getElementById('admin-log-card');
         var logNotice = document.getElementById('log-admin-notice');
-
-        updateAdminControls();
 
         if (isAdminMode) {
           if (lockBtn) lockBtn.classList.remove('hidden');
@@ -1957,8 +1947,12 @@
         var queueCount = document.getElementById('offline-queue-count');
 
         if (queueBtn && queueCount) {
-          queueCount.textContent = offlineQueue.length;
-          updateAdminControls();
+          if (offlineQueue.length > 0) {
+            queueBtn.classList.remove('hidden');
+            queueCount.textContent = offlineQueue.length;
+          } else {
+            queueBtn.classList.add('hidden');
+          }
         }
 
         if (!badge || !dot || !text) return;
