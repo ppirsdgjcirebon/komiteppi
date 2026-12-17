@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Keseluruhan Komite PPI - RSD Gunung Jati</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --green:#065f46; --green2:#047857; --mint:#ecfdf5; --ink:#12372e; --muted:#64748b; --page:#f3f7f5; --line:#dbe7e1; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--page); color:var(--ink); font-family:Inter,Segoe UI,Arial,sans-serif; }
+    .top { background:linear-gradient(135deg,#064e3b,#087f5b); color:#fff; padding:25px 34px 27px; }
+    .top-row { display:flex; justify-content:space-between; gap:18px; align-items:flex-start; }
+    .eyebrow { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#a7f3d0; }
+    h1 { margin:7px 0 5px; font-size:clamp(1.35rem,2.6vw,2.15rem); letter-spacing:-.03em; }
+    .sub { color:#d1fae5; font-size:.86rem; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { border:1px solid rgba(255,255,255,.28); border-radius:9px; background:rgba(255,255,255,.13); color:#fff; padding:9px 12px; font-weight:700; cursor:pointer; text-decoration:none; font-size:.78rem; }
+    .btn:hover { background:rgba(255,255,255,.25); }
+    main { max-width:1500px; margin:0 auto; padding:18px 24px 34px; }
+    .status { display:flex; align-items:center; gap:8px; margin-bottom:14px; color:var(--muted); font-size:.78rem; }
+    .dot { width:9px; height:9px; border-radius:50%; background:#f59e0b; display:inline-block; }
+    .dot.ok { background:#10b981; }
+    .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
+    .kpi,.card,.module { background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 5px 18px rgba(15,70,50,.05); }
+    .kpi { padding:16px 18px; }
+    .kpi-label { color:var(--muted); font-size:.76rem; font-weight:700; }
+    .kpi-value { color:var(--green); font-size:1.75rem; font-weight:850; margin-top:5px; }
+    .kpi-note { color:var(--muted); font-size:.72rem; margin-top:4px; }
+    .grid { display:grid; grid-template-columns:1.25fr .75fr; gap:16px; margin-bottom:16px; }
+    .card { padding:17px; min-width:0; }
+    .card h2 { font-size:1rem; margin:0; }
+    .card p { margin:4px 0 13px; color:var(--muted); font-size:.76rem; }
+    .chart-box { height:300px; position:relative; }
+    .modules { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+    .module { padding:14px; border-top:4px solid var(--green2); }
+    .module-head { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+    .module h3 { font-size:.86rem; margin:0; }
+    .module-icon { font-size:1.25rem; }
+    .module-value { color:var(--green); font-size:1.25rem; font-weight:850; margin:14px 0 3px; }
+    .module-note { min-height:30px; color:var(--muted); font-size:.7rem; line-height:1.35; }
+    .module-link { display:inline-block; margin-top:11px; color:var(--green2); font-size:.72rem; font-weight:800; text-decoration:none; }
+    .module-link:hover { text-decoration:underline; }
+    .legend-note { margin-top:10px; color:var(--muted); font-size:.7rem; }
+    @media(max-width:1000px){ .kpis{grid-template-columns:repeat(2,1fr)} .modules{grid-template-columns:repeat(2,1fr)} .grid{grid-template-columns:1fr} }
+    @media(max-width:600px){ .top{padding:20px 16px} main{padding:14px 12px 26px} .top-row{display:block} .actions{margin-top:14px} .kpis{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:13px}.kpi-value{font-size:1.35rem}.modules{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <div class="eyebrow">Komite Pencegahan dan Pengendalian Infeksi</div>
+        <h1>Dashboard Keseluruhan Komite PPI</h1>
+        <div class="sub">RSD Gunung Jati Kota Cirebon • Ringkasan Audit, Surveilans, dan Kepatuhan</div>
+      </div>
+      <div class="actions">
+        <button id="btnRefresh" class="btn" type="button">↻ Segarkan Data</button>
+        <a class="btn" href="index.html">Menu Modul</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Mengambil ringkasan data...</span><span id="updatedText"></span></div>
+
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Modul Terpantau</div><div id="kpiModules" class="kpi-value">0/5</div><div class="kpi-note">Sumber data berhasil dibaca</div></div>
+      <div class="kpi"><div class="kpi-label">Total Data Observasi</div><div id="kpiRecords" class="kpi-value">0</div><div class="kpi-note">Gabungan data yang tersedia</div></div>
+      <div class="kpi"><div class="kpi-label">Rata-rata Kepatuhan</div><div id="kpiCompliance" class="kpi-value">-</div><div class="kpi-note">Hand Hygiene, APD, MDRO, Bundles</div></div>
+      <div class="kpi"><div class="kpi-label">Indikator Perlu Perhatian</div><div id="kpiAttention" class="kpi-value">0</div><div class="kpi-note">Capaian di bawah target 85%</div></div>
+    </section>
+
+    <section class="grid">
+      <div class="card"><h2>Perbandingan Kepatuhan Antar-Modul</h2><p>Surveilans HAIs ditampilkan terpisah karena menggunakan indikator insiden, bukan persentase kepatuhan.</p><div class="chart-box"><canvas id="complianceChart"></canvas></div></div>
+      <div class="card"><h2>Distribusi Data per Modul</h2><p>Jumlah data yang berhasil dibaca dari setiap modul.</p><div class="chart-box"><canvas id="volumeChart"></canvas></div></div>
+    </section>
+
+    <section class="card" style="margin-bottom:16px;"><h2>Tren Kepatuhan Bundles HAIs</h2><p>Tren bulanan berdasarkan tab REKAP_ANALISIS pada spreadsheet Bundles HAIs.</p><div class="chart-box"><canvas id="bundleTrendChart"></canvas></div><div class="legend-note">Target kepatuhan: 85%</div></section>
+
+    <section class="modules" id="moduleCards"></section>
+  </main>
+
+  <script>
+    const BUNDLE_SHEET = '1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs';
+    const BUNDLE_GVIZ = 'https://docs.google.com/spreadsheets/d/' + BUNDLE_SHEET + '/gviz/tq?tqx=out:json&sheet=';
+    const SOURCES = {
+      surveilans: { label:'Surveilans HAIs', icon:'🩺', href:'surveilans.html', url:'https://script.google.com/macros/s/AKfycbyR6xeTcqROb9CZ6aWulx46B_zTH3exilFJ9nHprXlFjcmbs2nUqbGW2-Y808lyj4Ex/exec', local:'rsdgj_surv_records_v1', color:'#b45309' },
+      hh: { label:'Hand Hygiene', icon:'🧼', href:'hand-hygiene.html', url:'https://script.google.com/macros/s/AKfycbx2YiWA0DkKT17qyQnXxB0zwpVYGmAiZBQeMaBe4RPCgYGGUk78xYoU3BETKwd19uvxnA/exec', local:'rsdgj_hh_observations_v2', color:'#0f766e' },
+      apd: { label:'Kepatuhan APD', icon:'🦺', href:'apd.html', url:'https://script.google.com/macros/s/AKfycbw7jgJpeY9nng6bAKRMsdAVawpNnRU61hXRF_saZJfODs7QFsSYsGpuLcLizCYI1uRexQ/exec', local:'rsdgj_apd_records_v1', color:'#2563eb' },
+      mdro: { label:'Surveilans MDRO', icon:'🦠', href:'mdro.html', url:'https://script.google.com/macros/s/AKfycbw1Zt1L4jSWXWyXELfSIYkFGk2stoebYrXJfwwdG-_QQBS3A1XNsVP-ikdhK6APj1q_8A/exec', local:'rsdgj_mdro_cases_v2', color:'#7c3aed' },
+      bundles: { label:'Bundles HAIs', icon:'📋', href:'bundles-hais.html', url:null, local:'rsdgj_bundles_hais_cache_v1', color:'#047857' }
+    };
+    let charts = {};
+
+    function readLocal(key) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(v) ? v : v; } catch (_) { return null; } }
+    function num(v) { const n = Number(String(v ?? '').replace(',', '.').replace('%','')); return Number.isFinite(n) ? n : 0; }
+    function pick(o, names) { if (!o || typeof o !== 'object') return ''; const keys = Object.keys(o); for (const n of names) { const k = keys.find(x => x.toLowerCase().replace(/[^a-z0-9]/g,'') === n.toLowerCase().replace(/[^a-z0-9]/g,'')); if (k) return o[k]; } return ''; }
+    function pctFrom(o, patuhNames, totalNames, directNames) { const direct = num(pick(o, directNames || [])); if (direct) return direct <= 1 ? direct * 100 : direct; const p = num(pick(o, patuhNames || [])); const t = num(pick(o, totalNames || [])); return t > 0 ? (p / t) * 100 : null; }
+    function parseGviz(text) { const m = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/); if (!m) throw new Error('Respons GViz tidak dikenali'); const j = JSON.parse(m[1]); if (j.status === 'error') throw new Error('Google Sheets error'); return j.table; }
+    async function fetchJson(url) { if (!url) return null; const r = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache:'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); const text = await r.text(); try { return JSON.parse(text); } catch (_) { return null; } }
+    async function fetchBundles() { const [raw, rekap] = await Promise.all([fetch(BUNDLE_GVIZ + 'DATA_NORMALISASI&_=' + Date.now()).then(r=>r.text()).then(parseGviz), fetch(BUNDLE_GVIZ + 'REKAP_ANALISIS&_=' + Date.now()).then(r=>r.text()).then(parseGviz)]); const rows=(raw.rows||[]).length; let total=0, ya=0, dinilai=0; (rekap.rows||[]).forEach(r=>{const c=r.c||[]; if(c[8]?.v){ total+=num(c[9]?.v); ya+=num(c[10]?.v); dinilai+=num(c[13]?.v); }}); return { count:rows || total, pct:dinilai?ya/dinilai*100:null, monthly:(rekap.rows||[]).map(r=>{const c=r.c||[];return {label:String(c[0]?.f??c[0]?.v??''),pct:num(String(c[6]?.f??c[6]?.v??''))};}).filter(x=>x.label&&x.label!=='Bulan') }; }
+    function summarize(key, payload) { const local=readLocal(SOURCES[key].local); const rows=Array.isArray(payload?.data)?payload.data:(Array.isArray(payload?.rows)?payload.rows:(Array.isArray(local)?local:[])); if(key==='bundles') return payload || {count:0,pct:null}; if(!rows.length) return {count:0,pct:null}; if(key==='surveilans') return {count:rows.length,pct:null}; if(key==='hh') return {count:rows.length,pct:pctFrom(rows.reduce((a,r)=>({opportunities:num(a.opportunities)+num(pick(r,['opportunities','opp','total'])),compliant:num(a.compliant)+num(pick(r,['compliant','patuh','itemPatuh']))}),{}),['compliant'],['opportunities'],['pct','compliancePct','kepatuhan'])}; if(key==='apd') { const p=rows.reduce((a,r)=>a+num(pick(r,['itemPatuh','patuh','Item Patuh'])),0); const t=rows.reduce((a,r)=>a+num(pick(r,['totalDinilai','total','Total Item Dinilai'])),0); return {count:rows.length,pct:t?p/t*100:null}; } if(key==='mdro') { const vals=rows.map(r=>num(pick(r,['bundle','bundlePct','kepatuhan_bundle','kepatuhan bundle kontak (%)']))).filter(Boolean); return {count:rows.length,pct:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null}; } return {count:rows.length,pct:null}; }
+    async function load() { const results={}; await Promise.all(Object.keys(SOURCES).map(async key=>{ try { results[key]=summarize(key,key==='bundles'?await fetchBundles():await fetchJson(SOURCES[key].url)); } catch (_) { results[key]=summarize(key,null); } })); render(results); }
+    function render(data) { const keys=Object.keys(SOURCES); const connected=keys.filter(k=>data[k].count>0).length; const records=keys.reduce((s,k)=>s+data[k].count,0); const pctRows=keys.filter(k=>data[k].pct!==null); const avg=pctRows.length?pctRows.reduce((s,k)=>s+data[k].pct,0)/pctRows.length:null; const attention=pctRows.filter(k=>data[k].pct<85).length; document.getElementById('kpiModules').textContent=connected+'/'+keys.length; document.getElementById('kpiRecords').textContent=records.toLocaleString('id-ID'); document.getElementById('kpiCompliance').textContent=avg===null?'-':avg.toFixed(1)+'%'; document.getElementById('kpiAttention').textContent=attention; document.getElementById('statusDot').className='dot ok'; document.getElementById('statusText').textContent='Ringkasan dashboard diperbarui'; document.getElementById('updatedText').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WIB'; renderCharts(data); document.getElementById('moduleCards').innerHTML=keys.map(k=>{const s=SOURCES[k],d=data[k];return '<article class="module" style="border-top-color:'+s.color+'"><div class="module-head"><h3>'+s.label+'</h3><span class="module-icon">'+s.icon+'</span></div><div class="module-value">'+(d.pct===null?'—':d.pct.toFixed(1)+'%')+'</div><div class="module-note">'+d.count.toLocaleString('id-ID')+' data tersedia'+(d.pct===null?' • indikator insiden / belum ada persentase':' • target 85%')+'</div><a class="module-link" href="'+s.href+'">Buka modul →</a></article>';}).join(''); }
+    function renderCharts(data) { const pctKeys=['hh','apd','mdro','bundles'].filter(k=>data[k].pct!==null); const labels=pctKeys.map(k=>SOURCES[k].label); if(charts.comp)charts.comp.destroy(); charts.comp=new Chart(document.getElementById('complianceChart'),{type:'bar',data:{labels,datasets:[{label:'Kepatuhan (%)',data:pctKeys.map(k=>Number(data[k].pct.toFixed(1))),backgroundColor:pctKeys.map(k=>data[k].pct>=85?'#059669':'#f59e0b'),borderRadius:7}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}},plugins:{legend:{display:false}}}}); const keys=Object.keys(SOURCES); if(charts.volume)charts.volume.destroy(); charts.volume=new Chart(document.getElementById('volumeChart'),{type:'doughnut',data:{labels:keys.map(k=>SOURCES[k].label),datasets:[{data:keys.map(k=>data[k].count),backgroundColor:keys.map(k=>SOURCES[k].color),borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}}}}); const m=data.bundles.monthly||[]; if(charts.trend)charts.trend.destroy(); charts.trend=new Chart(document.getElementById('bundleTrendChart'),{type:'line',data:{labels:m.map(x=>x.label),datasets:[{label:'Kepatuhan Bundles (%)',data:m.map(x=>x.pct),borderColor:'#047857',backgroundColor:'rgba(4,120,87,.12)',fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}}); }
+    document.getElementById('btnRefresh').addEventListener('click', load); load();
+  </script>
+</body>
+</html>
