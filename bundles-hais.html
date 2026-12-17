@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard Bundles HAIs — Komite PPI RSD Gunung Jati</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg-page: #f4f7f5;
@@ -21,8 +20,12 @@
       --emerald-700: #0f6b4f;
       --emerald-600: #15805d;
       --emerald-100: #dcfce7;
+      --amber-600: #d97706;
       --amber-100: #fef3c7;
+      --rose-600: #dc2626;
       --rose-100: #fee2e2;
+      --blue-600: #2563eb;
+      --blue-100: #dbeafe;
       --shadow-sm: 0 1px 3px rgba(11, 59, 44, 0.06);
       --shadow-md: 0 6px 18px rgba(11, 59, 44, 0.08);
       --radius: 12px;
@@ -87,9 +90,9 @@
     .hero h1 { font-size: 1.38rem; font-weight: 800; letter-spacing: 0.2px; }
     .hero-sub { font-size: 0.84rem; color: #d5efe5; margin-top: 4px; }
 
-    /* Toolbar Admin — tersembunyi total saat bukan admin */
+    /* Toolbar Admin */
     .toolbar {
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -98,13 +101,6 @@
       padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
-    body.admin-mode .toolbar { display: flex; }
-
-    .admin-only { display: none !important; }
-    body.admin-mode .admin-only.inline-admin { display: inline-flex !important; }
-    body.admin-mode section.tab-pane.admin-only { display: block !important; }
-    body.admin-mode section.tab-pane.admin-only:not(.active) { display: none !important; }
-
     .btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn {
       border: 1px solid rgba(255,255,255,0.28);
@@ -125,13 +121,6 @@
       font-weight: 700;
     }
     .btn-primary:hover { background: #34d399; }
-    .btn-excel {
-      background: #16a34a;
-      border-color: #4ade80;
-      color: #fff;
-      font-weight: 700;
-    }
-    .btn-excel:hover { background: #15803d; }
     .btn-white {
       background: #fff;
       color: var(--emerald-900);
@@ -139,6 +128,8 @@
       font-weight: 700;
     }
     .btn-white:hover { background: #eef7f3; }
+    .admin-only { display: none !important; }
+    body.admin-mode .admin-only { display: inline-flex !important; }
 
     .btn-admin-toggle {
       background: rgba(0, 0, 0, 0.25);
@@ -341,7 +332,8 @@
     .moment-card h3 { font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; }
     .moment-card p { font-size: 0.75rem; color: var(--text-muted); }
 
-    section.tab-pane:not(.active) { display: none !important; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
     /* Modal */
     .modal-backdrop {
@@ -438,7 +430,7 @@
             <span id="connText">Menghubungkan ke Google Sheets Bundles...</span>
           </span>
           <span id="lastSyncText" class="badge">Memuat...</span>
-          <span id="adminStatusBadge" class="badge admin-on admin-only inline-admin">MODE ADMIN AKTIF</span>
+          <span id="adminStatusBadge" class="badge admin-on admin-only">MODE ADMIN AKTIF</span>
         </div>
         <h1>DASHBOARD KEPATUHAN BUNDLES HAIs — RSD GUNUNG JATI</h1>
         <div class="hero-sub">
@@ -449,16 +441,14 @@
       <button id="btnAdminToggle" class="btn-admin-toggle" type="button">🔒 Masuk Admin</button>
     </div>
 
-    <!-- Toolbar khusus ADMIN (tersembunyi penuh jika bukan admin) -->
-    <div class="toolbar" id="adminToolbar">
+    <!-- Toolbar khusus ADMIN -->
+    <div class="toolbar admin-only" id="adminToolbar">
       <div class="btn-group">
-        <button id="btnSync" class="btn btn-primary admin-only inline-admin" type="button">↻ Sinkronkan Sekarang</button>
-        <button id="btnImportExcel" class="btn btn-excel admin-only inline-admin" type="button">Import Excel</button>
-        <button id="btnExportCsv" class="btn admin-only inline-admin" type="button">Export CSV</button>
-        <button id="btnBackupJson" class="btn admin-only inline-admin" type="button">Backup JSON</button>
-        <button id="btnRestoreJson" class="btn admin-only inline-admin" type="button">Restore JSON</button>
-        <button id="btnPrint" class="btn btn-white admin-only inline-admin" type="button">Cetak</button>
-        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" style="display:none;" />
+        <button id="btnSync" class="btn btn-primary admin-only" type="button">↻ Sinkronkan Sekarang</button>
+        <button id="btnExportCsv" class="btn admin-only" type="button">Export CSV</button>
+        <button id="btnBackupJson" class="btn admin-only" type="button">Backup JSON</button>
+        <button id="btnRestoreJson" class="btn admin-only" type="button">Restore JSON</button>
+        <button id="btnPrint" class="btn btn-white admin-only" type="button">Cetak</button>
         <input id="restoreFileInput" type="file" accept=".json,application/json" style="display:none;" />
       </div>
       <div class="btn-group">
@@ -474,7 +464,7 @@
       <button class="tab-btn" data-tab="tab-bundle" type="button">2. Rekap per Bundle</button>
       <button class="tab-btn" data-tab="tab-unit" type="button">3. Rekap per Unit</button>
       <button class="tab-btn" data-tab="tab-data" type="button">4. Data Normalisasi</button>
-      <button class="tab-btn admin-only inline-admin" data-tab="tab-5moments" type="button">5. 5 Moments</button>
+      <button class="tab-btn admin-only" data-tab="tab-5moments" type="button">5. 5 Moments</button>
     </div>
     <div class="filters">
       <span class="filter-label">Bulan:</span>
@@ -762,7 +752,7 @@
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal">
       <h2 id="adminModalTitle">Akses Mode Admin Komite PPI</h2>
-      <p>Masukkan PIN Admin untuk membuka <strong>5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Import Excel</strong>, <strong>Export CSV</strong>, <strong>Backup/Restore JSON</strong>, dan <strong>Cetak</strong>.</p>
+      <p>Masukkan PIN Admin untuk membuka <strong>5 Moments</strong>, <strong>Sinkronkan Sekarang</strong>, <strong>Export CSV</strong>, <strong>Backup/Restore JSON</strong>, dan <strong>Cetak</strong>.</p>
       <input id="adminPinInput" type="password" placeholder="Masukkan PIN Admin..." autocomplete="off" />
       <div id="adminPinError" style="font-size:0.78rem; color:#dc2626; min-height:18px;"></div>
       <div class="modal-actions">
@@ -779,6 +769,7 @@
     const GVIZ_BASE = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/gviz/tq?tqx=out:json&sheet=';
     const STORAGE_KEY = 'rsdgj_bundles_hais_cache_v1';
     const ADMIN_KEY = 'rsdgj_bundles_admin_unlocked';
+    // Ubah PIN default ini sesuai kebutuhan Komite PPI RSD Gunung Jati
     const ADMIN_PIN = 'PPI2026';
 
     let normRows = [];
@@ -842,6 +833,7 @@
       }
     }
 
+    // Parse Google Visualization JSONP text safely
     function parseGviz(text) {
       const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
       if (!match) throw new Error('Format respons Google Sheets tidak dikenali.');
@@ -890,15 +882,6 @@
       document.getElementById('connText').textContent = text;
     }
 
-    function saveCache() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          savedAt: new Date().toISOString(),
-          normRows, rekapBulanRows, rekapBundleRows, rekapUnitRows
-        }));
-      } catch (_) {}
-    }
-
     async function syncFromSheets(showNotify) {
       setConn('warn', 'Menyinkronkan data...');
       try {
@@ -907,6 +890,7 @@
           fetchSheet('REKAP_ANALISIS')
         ]);
 
+        // DATA_NORMALISASI
         normRows = (tNorm.rows || []).map(r => {
           const c = r.c || [];
           return {
@@ -927,6 +911,7 @@
           };
         }).filter(r => r.unit || r.bundle || r.tanggal);
 
+        // REKAP_ANALISIS (3 blok tabel berdampingan: A..G Bulan, I..O Bundle, Q..W Unit)
         rekapBulanRows = [];
         rekapBundleRows = [];
         rekapUnitRows = [];
@@ -970,7 +955,12 @@
           }
         });
 
-        saveCache();
+        const payload = {
+          savedAt: new Date().toISOString(),
+          normRows, rekapBulanRows, rekapBundleRows, rekapUnitRows
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+
         setConn('ok', 'Terhubung ke Google Sheets Bundles');
         document.getElementById('lastSyncText').textContent =
           'Sinkron ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
@@ -995,78 +985,6 @@
         }
         if (showNotify) showToast('Gagal sinkron: ' + err.message);
       }
-    }
-
-    function formatExcelDate(val) {
-      if (!val) return '';
-      if (val instanceof Date && !isNaN(val.getTime())) {
-        const y = val.getFullYear();
-        const m = String(val.getMonth() + 1).padStart(2, '0');
-        const d = String(val.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
-      return String(val).trim();
-    }
-
-    function importExcelFile(file) {
-      if (!isAdmin) return openAdminModal();
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        return showToast('Library pembaca Excel belum termuat.');
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const wb = XLSX.read(data, { type: 'array', cellDates: true });
-          const sheetName = wb.Sheets['DATA_NORMALISASI'] ? 'DATA_NORMALISASI' : wb.SheetNames[0];
-          const ws = wb.Sheets[sheetName];
-          const rawJson = XLSX.utils.sheet_to_json(ws, { defval: '' });
-          if (!rawJson.length) throw new Error('Sheet Excel kosong.');
-
-          const parsedRows = rawJson.map(row => {
-            const ya = numVal(row['YA'] ?? row['Ya'] ?? row['ya'] ?? 0);
-            const tidak = numVal(row['TIDAK'] ?? row['Tidak'] ?? row['tidak'] ?? 0);
-            const tdd = numVal(row['TDD'] ?? row['Tdd'] ?? row['tdd'] ?? 0);
-            const dinilaiRaw = row['Dinilai'] ?? row['DINILAI'] ?? row['Item Dinilai'] ?? '';
-            const dinilai = dinilaiRaw !== '' ? numVal(dinilaiRaw) : (ya + tidak);
-            const kepRaw = row['Kepatuhan'] ?? row['KEPATUHAN'] ?? '';
-            const kep = kepRaw !== '' ? parsePct(kepRaw) : (dinilai > 0 ? (ya / dinilai) * 100 : 0);
-
-            return {
-              tanggal: formatExcelDate(row['Tanggal'] ?? row['TANGGAL'] ?? ''),
-              bulan: String(row['Bulan'] ?? row['BULAN'] ?? '').trim(),
-              triwulan: String(row['Triwulan'] ?? row['TRIWULAN'] ?? '').trim(),
-              unit: String(row['Unit'] ?? row['UNIT'] ?? row['Ruangan'] ?? '').trim(),
-              bundle: String(row['Jenis Bundles'] ?? row['Bundle'] ?? row['BUNDLE'] ?? row['Jenis Bundle'] ?? '').trim(),
-              pasien: String(row['Nama Pasien'] ?? row['Pasien'] ?? '').trim(),
-              rm: String(row['No. Register/RM'] ?? row['No. RM'] ?? row['RM'] ?? '').trim(),
-              diagnosa: String(row['Diagnosa'] ?? row['DIAGNOSA'] ?? '').trim(),
-              ya, tidak, tdd, dinilai,
-              kepatuhan: kep,
-              statusData: String(row['Status Data'] ?? row['Status'] ?? 'Import Excel').trim()
-            };
-          }).filter(r => r.unit || r.bundle || r.tanggal || r.pasien);
-
-          if (!parsedRows.length) throw new Error('Tidak ada baris valid ditemukan pada Excel.');
-
-          normRows = parsedRows;
-          rekapBulanRows = aggregateBy(normRows, 'bulan');
-          rekapBundleRows = aggregateBy(normRows, 'bundle');
-          rekapUnitRows = aggregateBy(normRows, 'unit');
-
-          saveCache();
-          setConn('ok', 'Data Impor Excel (' + file.name + ')');
-          document.getElementById('lastSyncText').textContent =
-            'Import ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
-          populateFilters();
-          renderAll();
-          showToast('Berhasil mengimpor ' + normRows.length + ' baris dari ' + file.name);
-        } catch (err) {
-          showToast('Gagal import Excel: ' + err.message);
-        }
-      };
-      reader.readAsArrayBuffer(file);
     }
 
     function populateFilters() {
@@ -1296,6 +1214,7 @@
         </tr>`).join('') || '<tr><td colspan="12" class="ctr">Belum ada baris data normalisasi yang cocok</td></tr>';
     }
 
+    // Admin actions: Export CSV, Backup JSON, Restore JSON, Print
     function exportCsv() {
       if (!isAdmin) return openAdminModal();
       const rows = getFilteredNorm();
@@ -1331,7 +1250,10 @@
           rekapBulanRows = data.rekapBulanRows || [];
           rekapBundleRows = data.rekapBundleRows || [];
           rekapUnitRows = data.rekapUnitRows || [];
-          saveCache();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            savedAt: new Date().toISOString(),
+            normRows, rekapBulanRows, rekapBundleRows, rekapUnitRows
+          }));
           populateFilters();
           renderAll();
           setConn('ok', 'Data dipulihkan dari Backup JSON');
@@ -1385,6 +1307,7 @@
       if (e.key === 'Enter') tryUnlockAdmin();
     });
 
+    // Secret 3-click on KOMITE PPI badge also opens Admin Modal
     let badgeClicks = 0, badgeTimer = null;
     document.getElementById('badgeKomite').addEventListener('click', () => {
       badgeClicks++;
@@ -1397,29 +1320,20 @@
     });
 
     document.getElementById('btnSync').addEventListener('click', () => { if (isAdmin) syncFromSheets(true); });
-    document.getElementById('btnImportExcel').addEventListener('click', () => {
-      if (!isAdmin) return openAdminModal();
-      document.getElementById('excelFileInput').click();
-    });
-    document.getElementById('excelFileInput').addEventListener('change', e => {
-      importExcelFile(e.target.files[0]);
-      e.target.value = '';
-    });
     document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
     document.getElementById('btnBackupJson').addEventListener('click', backupJson);
     document.getElementById('btnRestoreJson').addEventListener('click', () => {
-      if (!isAdmin) return openAdminModal();
-      document.getElementById('restoreFileInput').click();
+      if (isAdmin) document.getElementById('restoreFileInput').click();
     });
     document.getElementById('restoreFileInput').addEventListener('change', e => {
       restoreJsonFile(e.target.files[0]);
       e.target.value = '';
     });
     document.getElementById('btnPrint').addEventListener('click', () => {
-      if (!isAdmin) return openAdminModal();
-      window.print();
+      if (isAdmin) window.print();
     });
 
+    // Init
     applyAdminUI();
     syncFromSheets(false);
   </script>
