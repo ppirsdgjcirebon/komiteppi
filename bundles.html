@@ -3,31 +3,1193 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Bundles HAIs - RSD Gunung Jati</title>
+  <title>Dashboard Kepatuhan Bundles HAIs — RSD Gunung Jati</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root{--deep:#022c22;--green:#065f46;--green2:#064e3b;--pale:#d1fae5;--bg:#f4f7f5;--border:#dce5e0;--muted:#64746b;--rose:#be123c}
-    *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:var(--bg);color:#17221d;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    .header{background:linear-gradient(135deg,var(--deep),var(--green));color:#fff;padding:18px 24px}.header-inner,.container{max-width:1180px;margin:auto}.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.eyebrow{color:var(--pale);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{margin:4px 0 0;font-size:clamp(18px,3vw,27px);line-height:1.2}.subtitle{margin:6px 0 0;color:#bbf7d0;font-size:12px}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.status{color:#bbf7d0;font-size:11px}.btn,.source{border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:8px 12px;color:#fff;background:rgba(255,255,255,.12);font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}.btn:hover,.source:hover{background:rgba(255,255,255,.22)}.container{padding:22px 18px 36px}.hidden{display:none!important}.state{padding:28px;text-align:center;color:var(--muted)}.error{color:var(--rose);background:#fff1f2;border:1px solid #fecdd3;border-radius:12px}
-    .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:18px}.card,.kpi{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 16px rgba(6,78,59,.05)}.kpi{padding:15px;min-height:100px}.kpi-label{color:var(--muted);font-size:11px;line-height:1.35}.kpi-value{margin-top:9px;color:var(--green);font-size:25px;font-weight:850;line-height:1}.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}.card{overflow:hidden}.card-head{padding:16px 18px;border-bottom:1px solid var(--border)}.card-title{color:var(--green2);font-size:15px;font-weight:800}.card-sub{margin-top:3px;color:var(--muted);font-size:11px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px 12px;border-bottom:1px solid #edf2ef;text-align:left;white-space:nowrap}th{background:#f0fdf4;color:var(--green2);font-size:11px;font-weight:800}td.num,th.num{text-align:right}tbody tr:last-child td{border-bottom:0}.compliance{display:flex;align-items:center;gap:8px;justify-content:flex-end}.progress{width:72px;height:7px;overflow:hidden;border-radius:999px;background:#dcfce7}.progress>span{display:block;height:100%;border-radius:inherit;background:#059669}.footnote{margin-top:12px;color:var(--muted);font-size:11px}@media(max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.header{padding:16px}.container{padding:16px 12px 28px}.kpis,.columns{grid-template-columns:1fr}.kpi{min-height:86px}}
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .header-forest {
+      background: linear-gradient(135deg, #06492f 0%, #075939 52%, #096a44 100%);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #ffffff !important; }
+    }
   </style>
 </head>
-<body>
-  <header class="header"><div class="header-inner"><div><div class="eyebrow">Komite PPI - RSD Gunung Jati</div><h1 id="title">Dashboard Bundles HAIs</h1><p id="subtitle" class="subtitle">Memuat data dari Google Apps Script...</p></div><div class="actions"><span id="status" class="status">Menghubungkan...</span><button id="refresh" class="btn" type="button">Segarkan</button><a class="source" href="https://docs.google.com/spreadsheets/d/1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs/view?usp=sharing" target="_blank" rel="noopener noreferrer">Sumber Data ↗</a></div></div></header>
-  <main class="container">
-    <div id="loading" class="card state">Memuat data Dashboard Bundles HAIs...</div><div id="error" class="state error hidden"></div>
-    <section id="content" class="hidden" aria-live="polite"><div id="kpis" class="kpis"></div><div class="columns">
-      <section class="card"><div class="card-head"><div class="card-title">Kepatuhan per Jenis Bundle</div><div class="card-sub">Ringkasan observasi dari Google Form</div></div><div class="table-wrap"><table><thead><tr><th>Jenis Bundle</th><th class="num">Observasi</th><th class="num">Ya</th><th class="num">Tidak</th><th class="num">Kepatuhan</th></tr></thead><tbody id="bundles"></tbody></table></div></section>
-      <section class="card"><div class="card-head"><div class="card-title">Rekap Kepatuhan Bulanan</div><div class="card-sub">Perbandingan observasi, jawaban Ya, Tidak, dan TDD</div></div><div class="table-wrap"><table><thead><tr><th>Bulan</th><th class="num">Observasi</th><th class="num">Ya</th><th class="num">Tidak</th><th class="num">TDD</th><th class="num">Dinilai</th><th class="num">Kepatuhan</th></tr></thead><tbody id="months"></tbody></table></div></section>
-    </div><div id="footnote" class="footnote"></div></section>
-  </main>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl bg-slate-900 text-white px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl border border-slate-700" role="status" aria-live="polite">
+    <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-text">Perubahan tersimpan</span>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h2 id="admin-modal-title" class="text-base font-extrabold text-emerald-950">Masuk Mode Admin Komite PPI</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Buka akses hapus baris data, pengaturan webhook/Apps Script, dan opsi input cepat.</p>
+        </div>
+        <button type="button" id="btn-close-admin-modal" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100">Tutup</button>
+      </div>
+      <form id="form-admin-pin" class="space-y-3">
+        <div>
+          <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1">PIN Admin (Default: 2026)</label>
+          <input type="password" id="admin-pin-input" inputmode="numeric" required placeholder="Masukkan PIN..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-700 focus:outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-admin-pin" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900">Aktifkan Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sync & Webhook Settings Modal -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h2 id="sync-modal-title" class="text-base font-extrabold text-emerald-950">Pengaturan Sinkronisasi Google Sheets Bundles</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Opsional: atur URL Web App Google Apps Script untuk mengirim data baru (POST) atau narik data (GET).</p>
+        </div>
+        <button type="button" id="btn-close-sync-modal" class="rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100">Tutup</button>
+      </div>
+      <form id="form-sync-config" class="space-y-3">
+        <div>
+          <label for="cfg-gas-url" class="block text-xs font-bold text-slate-700 mb-1">URL Web App Google Apps Script (Opsional)</label>
+          <input type="url" id="cfg-gas-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none" />
+        </div>
+        <div>
+          <label for="cfg-secondary-logo" class="block text-xs font-bold text-slate-700 mb-1">Path / URL Logo Sekunder Komite</label>
+          <input type="text" id="cfg-secondary-logo" placeholder="Logo Komite.jpg" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" id="btn-test-sync-now" class="rounded-xl border border-emerald-700 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-100">Sinkronkan Sekarang</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-cancel-sync-modal" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Batal</button>
+            <button type="submit" class="rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900">Simpan Pengaturan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOP SHELL -->
+  <div class="w-full max-w-[1320px] mx-auto px-3 sm:px-5 pt-3 sm:pt-4 space-y-3">
+
+    <!-- DARK GREEN HEADER BANNER (Matching Screenshot Layout) -->
+    <header class="header-forest rounded-2xl px-4 sm:px-6 py-4 sm:py-5 text-white shadow-md">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div class="flex items-start gap-3.5 min-w-0">
+          <!-- Primary Logo: Green Medical Cross + Orange/Yellow GJ Monogram -->
+          <div class="relative shrink-0 mt-0.5">
+            <div id="primary-logo-box" class="h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-white p-1.5 shadow-sm border border-emerald-200/70 flex items-center justify-center overflow-hidden" title="Logo Utama RSD Gunung Jati (LOGO RSUDGJ_2.png)">
+              <img id="primary-logo-img" src="LOGO RSUDGJ_2.png" alt="Logo Utama RSD Gunung Jati" class="h-full w-full object-contain hidden" />
+              <svg id="primary-logo-svg" class="h-full w-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Utama RSD Gunung Jati">
+                <defs>
+                  <linearGradient id="gjGrad" x1="14" y1="10" x2="106" y2="110" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#84cc16" />
+                    <stop offset="55%" stop-color="#16a34a" />
+                    <stop offset="100%" stop-color="#047857" />
+                  </linearGradient>
+                </defs>
+                <path d="M40 8H80V40H112V80H80V112H40V80H8V40H40V8Z" fill="url(#gjGrad)" />
+                <path d="M44 13H76V44H107V76H76V107H44V76H13V44H44V13Z" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" fill="none" />
+                <path d="M74 37C57 31 37 40 33 58C29 74 39 87 53 87C60 87 65 83 68 78L57 74C55 77 51 78 48 76C42 73 41 64 45 56C49 48 60 44 70 47L74 37Z" fill="#ea580c" />
+                <path d="M65 44C73 45 78 52 77 63C75 78 63 89 45 92L49 83C60 81 66 73 67 62C68 55 65 51 60 50L65 44Z" fill="#facc15" />
+                <circle cx="77" cy="36" r="6.5" fill="#fde047" stroke="#15803d" stroke-width="1.5" />
+              </svg>
+            </div>
+            <!-- Optional Secondary Toggle for Logo Komite.jpg -->
+            <button type="button" id="btn-toggle-secondary-logo" class="mt-1 w-full rounded-md bg-white/15 hover:bg-white/25 border border-white/25 px-1 py-0.5 text-[9px] font-bold text-emerald-100 flex items-center justify-center gap-1 no-print" title="Tampilkan / Sembunyikan Logo Komite.jpg">
+              <img id="secondary-logo-thumb" src="Logo Komite.jpg" alt="Logo Komite PPI" class="h-3 w-3 rounded-full object-cover hidden" />
+              <span>Logo PPI</span>
+            </button>
+          </div>
+
+          <div class="min-w-0">
+            <!-- Top Badge Row -->
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="inline-flex items-center rounded-full bg-white/15 border border-white/20 px-3 py-0.5 text-[11px] font-extrabold tracking-wide uppercase text-white">
+                KOMITE PPI
+              </span>
+              <button type="button" id="btn-badge-sheets" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/55 hover:bg-emerald-950/75 border border-emerald-300/35 px-3 py-0.5 text-[11px] font-semibold text-emerald-100 transition">
+                <span id="sheets-dot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                <span id="sheets-status-label">Terhubung ke Google Sheets Bundles</span>
+              </button>
+              <span id="sync-time-pill" class="inline-flex items-center rounded-full bg-white/15 border border-white/20 px-3 py-0.5 text-[11px] font-semibold text-emerald-100">
+                Sinkron <span id="sync-clock-val">10.54</span> WIB
+              </span>
+              <span id="secondary-logo-preview-badge" class="hidden items-center gap-1.5 rounded-full bg-amber-100 text-amber-950 px-2.5 py-0.5 text-[11px] font-bold">
+                <img id="secondary-logo-full" src="Logo Komite.jpg" alt="Logo Komite PPI RSD Gunung Jati" class="h-4 w-4 rounded-full object-cover hidden" />
+                <span>Logo Komite.jpg aktif</span>
+              </span>
+            </div>
+
+            <!-- Main Title & Subtitle -->
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight uppercase leading-snug">
+              DASHBOARD KEPATUHAN BUNDLES HAIs — RSD GUNUNG JATI
+            </h1>
+            <p class="text-xs sm:text-sm text-emerald-100/95 mt-0.5">
+              Komite Pencegahan dan Pengendalian Infeksi (PPI) &bull; ISK, VAP, IADP &amp; Phlebitis &bull; Target Kepatuhan &ge; 85%
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Header Actions: Masuk Admin + Input Data Shortcut -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
+          <button type="button" id="btn-quick-input" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-emerald-950 px-3.5 py-2 text-xs font-extrabold shadow-sm transition">
+            <span>+ Input Data</span>
+          </button>
+          <button type="button" id="btn-admin-toggle" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-950/80 border border-white/25 text-white px-3.5 py-2 text-xs font-bold transition">
+            <span id="admin-lock-icon" aria-hidden="true">&#128274;</span>
+            <span id="admin-btn-label">Masuk Admin</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SUB-NAVIGATION & FILTER STRIP (Matching Screenshot Layout) -->
+    <nav class="rounded-2xl bg-white border border-slate-200 px-3 sm:px-4 py-2.5 shadow-sm flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 no-print" aria-label="Navigasi dan Filter Bundles HAIs">
+      <!-- 4 Main Sub-Tabs -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="tab-utama" class="subtab-btn rounded-full bg-emerald-800 text-white px-4 py-2 text-xs sm:text-sm font-bold shadow-sm transition">
+          1. Dashboard Utama
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="tab-bundle" class="subtab-btn rounded-full text-slate-700 hover:bg-slate-100 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
+          2. Rekap per Bundle
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="tab-unit" class="subtab-btn rounded-full text-slate-700 hover:bg-slate-100 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
+          3. Rekap per Unit
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="tab-normalisasi" class="subtab-btn rounded-full text-slate-700 hover:bg-slate-100 px-3.5 py-2 text-xs sm:text-sm font-bold transition">
+          4. Data Normalisasi
+        </button>
+      </div>
+
+      <!-- Dropdown Filters: Bulan, Bundle, Unit -->
+      <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+        <div class="flex items-center gap-1.5">
+          <label for="filter-bulan" class="font-semibold text-slate-600">Bulan:</label>
+          <select id="filter-bulan" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 focus:border-emerald-700 focus:outline-none">
+            <option value="ALL" selected>Semua Bulan</option>
+            <option value="2026-01">Januari 2026</option>
+            <option value="2026-02">Februari 2026</option>
+            <option value="2026-03">Maret 2026</option>
+            <option value="2026-04">April 2026</option>
+            <option value="2026-05">Mei 2026</option>
+            <option value="2026-06">Juni 2026</option>
+            <option value="2026-07">Juli 2026</option>
+            <option value="2026-08">Agustus 2026</option>
+            <option value="2026-09">September 2026</option>
+            <option value="2026-10">Oktober 2026</option>
+            <option value="2026-11">November 2026</option>
+            <option value="2026-12">Desember 2026</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <label for="filter-bundle" class="font-semibold text-slate-600">Bundle:</label>
+          <select id="filter-bundle" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 focus:border-emerald-700 focus:outline-none">
+            <option value="ALL" selected>Semua Bundle</option>
+            <option value="ISK">ISK</option>
+            <option value="VAP">VAP</option>
+            <option value="IADP">IADP</option>
+            <option value="Phlebitis">Phlebitis</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <label for="filter-unit" class="font-semibold text-slate-600">Unit:</label>
+          <select id="filter-unit" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 focus:border-emerald-700 focus:outline-none max-w-[190px]">
+            <option value="ALL" selected>Semua Unit</option>
+          </select>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ALWAYS-ACCESSIBLE INPUT DATA KEPATUHAN BUNDLES HAIs PANEL -->
+    <section id="input-data-panel" class="rounded-2xl bg-white border-2 border-emerald-700/35 shadow-sm overflow-hidden no-print" aria-label="Form Input Data Kepatuhan Bundles HAIs">
+      <div class="bg-emerald-950 text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-400 text-emerald-950 font-extrabold text-xs">+</span>
+          <div>
+            <h2 class="text-sm font-extrabold tracking-tight">Input Data Kepatuhan Bundles HAIs</h2>
+            <p class="text-[11px] text-emerald-200">Input langsung memperbarui KPI, grafik, seluruh tab rekap &amp; Data Normalisasi, serta tersimpan ke browser.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="live-calc-badge" class="rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-emerald-100">Kepatuhan: 100.0%</span>
+          <button type="button" id="btn-toggle-input-body" class="rounded-lg bg-white/15 hover:bg-white/25 px-2.5 py-1 text-xs font-bold text-white transition">
+            Sembunyikan Form
+          </button>
+        </div>
+      </div>
+
+      <form id="form-input-bundle" class="p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div>
+            <label for="inp-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Observasi *</label>
+            <input type="date" id="inp-tanggal" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:border-emerald-700 focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="inp-unit" class="block text-xs font-bold text-slate-700 mb-1">Unit / Ruangan *</label>
+            <select id="inp-unit" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:border-emerald-700 focus:outline-none"></select>
+          </div>
+
+          <div>
+            <label for="inp-bundle" class="block text-xs font-bold text-slate-700 mb-1">Jenis Bundle *</label>
+            <select id="inp-bundle" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:outline-none">
+              <option value="ISK">ISK</option>
+              <option value="VAP">VAP</option>
+              <option value="IADP">IADP</option>
+              <option value="Phlebitis">Phlebitis</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inp-patuh" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Observasi Patuh (YA) *</label>
+            <input type="number" id="inp-patuh" min="0" step="1" value="5" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-emerald-800 focus:border-emerald-700 focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="inp-total" class="block text-xs font-bold text-slate-700 mb-1">Total Kesempatan / Hari *</label>
+            <input type="number" id="inp-total" min="1" step="1" value="5" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:border-emerald-700 focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="inp-tdd" class="block text-xs font-bold text-slate-700 mb-1">Item TDD (Opsional)</label>
+            <input type="number" id="inp-tdd" min="0" step="1" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:border-emerald-700 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="inp-pasien" class="block text-xs font-bold text-slate-700 mb-1">Pasien / No. RM (Opsional)</label>
+            <input type="text" id="inp-pasien" placeholder="Contoh: Tn. A / RM 00-45-12" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-emerald-700 focus:outline-none" />
+          </div>
+          <div>
+            <label for="inp-auditor" class="block text-xs font-bold text-slate-700 mb-1">Auditor IPCN / IPCLN</label>
+            <input type="text" id="inp-auditor" placeholder="Contoh: IPCN RSDGJ" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-emerald-700 focus:outline-none" />
+          </div>
+          <div>
+            <label for="inp-catatan" class="block text-xs font-bold text-slate-700 mb-1">Catatan / Evaluasi</label>
+            <input type="text" id="inp-catatan" placeholder="Catatan kepatuhan atau tindak lanjut..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-emerald-700 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div id="inp-calc-detail" class="text-xs font-semibold text-slate-600">
+            Item Patuh: 5 &bull; Tidak Patuh: 0 &bull; Total Dinilai: 5 &bull; Capaian: <span class="text-emerald-700 font-extrabold">100.0%</span> (Memenuhi Target &ge; 85%)
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-export-csv" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition">Export CSV</button>
+            <button type="button" id="btn-export-json" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition">Export JSON</button>
+            <button type="button" id="btn-reset-sample" class="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900 transition">Reset Data Contoh</button>
+            <button type="submit" class="rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2 text-xs sm:text-sm font-extrabold shadow-sm transition">
+              Simpan Data Bundles
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- MAIN CONTENT SECTIONS PER TAB -->
+    <main class="pb-10 space-y-4">
+
+      <!-- TAB 1: DASHBOARD UTAMA -->
+      <section id="tab-utama" class="tab-panel space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Total Observasi</div>
+            <div id="kpi-total-obs" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span>Unit terpantau:</span>
+              <strong id="kpi-unit-count" class="text-slate-900">0 unit</strong>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Total Item Dinilai</div>
+                <div id="kpi-total-dinilai" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+              </div>
+              <span id="kpi-ya-badge" class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-extrabold">YA: 0</span>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span>Tidak Patuh:</span>
+              <strong id="kpi-tidak-patuh" class="text-rose-700">0 item</strong>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Kepatuhan Rata-rata</div>
+                <div id="kpi-avg-pct" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0.0%</div>
+              </div>
+              <span id="kpi-target-badge" class="rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-extrabold">Target &ge; 85%</span>
+            </div>
+            <div class="mt-3 h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+              <div id="kpi-avg-bar" class="h-full rounded-full bg-emerald-700 transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Bundle Terbaik</div>
+            <div id="kpi-best-bundle" class="text-xl sm:text-2xl font-extrabold text-emerald-800 mt-1">-</div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span>Perlu Perhatian:</span>
+              <strong id="kpi-lowest-bundle" class="text-rose-700">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="mb-3">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Kepatuhan per Jenis Bundles (%)</h3>
+              <p class="text-xs text-slate-500">Perbandingan ISK, VAP, IADP &amp; Phlebitis terhadap target 85%</p>
+            </div>
+            <div class="relative h-64 w-full"><canvas id="chart-per-bundle"></canvas></div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="mb-3">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Tren Kepatuhan Bundles Bulanan (%)</h3>
+              <p class="text-xs text-slate-500">Capaian persentase kepatuhan per bulan</p>
+            </div>
+            <div class="relative h-64 w-full"><canvas id="chart-monthly-trend"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REKAP PER BUNDLE -->
+      <section id="tab-bundle" class="tab-panel hidden space-y-4">
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Rekapitulasi Kepatuhan per Jenis Bundles</h3>
+            <p class="text-xs text-slate-500">Ringkasan observasi, item YA, TIDAK, TDD, total dinilai, dan status terhadap target &ge; 85%</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-950 text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-4">Jenis Bundle</th>
+                  <th class="py-3 px-4 text-right">Observasi</th>
+                  <th class="py-3 px-4 text-right">YA</th>
+                  <th class="py-3 px-4 text-right">TIDAK</th>
+                  <th class="py-3 px-4 text-right">TDD</th>
+                  <th class="py-3 px-4 text-right">Total Dinilai</th>
+                  <th class="py-3 px-4 text-right">Kepatuhan (%)</th>
+                  <th class="py-3 px-4 text-center">Status (&ge;85%)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-rekap-bundle" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REKAP PER UNIT -->
+      <section id="tab-unit" class="tab-panel hidden space-y-4">
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Rekapitulasi Kepatuhan Bundles per Unit / Ruangan</h3>
+              <p class="text-xs text-slate-500">Capaian kepatuhan seluruh unit rawat &amp; penunjang RSD Gunung Jati</p>
+            </div>
+            <input type="text" id="search-rekap-unit" placeholder="Cari unit..." class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-emerald-700 focus:outline-none" />
+          </div>
+          <div class="overflow-x-auto max-h-[520px]">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-950 text-white text-[11px] uppercase tracking-wider sticky top-0">
+                  <th class="py-3 px-4 text-center w-12">No</th>
+                  <th class="py-3 px-4">Unit / Ruangan</th>
+                  <th class="py-3 px-4 text-right">Observasi</th>
+                  <th class="py-3 px-4 text-right">YA</th>
+                  <th class="py-3 px-4 text-right">TIDAK</th>
+                  <th class="py-3 px-4 text-right">TDD</th>
+                  <th class="py-3 px-4 text-right">Dinilai</th>
+                  <th class="py-3 px-4 text-right">Kepatuhan (%)</th>
+                  <th class="py-3 px-4 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-rekap-unit" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DATA NORMALISASI -->
+      <section id="tab-normalisasi" class="tab-panel hidden space-y-4">
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Data Normalisasi Bundles HAIs (<span id="norm-row-count">0</span> Baris)</h3>
+              <p class="text-xs text-slate-500">Daftar observasi ternormalisasi sesuai filter aktif &amp; input baru</p>
+            </div>
+            <input type="text" id="search-normalisasi" placeholder="Cari unit, bundle, pasien, auditor..." class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium focus:border-emerald-700 focus:outline-none w-60" />
+          </div>
+          <div class="overflow-x-auto max-h-[520px]">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-950 text-white text-[11px] uppercase tracking-wider sticky top-0">
+                  <th class="py-3 px-3">Tanggal</th>
+                  <th class="py-3 px-3">Bulan</th>
+                  <th class="py-3 px-3">Unit / Ruangan</th>
+                  <th class="py-3 px-3">Bundle</th>
+                  <th class="py-3 px-3">Pasien / RM</th>
+                  <th class="py-3 px-3 text-right">Patuh (YA)</th>
+                  <th class="py-3 px-3 text-right">Tidak</th>
+                  <th class="py-3 px-3 text-right">TDD</th>
+                  <th class="py-3 px-3 text-right">Dinilai</th>
+                  <th class="py-3 px-3 text-right">Kepatuhan</th>
+                  <th class="py-3 px-3">Auditor &amp; Catatan</th>
+                  <th id="th-admin-col" class="py-3 px-3 text-center hidden">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-normalisasi" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
   <script>
-    (function(){
+    (function () {
       'use strict';
-      var API='https://script.google.com/macros/s/AKfycbxEVBq3oXFMulri7YffI-LTOzYPUyVnrKitGI4at8ckeGjzWj1c1QedHo9m34H_4NEu/exec';
-      var loading=document.getElementById('loading'),error=document.getElementById('error'),content=document.getElementById('content');
-      function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}function cell(r,i){return r&&r[i]!=null?String(r[i]).trim():''}function pct(v){var n=parseFloat(String(v||'').replace(',','.').replace('%',''));return isNaN(n)?0:Math.max(0,Math.min(100,n))}
-      function render(data){var rows=Array.isArray(data.values)?data.values:[],main=rows.findIndex(function(r){return cell(r,0)==='INDIKATOR UTAMA'}),monthly=rows.findIndex(function(r){return cell(r,0)==='Bulan'});if(main<0||monthly<0)throw new Error('Struktur tab DASHBOARD tidak sesuai format.');document.getElementById('title').textContent=cell(rows[0],0)||'Dashboard Bundles HAIs';document.getElementById('subtitle').textContent=cell(rows[1],0)||'Komite PPI RSD Gunung Jati';var summary=rows.slice(main+1,monthly).filter(function(r){return cell(r,0)&&!cell(r,3)});document.getElementById('kpis').innerHTML=summary.map(function(r){return '<div class="kpi"><div class="kpi-label">'+esc(cell(r,0))+'</div><div class="kpi-value">'+esc(cell(r,1)||'-')+'</div></div>'}).join('');var bundleRows=rows.slice(main+1,monthly).filter(function(r){return cell(r,3)});document.getElementById('bundles').innerHTML=bundleRows.map(function(r){var c=cell(r,7);return '<tr><td>'+esc(cell(r,3))+'</td><td class="num">'+esc(cell(r,4))+'</td><td class="num">'+esc(cell(r,5))+'</td><td class="num">'+esc(cell(r,6))+'</td><td class="num"><div class="compliance"><span>'+esc(c||'-')+'</span><span class="progress"><span style="width:'+pct(c)+'%"></span></span></div></td></tr>'}).join('');var monthRows=rows.slice(monthly+1).filter(function(r){return cell(r,0)});document.getElementById('months').innerHTML=monthRows.map(function(r){return '<tr><td>'+esc(cell(r,0))+'</td><td class="num">'+esc(cell(r,1))+'</td><td class="num">'+esc(cell(r,2))+'</td><td class="num">'+esc(cell(r,3))+'</td><td class="num">'+esc(cell(r,4))+'</td><td class="num">'+esc(cell(r,5))+'</td><td class="num">'+esc(cell(r,6))+'</td></tr>'}).join('');document.getElementById('footnote').textContent='Tab: '+(data.sheet||'DASHBOARD')+' | Pembaruan Apps Script: '+new Date(data.updatedAt||Date.now()).toLocaleString('id-ID')}
-      function load(){loading.classList.remove('hidden');error.classList.add('hidden');content.classList.add('hidden');document.getElementById('status').textContent='Mengambil data...';fetch(API,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){if(!data||data.ok!==true)throw new Error(data&&data.error?data.error:'Respons Apps Script tidak valid');render(data);loading.classList.add('hidden');content.classList.remove('hidden');document.getElementById('status').textContent='Data tersinkron'}).catch(function(e){loading.classList.add('hidden');error.textContent='Data dashboard gagal dimuat: '+(e.message||'Kesalahan tidak diketahui');error.classList.remove('hidden');document.getElementById('status').textContent='Gagal memuat data'})}document.getElementById('refresh').addEventListener('click',load);load();
+
+      var TARGET_PCT = 85.0;
+      var ADMIN_PIN = '2026';
+      var STORAGE_DATA_KEY = 'rsdgj_bundles_hais_data_v1';
+      var STORAGE_CFG_KEY = 'rsdgj_bundles_hais_cfg_v1';
+      var PRIMARY_LOGO_SRC = 'LOGO RSUDGJ_2.png';
+      var SECONDARY_LOGO_SRC = 'Logo Komite.jpg';
+
+      var MASTER_UNITS = [
+        'ICU 1', 'ICU 2', 'ICU 3', 'ICCU', 'HCU', 'HCU NEO', 'NICU', 'PICU',
+        'IGD', 'IGD PONEK LT. 3', 'IBS / KAMAR OPERASI', 'CATHLAB', 'DIALISIS',
+        'RADIOLOGI', 'LABORATORIUM', 'VK / BERSALIN', 'RAWAT BAYI', 'STROKE UNIT',
+        'NGS 1', 'NGS 2', 'NGS 3', 'NGS 4', 'NGS 5',
+        'PS 1', 'PS 2', 'PS 3', 'PS 4',
+        'ARYA KEMUNING', 'ANSA', 'CAKRABUANA Lt 1', 'CAKRABUANA Lt 2',
+        'ENDANG GEULIS', 'KIAN SANTANG', 'PANGERAN SUCIMANA', 'PANGERAN SURYA NEGARA',
+        'SYARIFAH MUDAIM', 'SYEKH NURJATI'
+      ];
+
+      var BUNDLE_TYPES = ['ISK', 'VAP', 'IADP', 'Phlebitis'];
+
+      var SAMPLE_RECORDS = [
+        { id: 'seed-1', date: '2026-12-02', unit: 'ICU 1', bundle: 'VAP', patuh: 5, total: 5, tdd: 0, pasien: 'Tn. S / RM 01-22-10', auditor: 'IPCN ICU', catatan: 'Semua elemen VAP terpenuhi' },
+        { id: 'seed-2', date: '2026-12-04', unit: 'NGS 1', bundle: 'ISK', patuh: 4, total: 5, tdd: 0, pasien: 'Ny. M / RM 02-88-41', auditor: 'IPCLN NGS 1', catatan: 'Edukasi fiksasi kateter' },
+        { id: 'seed-3', date: '2026-12-06', unit: 'ICCU', bundle: 'IADP', patuh: 5, total: 5, tdd: 0, pasien: 'Tn. H / RM 03-14-90', auditor: 'IPCN ICCU', catatan: 'Kepatuhan penuh' },
+        { id: 'seed-4', date: '2026-12-09', unit: 'PS 1', bundle: 'Phlebitis', patuh: 4, total: 5, tdd: 0, pasien: 'Nn. A / RM 04-51-08', auditor: 'IPCLN PS 1', catatan: 'Observasi tanda phlebitis rutin' },
+        { id: 'seed-5', date: '2026-11-14', unit: 'ICU 2', bundle: 'VAP', patuh: 4, total: 5, tdd: 0, pasien: 'Tn. D / RM 05-09-33', auditor: 'IPCN ICU', catatan: 'Peningkatan oral hygiene' },
+        { id: 'seed-6', date: '2026-11-20', unit: 'IGD', bundle: 'Phlebitis', patuh: 5, total: 5, tdd: 0, pasien: 'Ny. R / RM 06-77-12', auditor: 'IPCLN IGD', catatan: 'Asepsis insersi baik' }
+      ];
+
+      function readJson(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (err) {}
+      }
+
+      var records = readJson(STORAGE_DATA_KEY, SAMPLE_RECORDS.slice());
+      if (!Array.isArray(records) || records.length === 0) {
+        records = SAMPLE_RECORDS.slice();
+        writeJson(STORAGE_DATA_KEY, records);
+      }
+
+      var config = readJson(STORAGE_CFG_KEY, {
+        gasUrl: '',
+        secondaryLogo: SECONDARY_LOGO_SRC
+      });
+
+      var activeTab = 'tab-utama';
+      var isAdmin = false;
+      var chartPerBundle = null;
+      var chartMonthly = null;
+
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtPct(num) {
+        return Number(num || 0).toFixed(1) + '%';
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast-banner');
+        document.getElementById('toast-text').textContent = msg;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }, 3000);
+      }
+
+      function normalizeRecord(r) {
+        var patuh = Math.max(0, Number(r.patuh || 0));
+        var total = Math.max(1, Number(r.total || patuh || 1));
+        if (patuh > total) patuh = total;
+        var tidak = Math.max(0, total - patuh);
+        var tdd = Math.max(0, Number(r.tdd || 0));
+        var pct = total > 0 ? (patuh / total) * 100 : 0;
+        var dt = String(r.date || '').slice(0, 10);
+        var ym = dt.length >= 7 ? dt.slice(0, 7) : '2026-12';
+        return {
+          id: r.id || ('b-' + Math.random().toString(36).slice(2, 9)),
+          date: dt,
+          monthKey: ym,
+          unit: String(r.unit || 'ICU 1').trim(),
+          bundle: String(r.bundle || 'ISK').trim(),
+          patuh: patuh,
+          tidak: tidak,
+          total: total,
+          tdd: tdd,
+          pct: pct,
+          pasien: String(r.pasien || '').trim(),
+          auditor: String(r.auditor || '').trim(),
+          catatan: String(r.catatan || '').trim()
+        };
+      }
+
+      function getAllUnits() {
+        var list = MASTER_UNITS.slice();
+        records.forEach(function (r) {
+          if (r.unit && list.indexOf(r.unit) === -1) list.push(r.unit);
+        });
+        return list;
+      }
+
+      function populateUnitDropdowns() {
+        var units = getAllUnits();
+        var filterSel = document.getElementById('filter-unit');
+        var inputSel = document.getElementById('inp-unit');
+        var prevFilter = filterSel.value || 'ALL';
+        var prevInput = inputSel.value || '';
+
+        filterSel.innerHTML = '<option value="ALL">Semua Unit</option>' +
+          units.map(function (u) { return '<option value="' + esc(u) + '">' + esc(u) + '</option>'; }).join('');
+        filterSel.value = units.indexOf(prevFilter) !== -1 ? prevFilter : 'ALL';
+
+        inputSel.innerHTML = units.map(function (u) {
+          return '<option value="' + esc(u) + '">' + esc(u) + '</option>';
+        }).join('');
+        if (prevInput && units.indexOf(prevInput) !== -1) {
+          inputSel.value = prevInput;
+        } else if (units.indexOf('ICU 1') !== -1) {
+          inputSel.value = 'ICU 1';
+        }
+      }
+
+      function initLogos() {
+        var pImg = document.getElementById('primary-logo-img');
+        var pSvg = document.getElementById('primary-logo-svg');
+        if (pImg) {
+          pImg.onload = function () {
+            pImg.classList.remove('hidden');
+            if (pSvg) pSvg.classList.add('hidden');
+          };
+          pImg.onerror = function () {
+            pImg.classList.add('hidden');
+            if (pSvg) pSvg.classList.remove('hidden');
+          };
+          pImg.src = PRIMARY_LOGO_SRC;
+        }
+
+        var secSrc = (config && config.secondaryLogo) ? config.secondaryLogo : SECONDARY_LOGO_SRC;
+        ['secondary-logo-thumb', 'secondary-logo-full'].forEach(function (id) {
+          var img = document.getElementById(id);
+          if (!img) return;
+          img.onload = function () { img.classList.remove('hidden'); };
+          img.onerror = function () { img.classList.add('hidden'); };
+          img.src = secSrc;
+        });
+      }
+
+      function updateLiveCalculationPreview() {
+        var patuh = Math.max(0, Number(document.getElementById('inp-patuh').value || 0));
+        var total = Math.max(0, Number(document.getElementById('inp-total').value || 0));
+        var tdd = Math.max(0, Number(document.getElementById('inp-tdd').value || 0));
+        var tidak = Math.max(0, total - patuh);
+        var pct = total > 0 ? (patuh / total) * 100 : 0;
+
+        document.getElementById('live-calc-badge').textContent = 'Kepatuhan: ' + fmtPct(pct);
+        var statusTxt = total === 0
+          ? 'Isi Total Kesempatan / Hari > 0'
+          : (pct >= TARGET_PCT ? 'Memenuhi Target ≥ 85%' : 'Di Bawah Target (< 85%)');
+        var colorCls = pct >= TARGET_PCT ? 'text-emerald-700' : 'text-rose-700';
+
+        document.getElementById('inp-calc-detail').innerHTML =
+          'Item Patuh: <strong>' + patuh + '</strong> &bull; Tidak Patuh: <strong class="text-rose-700">' + tidak +
+          '</strong> &bull; TDD: <strong>' + tdd + '</strong> &bull; Total Dinilai: <strong>' + total +
+          '</strong> &bull; Capaian: <span class="' + colorCls + ' font-extrabold">' + fmtPct(pct) + '</span> (' + statusTxt + ')';
+      }
+
+      function getFilteredRecords() {
+        var fMonth = document.getElementById('filter-bulan').value;
+        var fBundle = document.getElementById('filter-bundle').value;
+        var fUnit = document.getElementById('filter-unit').value;
+
+        return records.map(normalizeRecord).filter(function (r) {
+          var okMonth = fMonth === 'ALL' || r.monthKey === fMonth;
+          var okBundle = fBundle === 'ALL' || r.bundle === fBundle;
+          var okUnit = fUnit === 'ALL' || r.unit === fUnit;
+          return okMonth && okBundle && okUnit;
+        });
+      }
+
+      function setActiveTab(tabId) {
+        activeTab = tabId;
+        document.querySelectorAll('.subtab-btn').forEach(function (btn) {
+          var isSel = btn.getAttribute('data-tab') === tabId;
+          btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          if (isSel) {
+            btn.className = 'subtab-btn rounded-full bg-emerald-800 text-white px-4 py-2 text-xs sm:text-sm font-bold shadow-sm transition';
+          } else {
+            btn.className = 'subtab-btn rounded-full text-slate-700 hover:bg-slate-100 px-3.5 py-2 text-xs sm:text-sm font-bold transition';
+          }
+        });
+
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('hidden', panel.id !== tabId);
+        });
+      }
+
+      function renderAll() {
+        var rows = getFilteredRecords();
+        var totalObs = rows.length;
+        var sumYa = 0, sumTidak = 0, sumDinilai = 0;
+        var unitMap = {};
+
+        rows.forEach(function (r) {
+          sumYa += r.patuh;
+          sumTidak += r.tidak;
+          sumDinilai += r.total;
+          unitMap[r.unit] = true;
+        });
+
+        var avgPct = sumDinilai > 0 ? (sumYa / sumDinilai) * 100 : 0;
+
+        document.getElementById('kpi-total-obs').textContent = totalObs;
+        document.getElementById('kpi-unit-count').textContent = Object.keys(unitMap).length + ' unit';
+        document.getElementById('kpi-total-dinilai').textContent = sumDinilai;
+        document.getElementById('kpi-ya-badge').textContent = 'YA: ' + sumYa;
+        document.getElementById('kpi-tidak-patuh').textContent = sumTidak + ' item';
+        document.getElementById('kpi-avg-pct').textContent = fmtPct(avgPct);
+        document.getElementById('kpi-avg-bar').style.width = Math.min(100, avgPct) + '%';
+        document.getElementById('kpi-avg-bar').className = 'h-full rounded-full transition-all duration-300 ' + (avgPct >= TARGET_PCT ? 'bg-emerald-700' : 'bg-rose-600');
+
+        var tBadge = document.getElementById('kpi-target-badge');
+        if (totalObs === 0) {
+          tBadge.textContent = 'Target ≥ 85%';
+          tBadge.className = 'rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-extrabold';
+        } else if (avgPct >= TARGET_PCT) {
+          tBadge.textContent = 'Tercapai ≥ 85%';
+          tBadge.className = 'rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-extrabold';
+        } else {
+          tBadge.textContent = 'Di Bawah Target';
+          tBadge.className = 'rounded-full bg-rose-100 text-rose-700 px-2.5 py-0.5 text-xs font-extrabold';
+        }
+
+        // Per-bundle aggregation
+        var bundleStats = BUNDLE_TYPES.map(function (bName) {
+          var sub = rows.filter(function (r) { return r.bundle === bName; });
+          var obs = sub.length;
+          var ya = sub.reduce(function (a, x) { return a + x.patuh; }, 0);
+          var tidak = sub.reduce(function (a, x) { return a + x.tidak; }, 0);
+          var tdd = sub.reduce(function (a, x) { return a + x.tdd; }, 0);
+          var din = sub.reduce(function (a, x) { return a + x.total; }, 0);
+          var pct = din > 0 ? (ya / din) * 100 : 0;
+          return { name: bName, obs: obs, ya: ya, tidak: tidak, tdd: tdd, din: din, pct: pct };
+        });
+
+        var activeBundles = bundleStats.filter(function (b) { return b.din > 0; }).sort(function (a, b) { return b.pct - a.pct; });
+        if (activeBundles.length > 0) {
+          var topB = activeBundles[0];
+          var lowB = activeBundles[activeBundles.length - 1];
+          document.getElementById('kpi-best-bundle').textContent = topB.name + ' (' + fmtPct(topB.pct) + ')';
+          document.getElementById('kpi-lowest-bundle').textContent = lowB.name + ' (' + fmtPct(lowB.pct) + ')';
+        } else {
+          document.getElementById('kpi-best-bundle').textContent = '-';
+          document.getElementById('kpi-lowest-bundle').textContent = '-';
+        }
+
+        // Render Rekap per Bundle table
+        document.getElementById('tbody-rekap-bundle').innerHTML = bundleStats.map(function (b) {
+          var stHtml = b.obs === 0
+            ? '<span class="inline-flex rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 text-xs font-bold">Belum Ada Data</span>'
+            : (b.pct >= TARGET_PCT
+                ? '<span class="inline-flex rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold">Tercapai (≥85%)</span>'
+                : '<span class="inline-flex rounded-full bg-rose-100 text-rose-700 px-2.5 py-0.5 text-xs font-bold">Belum Tercapai</span>');
+          return '<tr class="hover:bg-slate-50">' +
+            '<td class="py-3 px-4 font-extrabold text-slate-900">' + esc(b.name) + '</td>' +
+            '<td class="py-3 px-4 text-right font-semibold">' + b.obs + '</td>' +
+            '<td class="py-3 px-4 text-right font-bold text-emerald-700">' + b.ya + '</td>' +
+            '<td class="py-3 px-4 text-right font-bold text-rose-700">' + b.tidak + '</td>' +
+            '<td class="py-3 px-4 text-right text-slate-600">' + b.tdd + '</td>' +
+            '<td class="py-3 px-4 text-right font-bold">' + b.din + '</td>' +
+            '<td class="py-3 px-4 text-right font-extrabold ' + (b.pct >= TARGET_PCT ? 'text-emerald-700' : 'text-rose-700') + '">' + (b.obs > 0 ? fmtPct(b.pct) : '-') + '</td>' +
+            '<td class="py-3 px-4 text-center">' + stHtml + '</td>' +
+          '</tr>';
+        }).join('');
+
+        // Render Rekap per Unit table
+        var qUnit = (document.getElementById('search-rekap-unit').value || '').toLowerCase().trim();
+        var units = getAllUnits().filter(function (u) { return u.toLowerCase().indexOf(qUnit) !== -1; });
+        document.getElementById('tbody-rekap-unit').innerHTML = units.map(function (uName, idx) {
+          var sub = rows.filter(function (r) { return r.unit === uName; });
+          var obs = sub.length;
+          var ya = sub.reduce(function (a, x) { return a + x.patuh; }, 0);
+          var tidak = sub.reduce(function (a, x) { return a + x.tidak; }, 0);
+          var tdd = sub.reduce(function (a, x) { return a + x.tdd; }, 0);
+          var din = sub.reduce(function (a, x) { return a + x.total; }, 0);
+          var pct = din > 0 ? (ya / din) * 100 : 0;
+          var stHtml = obs === 0
+            ? '<span class="inline-flex rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 text-xs font-bold">Belum Ada Data</span>'
+            : (pct >= TARGET_PCT
+                ? '<span class="inline-flex rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold">Tercapai</span>'
+                : '<span class="inline-flex rounded-full bg-rose-100 text-rose-700 px-2.5 py-0.5 text-xs font-bold">Perlu Evaluasi</span>');
+          return '<tr class="hover:bg-slate-50">' +
+            '<td class="py-2.5 px-4 text-center text-slate-500">' + (idx + 1) + '</td>' +
+            '<td class="py-2.5 px-4 font-bold text-slate-900">' + esc(uName) + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-semibold">' + obs + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-bold text-emerald-700">' + ya + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-bold text-rose-700">' + tidak + '</td>' +
+            '<td class="py-2.5 px-4 text-right text-slate-600">' + tdd + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-bold">' + din + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-extrabold ' + (pct >= TARGET_PCT ? 'text-emerald-700' : 'text-rose-700') + '">' + (obs > 0 ? fmtPct(pct) : '-') + '</td>' +
+            '<td class="py-2.5 px-4 text-center">' + stHtml + '</td>' +
+          '</tr>';
+        }).join('');
+
+        // Render Data Normalisasi table
+        var qNorm = (document.getElementById('search-normalisasi').value || '').toLowerCase().trim();
+        var normRows = qNorm ? rows.filter(function (r) {
+          var hay = (r.date + ' ' + r.monthKey + ' ' + r.unit + ' ' + r.bundle + ' ' + r.pasien + ' ' + r.auditor + ' ' + r.catatan).toLowerCase();
+          return hay.indexOf(qNorm) !== -1;
+        }) : rows;
+
+        document.getElementById('norm-row-count').textContent = normRows.length;
+        document.getElementById('th-admin-col').classList.toggle('hidden', !isAdmin);
+
+        document.getElementById('tbody-normalisasi').innerHTML = normRows.length === 0
+          ? '<tr><td colspan="' + (isAdmin ? 12 : 11) + '" class="py-8 px-4 text-center text-slate-500">Belum ada data normalisasi pada filter ini. Gunakan form Input Data di atas untuk menambahkan observasi.</td></tr>'
+          : normRows.map(function (r) {
+              var delBtn = isAdmin
+                ? '<td class="py-2.5 px-3 text-center"><button type="button" data-del-id="' + esc(r.id) + '" class="rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 text-xs font-bold">Hapus</button></td>'
+                : '';
+              return '<tr class="hover:bg-slate-50">' +
+                '<td class="py-2.5 px-3 whitespace-nowrap font-medium">' + esc(r.date) + '</td>' +
+                '<td class="py-2.5 px-3 whitespace-nowrap text-slate-600">' + esc(r.monthKey) + '</td>' +
+                '<td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">' + esc(r.unit) + '</td>' +
+                '<td class="py-2.5 px-3 whitespace-nowrap"><span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold">' + esc(r.bundle) + '</span></td>' +
+                '<td class="py-2.5 px-3 text-slate-700">' + esc(r.pasien || '-') + '</td>' +
+                '<td class="py-2.5 px-3 text-right font-bold text-emerald-700">' + r.patuh + '</td>' +
+                '<td class="py-2.5 px-3 text-right font-bold text-rose-700">' + r.tidak + '</td>' +
+                '<td class="py-2.5 px-3 text-right text-slate-600">' + r.tdd + '</td>' +
+                '<td class="py-2.5 px-3 text-right font-bold">' + r.total + '</td>' +
+                '<td class="py-2.5 px-3 text-right font-extrabold ' + (r.pct >= TARGET_PCT ? 'text-emerald-700' : 'text-rose-700') + '">' + fmtPct(r.pct) + '</td>' +
+                '<td class="py-2.5 px-3 text-xs text-slate-600"><div>' + esc(r.auditor || '-') + '</div><div class="text-slate-500">' + esc(r.catatan) + '</div></td>' +
+                delBtn +
+              '</tr>';
+            }).join('');
+
+        renderCharts(rows, bundleStats);
+      }
+
+      function renderCharts(rows, bundleStats) {
+        if (typeof window.Chart === 'undefined') return;
+
+        var ctxB = document.getElementById('chart-per-bundle');
+        if (ctxB) {
+          if (chartPerBundle) chartPerBundle.destroy();
+          chartPerBundle = new Chart(ctxB.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: bundleStats.map(function (b) { return b.name; }),
+              datasets: [{
+                label: 'Kepatuhan (%)',
+                data: bundleStats.map(function (b) { return Number(b.pct.toFixed(1)); }),
+                backgroundColor: bundleStats.map(function (b) {
+                  if (b.obs === 0) return '#cbd5e1';
+                  return b.pct >= TARGET_PCT ? '#047857' : '#be123c';
+                }),
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  max: 100,
+                  ticks: { callback: function (v) { return v + '%'; } }
+                }
+              },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+
+        var months = ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
+        var monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        var trendVals = months.map(function (mKey) {
+          var sub = rows.filter(function (r) { return r.monthKey === mKey; });
+          if (sub.length === 0) return null;
+          var ya = sub.reduce(function (a, x) { return a + x.patuh; }, 0);
+          var din = sub.reduce(function (a, x) { return a + x.total; }, 0);
+          return din > 0 ? Number(((ya / din) * 100).toFixed(1)) : null;
+        });
+
+        var ctxM = document.getElementById('chart-monthly-trend');
+        if (ctxM) {
+          if (chartMonthly) chartMonthly.destroy();
+          chartMonthly = new Chart(ctxM.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: monthLabels,
+              datasets: [{
+                label: 'Kepatuhan Bulanan (%)',
+                data: trendVals,
+                borderColor: '#047857',
+                backgroundColor: 'rgba(4, 120, 87, 0.14)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.3,
+                spanGaps: true
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  max: 100,
+                  ticks: { callback: function (v) { return v + '%'; } }
+                }
+              },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+      }
+
+      function exportCSV() {
+        var rows = getFilteredRecords();
+        var header = ['Tanggal', 'Bulan', 'Unit', 'Bundle', 'Pasien_RM', 'Patuh_YA', 'Tidak_Patuh', 'TDD', 'Total_Dinilai', 'Kepatuhan_Pct', 'Auditor', 'Catatan'];
+        var lines = [header.join(',')].concat(rows.map(function (r) {
+          return [
+            r.date, r.monthKey, r.unit, r.bundle, r.pasien,
+            r.patuh, r.tidak, r.tdd, r.total, r.pct.toFixed(1),
+            r.auditor, r.catatan
+          ].map(function (cell) {
+            var s = String(cell === undefined || cell === null ? '' : cell);
+            return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+          }).join(',');
+        }));
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'bundles_hais_rsdgj_' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Export CSV berhasil diunduh');
+      }
+
+      function exportJSON() {
+        var blob = new Blob([JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          records: records
+        }, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'bundles_hais_rsdgj_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Export JSON berhasil diunduh');
+      }
+
+      function postToGasIfConfigured(rec) {
+        if (!config || !config.gasUrl) return;
+        fetch(config.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(rec)
+        }).catch(function () {});
+      }
+
+      function syncFromConfiguredUrls() {
+        var nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+        document.getElementById('sync-clock-val').textContent = nowTime;
+
+        if (!config || !config.gasUrl) {
+          writeJson(STORAGE_DATA_KEY, records);
+          renderAll();
+          showToast('Data lokal tersinkron (' + records.length + ' observasi)');
+          return;
+        }
+
+        document.getElementById('sheets-status-label').textContent = 'Menyinkronkan...';
+        fetch(config.gasUrl)
+          .then(function (res) { return res.json(); })
+          .then(function (payload) {
+            var incoming = Array.isArray(payload.data) ? payload.data : (Array.isArray(payload.rows) ? payload.rows : null);
+            if (Array.isArray(incoming) && incoming.length > 0) {
+              records = incoming.map(function (item) {
+                return normalizeRecord({
+                  id: item.id,
+                  date: item.date || item.tanggal,
+                  unit: item.unit,
+                  bundle: item.bundle || item.jenis_bundle,
+                  patuh: item.patuh !== undefined ? item.patuh : item.ya,
+                  total: item.total !== undefined ? item.total : item.dinilai,
+                  tdd: item.tdd || 0,
+                  pasien: item.pasien || '',
+                  auditor: item.auditor || '',
+                  catatan: item.catatan || ''
+                });
+              });
+              writeJson(STORAGE_DATA_KEY, records);
+            }
+            document.getElementById('sheets-status-label').textContent = 'Terhubung ke Google Sheets Bundles';
+            populateUnitDropdowns();
+            renderAll();
+            showToast('Sinkronisasi Google Sheets selesai');
+          })
+          .catch(function () {
+            document.getElementById('sheets-status-label').textContent = 'Terhubung ke Google Sheets Bundles (Lokal)';
+            renderAll();
+            showToast('Menggunakan data tersimpan di browser');
+          });
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('inp-tanggal').value = new Date().toISOString().slice(0, 10);
+        populateUnitDropdowns();
+        initLogos();
+        updateLiveCalculationPreview();
+        renderAll();
+
+        // Sub-tab navigation
+        document.querySelectorAll('.subtab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setActiveTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        // Quick Input button scrolls/focuses Input Data panel
+        document.getElementById('btn-quick-input').addEventListener('click', function () {
+          var formEl = document.getElementById('form-input-bundle');
+          formEl.classList.remove('hidden');
+          document.getElementById('btn-toggle-input-body').textContent = 'Sembunyikan Form';
+          document.getElementById('input-data-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('inp-unit').focus();
+        });
+
+        document.getElementById('btn-toggle-input-body').addEventListener('click', function () {
+          var formEl = document.getElementById('form-input-bundle');
+          var isHidden = formEl.classList.toggle('hidden');
+          this.textContent = isHidden ? 'Tampilkan Form' : 'Sembunyikan Form';
+        });
+
+        // Live calculation preview
+        ['inp-patuh', 'inp-total', 'inp-tdd'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateLiveCalculationPreview);
+        });
+
+        // Form submission
+        document.getElementById('form-input-bundle').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var patuh = Math.max(0, Number(document.getElementById('inp-patuh').value || 0));
+          var total = Math.max(1, Number(document.getElementById('inp-total').value || 1));
+          if (patuh > total) {
+            showToast('Jumlah observasi patuh tidak boleh melebihi total kesempatan');
+            return;
+          }
+
+          var rec = normalizeRecord({
+            id: 'b-' + Date.now(),
+            date: document.getElementById('inp-tanggal').value,
+            unit: document.getElementById('inp-unit').value,
+            bundle: document.getElementById('inp-bundle').value,
+            patuh: patuh,
+            total: total,
+            tdd: Math.max(0, Number(document.getElementById('inp-tdd').value || 0)),
+            pasien: document.getElementById('inp-pasien').value.trim(),
+            auditor: document.getElementById('inp-auditor').value.trim(),
+            catatan: document.getElementById('inp-catatan').value.trim()
+          });
+
+          records.unshift(rec);
+          writeJson(STORAGE_DATA_KEY, records);
+          postToGasIfConfigured(rec);
+
+          document.getElementById('inp-pasien').value = '';
+          document.getElementById('inp-catatan').value = '';
+          populateUnitDropdowns();
+          updateLiveCalculationPreview();
+          renderAll();
+          showToast('Data Bundles ' + rec.bundle + ' (' + rec.unit + ') berhasil disimpan');
+        });
+
+        // Reset sample data
+        document.getElementById('btn-reset-sample').addEventListener('click', function () {
+          records = SAMPLE_RECORDS.slice();
+          writeJson(STORAGE_DATA_KEY, records);
+          populateUnitDropdowns();
+          renderAll();
+          showToast('Data contoh Bundles HAIs dipulihkan');
+        });
+
+        // Exports
+        document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+        document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+
+        // Filters & search
+        ['filter-bulan', 'filter-bundle', 'filter-unit'].forEach(function (id) {
+          document.getElementById(id).addEventListener('change', renderAll);
+        });
+        document.getElementById('search-rekap-unit').addEventListener('input', renderAll);
+        document.getElementById('search-normalisasi').addEventListener('input', renderAll);
+
+        // Secondary logo toggle
+        document.getElementById('btn-toggle-secondary-logo').addEventListener('click', function () {
+          var badge = document.getElementById('secondary-logo-preview-badge');
+          badge.classList.toggle('hidden');
+          badge.classList.toggle('inline-flex');
+        });
+
+        // Sheets status badge -> open sync modal
+        document.getElementById('btn-badge-sheets').addEventListener('click', function () {
+          document.getElementById('cfg-gas-url').value = config.gasUrl || '';
+          document.getElementById('cfg-secondary-logo').value = config.secondaryLogo || SECONDARY_LOGO_SRC;
+          document.getElementById('sync-modal').classList.remove('hidden');
+          document.getElementById('sync-modal').classList.add('flex');
+        });
+
+        document.getElementById('btn-close-sync-modal').addEventListener('click', function () {
+          document.getElementById('sync-modal').classList.add('hidden');
+          document.getElementById('sync-modal').classList.remove('flex');
+        });
+        document.getElementById('btn-cancel-sync-modal').addEventListener('click', function () {
+          document.getElementById('sync-modal').classList.add('hidden');
+          document.getElementById('sync-modal').classList.remove('flex');
+        });
+        document.getElementById('btn-test-sync-now').addEventListener('click', function () {
+          config.gasUrl = document.getElementById('cfg-gas-url').value.trim();
+          config.secondaryLogo = document.getElementById('cfg-secondary-logo').value.trim() || SECONDARY_LOGO_SRC;
+          writeJson(STORAGE_CFG_KEY, config);
+          initLogos();
+          syncFromConfiguredUrls();
+        });
+        document.getElementById('form-sync-config').addEventListener('submit', function (e) {
+          e.preventDefault();
+          config.gasUrl = document.getElementById('cfg-gas-url').value.trim();
+          config.secondaryLogo = document.getElementById('cfg-secondary-logo').value.trim() || SECONDARY_LOGO_SRC;
+          writeJson(STORAGE_CFG_KEY, config);
+          initLogos();
+          document.getElementById('sync-modal').classList.add('hidden');
+          document.getElementById('sync-modal').classList.remove('flex');
+          renderAll();
+          showToast('Pengaturan sinkronisasi & logo tersimpan');
+        });
+
+        // Masuk Admin modal & toggle
+        document.getElementById('btn-admin-toggle').addEventListener('click', function () {
+          if (isAdmin) {
+            isAdmin = false;
+            document.getElementById('admin-btn-label').textContent = 'Masuk Admin';
+            document.getElementById('admin-lock-icon').innerHTML = '&#128274;';
+            renderAll();
+            showToast('Mode Admin dikunci');
+          } else {
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.getElementById('admin-modal').classList.add('flex');
+            document.getElementById('admin-pin-input').focus();
+          }
+        });
+
+        document.getElementById('btn-close-admin-modal').addEventListener('click', function () {
+          document.getElementById('admin-modal').classList.add('hidden');
+          document.getElementById('admin-modal').classList.remove('flex');
+        });
+        document.getElementById('btn-cancel-admin-pin').addEventListener('click', function () {
+          document.getElementById('admin-modal').classList.add('hidden');
+          document.getElementById('admin-modal').classList.remove('flex');
+        });
+
+        document.getElementById('form-admin-pin').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var pin = document.getElementById('admin-pin-input').value.trim();
+          if (pin === ADMIN_PIN) {
+            isAdmin = true;
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.getElementById('admin-modal').classList.remove('flex');
+            document.getElementById('admin-btn-label').textContent = 'Admin Aktif';
+            document.getElementById('admin-lock-icon').innerHTML = '&#128275;';
+            renderAll();
+            showToast('Mode Admin Komite PPI aktif');
+          } else {
+            showToast('PIN Admin tidak sesuai');
+          }
+        });
+
+        // Delete row in Admin mode
+        document.getElementById('tbody-normalisasi').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-del-id]');
+          if (!btn || !isAdmin) return;
+          var targetId = btn.getAttribute('data-del-id');
+          records = records.filter(function (r) { return r.id !== targetId; });
+          writeJson(STORAGE_DATA_KEY, records);
+          renderAll();
+          showToast('Baris data dihapus');
+        });
+      });
     })();
   </script>
 </body>
