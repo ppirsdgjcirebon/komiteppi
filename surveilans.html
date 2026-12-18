@@ -1280,17 +1280,44 @@
         });
       }
 
+      function formatGasError(err) {
+        var msg = (err && err.message) ? String(err.message) : '';
+        if (msg.indexOf('HTTP ') === 0) return 'Gagal Sync (' + msg + ')';
+        if (msg.indexOf('bukan JSON') !== -1) return 'Perlu Izin Web App (Bukan JSON)';
+        if (msg.indexOf('Failed to fetch') !== -1 || msg.indexOf('NetworkError') !== -1) {
+          return 'Gagal Jaringan / CORS (Lokal)';
+        }
+        return 'Offline (Tersimpan Lokal)';
+      }
+
       function pullFromGas(notify) {
         if (!gasSurvUrl) {
+          updateGasBadge('warn', 'Mode Lokal / Import Excel');
           if (notify) showToast('Atur URL Web App Google Sheets terlebih dahulu atau gunakan Import Excel.');
           return Promise.resolve();
         }
         var sp = document.getElementById('sync-spinner');
         if (sp) sp.classList.add('spin');
-        updateGasBadge('connecting', 'Menarik data dari Google Sheets...');
+        updateGasBadge('connecting', 'Menyinkronkan Google Sheets...');
+
         return flushQueue()
-          .then(function () { return fetch(gasSurvUrl); })
-          .then(function (res) { return res.json(); })
+          .then(function () {
+            var sep = gasSurvUrl.indexOf('?') === -1 ? '?' : '&';
+            var urlWithCacheBust = gasSurvUrl + sep + '_ts=' + Date.now();
+            return fetch(urlWithCacheBust, { cache: 'no-store' });
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            var ct = (res.headers.get('content-type') || '').toLowerCase();
+            return res.text().then(function (txt) {
+              var trimmed = String(txt || '').trim();
+              if (!trimmed) throw new Error('Respons kosong dari Web App');
+              if (ct.indexOf('application/json') === -1 && (trimmed.charAt(0) === '<' || trimmed.indexOf('<!DOCTYPE') === 0)) {
+                throw new Error('Respons bukan JSON (cek akses Anyone di Apps Script)');
+              }
+              return JSON.parse(trimmed);
+            });
+          })
           .then(function (data) {
             var list = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
             var parsed = [];
@@ -1328,19 +1355,30 @@
                 cpap: Number(r.cpap || 0)
               });
             });
+
+            if (parsed.length === 0 && survRecords.length > 0) {
+              updateGasBadge('error', 'Sheets Kosong (Pakai Lokal)');
+              if (notify) showToast('Web App merespons kosong; data lokal dipertahankan.');
+              return;
+            }
+
             survRecords = parsed;
             safeWrite('rsdgj_surv_records_v1', survRecords);
             updateGasBadge('connected', 'Terhubung ke Google Sheets');
-            document.getElementById('last-sync-text').textContent = 'Sync: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('last-sync-text').textContent =
+              'Sync: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             renderAll();
             if (notify) showToast('Sinkronisasi berhasil (' + parsed.length + ' entri harian)');
           })
           .catch(function (err) {
             console.error(err);
-            updateGasBadge('error');
-            if (notify) showToast('Gagal terhubung ke Google Sheets.');
+            var label = formatGasError(err);
+            updateGasBadge('error', label);
+            if (notify) showToast(label + ' — ' + (err && err.message ? err.message : 'Cek koneksi'));
           })
-          .finally(function () { if (sp) sp.classList.remove('spin'); });
+          .finally(function () {
+            if (sp) sp.classList.remove('spin');
+          });
       }
 
       function getFilteredRecords(ignoreUnit) {
