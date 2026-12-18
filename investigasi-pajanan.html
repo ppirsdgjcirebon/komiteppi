@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investigasi Pajanan — Komite PPI RSD Gunung Jati Kota Cirebon</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header / Navbar -->
+  <header class="bg-gradient-to-r from-teal-700 to-emerald-600 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-teal-100 font-semibold">Komite PPI • RSD Gunung Jati Kota Cirebon</p>
+        <h1 class="text-xl sm:text-2xl font-bold mt-0.5">Dashboard Investigasi Pajanan</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="lastUpdated" class="text-xs bg-white/15 px-3 py-1.5 rounded-full">Memuat...</span>
+        <button id="btnRefresh" onclick="loadDashboardData()"
+          class="bg-white text-teal-700 hover:bg-teal-50 font-semibold text-sm px-4 py-1.5 rounded-lg shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>↻</span> Refresh
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Status / Error Alert -->
+    <div id="alertBox" class="hidden rounded-lg p-4 text-sm border"></div>
+
+    <!-- KPI Cards -->
+    <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+        <p class="text-xs font-medium text-slate-500 uppercase">Total Data Masuk</p>
+        <p id="kpiTotalData" class="text-3xl font-bold text-teal-700 mt-1">-</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+        <p class="text-xs font-medium text-slate-500 uppercase">Baris Rekap</p>
+        <p id="kpiTotalRekap" class="text-3xl font-bold text-emerald-600 mt-1">-</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+        <p class="text-xs font-medium text-slate-500 uppercase">Jumlah Kolom Data</p>
+        <p id="kpiTotalKolom" class="text-3xl font-bold text-sky-600 mt-1">-</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+        <p class="text-xs font-medium text-slate-500 uppercase">Status Koneksi API</p>
+        <p id="kpiStatus" class="text-lg font-bold text-amber-600 mt-2">Menghubungkan...</p>
+      </div>
+    </section>
+
+    <!-- Chart Section -->
+    <section class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Visualisasi Ringkasan Data</h2>
+          <p class="text-xs text-slate-500">Menampilkan grafik otomatis dari tab rekap (atau distribusi data mentah)</p>
+        </div>
+        <select id="chartColumnSelect" onchange="renderChart()"
+          class="text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <option value="">Pilih kolom grafik...</option>
+        </select>
+      </div>
+      <div class="relative h-72 w-full">
+        <canvas id="mainChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Data Table Section -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Tabel Data</h2>
+          <p class="text-xs text-slate-500">Beralih antara Data Mentah dan Rekap, atau cari data secara cepat</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+            <button id="tabData" onclick="switchTab('data')"
+              class="px-3 py-1 text-xs font-semibold rounded-md bg-white text-teal-700 shadow-sm cursor-pointer">
+              Data Mentah
+            </button>
+            <button id="tabRekap" onclick="switchTab('rekap')"
+              class="px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">
+              Rekap
+            </button>
+          </div>
+          <input id="searchInput" type="text" placeholder="Cari data..." oninput="renderTable()"
+            class="text-sm border border-slate-200 rounded-lg px-3 py-1.5 w-48 sm:w-64 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm text-left">
+          <thead id="tableHead" class="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-100"></thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-5 py-8 text-center text-slate-400">Memuat data dari Google Sheets...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="tableFooter" class="px-5 py-3 bg-slate-50 text-xs text-slate-500 border-t border-slate-100">
+        Menampilkan 0 baris
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Komite Pencegahan dan Pengendalian Infeksi (PPI) — RSD Gunung Jati Kota Cirebon
+  </footer>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw-5jgR4YDTB1EjYV_oyKOOGWpGnIEnDpscqbs1nXXjNwiNSgsYRHp6uMPRNCs8zESS3A/exec';
+
+    let state = {
+      data: [],
+      rekap: [],
+      activeTab: 'data',
+      chartInstance: null
+    };
+
+    function showAlert(message, type = 'error') {
+      const box = document.getElementById('alertBox');
+      box.className = `rounded-lg p-4 text-sm border ${
+        type === 'error'
+          ? 'bg-red-50 border-red-200 text-red-700'
+          : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+      }`;
+      box.textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBox').classList.add('hidden');
+    }
+
+    async function loadDashboardData() {
+      hideAlert();
+      const btn = document.getElementById('btnRefresh');
+      const kpiStatus = document.getElementById('kpiStatus');
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      kpiStatus.textContent = 'Memuat...';
+      kpiStatus.className = 'text-lg font-bold text-amber-600 mt-2';
+
+      try {
+        const res = await fetch(`${API_URL}?action=all`);
+        const json = await res.json();
+
+        if (json.status !== 'success') {
+          throw new Error(json.message || 'Gagal membaca data dari API.');
+        }
+
+        state.data = Array.isArray(json.data) ? json.data : [];
+        state.rekap = Array.isArray(json.rekap) ? json.rekap : [];
+
+        // Update KPI
+        document.getElementById('kpiTotalData').textContent = state.data.length.toLocaleString('id-ID');
+        document.getElementById('kpiTotalRekap').textContent = state.rekap.length.toLocaleString('id-ID');
+        const cols = state.data.length > 0 ? Object.keys(state.data[0]).length : 0;
+        document.getElementById('kpiTotalKolom').textContent = cols.toLocaleString('id-ID');
+        kpiStatus.textContent = 'Terhubung ✓';
+        kpiStatus.className = 'text-lg font-bold text-emerald-600 mt-2';
+        document.getElementById('lastUpdated').textContent = `Update: ${json.updatedAt || '-'}`;
+
+        populateChartColumns();
+        renderChart();
+        renderTable();
+      } catch (err) {
+        kpiStatus.textContent = 'Gagal Koneksi';
+        kpiStatus.className = 'text-lg font-bold text-red-600 mt-2';
+        showAlert(`Terjadi kesalahan: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const btnData = document.getElementById('tabData');
+      const btnRekap = document.getElementById('tabRekap');
+      if (tab === 'data') {
+        btnData.className = 'px-3 py-1 text-xs font-semibold rounded-md bg-white text-teal-700 shadow-sm cursor-pointer';
+        btnRekap.className = 'px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+      } else {
+        btnRekap.className = 'px-3 py-1 text-xs font-semibold rounded-md bg-white text-teal-700 shadow-sm cursor-pointer';
+        btnData.className = 'px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+      }
+      renderTable();
+    }
+
+    function populateChartColumns() {
+      const select = document.getElementById('chartColumnSelect');
+      const source = state.data.length > 0 ? state.data : state.rekap;
+      select.innerHTML = '';
+
+      if (source.length === 0) {
+        select.innerHTML = '<option value="">Tidak ada data</option>';
+        return;
+      }
+
+      const headers = Object.keys(source[0]);
+      headers.forEach((h, i) => {
+        const opt = document.createElement('option');
+        opt.value = h;
+        opt.textContent = `Distribusi: ${h}`;
+        if (i === 1) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('mainChart').getContext('2d');
+      const col = document.getElementById('chartColumnSelect').value;
+      const source = state.data.length > 0 ? state.data : state.rekap;
+
+      if (state.chartInstance) {
+        state.chartInstance.destroy();
+      }
+
+      if (!col || source.length === 0) return;
+
+      const counts = {};
+      source.forEach(row => {
+        const key = String(row[col] ?? '(Kosong)').trim() || '(Kosong)';
+        counts[key] = (counts[key] || 0) + 1;
+      });
+
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 15);
+      const labels = entries.map(e => e[0]);
+      const values = entries.map(e => e[1]);
+
+      state.chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: `Jumlah berdasarkan ${col}`,
+            data: values,
+            backgroundColor: '#0f766e',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+    }
+
+    function renderTable() {
+      const thead = document.getElementById('tableHead');
+      const tbody = document.getElementById('tableBody');
+      const footer = document.getElementById('tableFooter');
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      const rows = state.activeTab === 'data' ? state.data : state.rekap;
+      if (rows.length === 0) {
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td class="px-5 py-8 text-center text-slate-400">Belum ada data pada tab ini.</td></tr>';
+        footer.textContent = 'Menampilkan 0 baris';
+        return;
+      }
+
+      const headers = Object.keys(rows[0]);
+      thead.innerHTML = `<tr>${headers.map(h => `<th class="px-4 py-3 whitespace-nowrap">${h}</th>`).join('')}</tr>`;
+
+      const filtered = query
+        ? rows.filter(r => headers.some(h => String(r[h] ?? '').toLowerCase().includes(query)))
+        : rows;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${headers.length}" class="px-5 py-8 text-center text-slate-400">Tidak ada data yang cocok dengan "${query}".</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.slice(0, 200).map(row => `
+          <tr class="hover:bg-slate-50 transition">
+            ${headers.map(h => `<td class="px-4 py-2.5 whitespace-nowrap text-slate-700">${row[h] ?? ''}</td>`).join('')}
+          </tr>
+        `).join('');
+      }
+
+      footer.textContent = `Menampilkan ${Math.min(filtered.length, 200)} dari ${filtered.length} baris`;
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDashboardData);
+  </script>
+</body>
+</html>
