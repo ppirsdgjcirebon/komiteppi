@@ -397,17 +397,6 @@
     <!-- TAB 1: DASHBOARD SURVEILANS HAIs & PPI -->
     <section id="tab-dashboard" class="tab-panel active">
 
-      <div id="empty-alert-banner" class="alert-banner no-print">
-        <div>
-          <strong style="font-size:13.5px;color:#78350f;">Siap Memuat Data Workbook Surveilans PPI RSD Gunung Jati</strong>
-          <p style="font-size:12px;color:#92400e;margin-top:2px;">Klik <strong>Import Excel (.xlsx)</strong> untuk membaca langsung file <em>Dashboard_Surveilans_PPI_RSD_Gunung_Jati READY.xlsx</em> (34 unit), isi entri harian pada Tab 3, atau hubungkan ke Google Sheets.</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="btn-import-banner" class="btn btn-excel">Import File Excel (.xlsx)</button>
-          <button type="button" id="btn-goto-input-banner" class="btn btn-primary">+ Input Surveilans Harian</button>
-        </div>
-      </div>
-
       <!-- 6 KARTU KPI UTAMA -->
       <div class="grid-6">
         <div class="kpi-card">
@@ -1527,10 +1516,6 @@
 
         var periodLabel = (fMonth === 'ALL' ? 'Semua Bulan' : MONTH_NAMES[fMonth]) + ' ' + (fYear === 'ALL' ? '' : fYear);
         var unitDisplay = fUnit === 'ALL' ? 'SEMUA UNIT' : fUnit;
-
-        var banner = document.getElementById('empty-alert-banner');
-        if (survRecords.length > 0) banner.classList.add('hidden');
-        else banner.classList.remove('hidden');
 
         var filtered = getFilteredRecords(false);
         var allUnitsPeriod = getFilteredRecords(true);
