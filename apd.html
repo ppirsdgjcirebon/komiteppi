@@ -315,7 +315,7 @@
             <span>Tahun:</span>
             <select id="global-filter-year">
               <option value="ALL" selected>Semua Tahun</option>
-              <option value="2025">2025</option>
+              
               <option value="2026">2026</option>
               <option value="2027">2027</option>
             </select>
@@ -654,7 +654,7 @@
           <div style="display:flex;align-items:center;gap:8px;">
             <label for="monthly-year-select" class="field-label" style="margin:0;">Tahun Laporan:</label>
             <select id="monthly-year-select" class="input-ctrl" style="width:auto;padding:6px 12px;font-weight:700;">
-              <option value="2025">2025</option>
+              
               <option value="2026" selected>2026</option>
               <option value="2027">2027</option>
             </select>
@@ -1760,6 +1760,79 @@
         refreshAllViews();
         if (gasApdUrl) pullFromGas(false);
       });
+    })();
+  </script>
+
+  <!-- Dinamis Tahun 2026 dan Seterusnya -->
+  <script>
+    (function () {
+      function buildDynamicYears(selectEl, startYear, extraYears, includeAll, allLabel, allValue) {
+        if (!selectEl) return;
+        const currentYear = new Date().getFullYear();
+        const maxYear = Math.max(currentYear, startYear) + extraYears;
+        const prevVal = selectEl.value;
+        const yearSet = new Set();
+
+        // Pertahankan tahun >= startYear jika sudah ada di HTML
+        Array.from(selectEl.options).forEach(opt => {
+          const n = parseInt(opt.value, 10);
+          if (!isNaN(n) && n >= startYear) yearSet.add(n);
+        });
+
+        for (let y = startYear; y <= maxYear; y++) {
+          yearSet.add(y);
+        }
+
+        const sorted = Array.from(yearSet).sort((a, b) => a - b);
+        selectEl.innerHTML = '';
+
+        if (includeAll) {
+          const optAll = document.createElement('option');
+          optAll.value = allValue;
+          optAll.textContent = allLabel;
+          selectEl.appendChild(optAll);
+        }
+
+        sorted.forEach(y => {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = String(y);
+          selectEl.appendChild(opt);
+        });
+
+        // Pertahankan pilihan sebelumnya jika valid (>= startYear atau ALL)
+        if (prevVal && (prevVal === allValue || (parseInt(prevVal, 10) >= startYear && yearSet.has(parseInt(prevVal, 10))))) {
+          selectEl.value = prevVal;
+        } else if (yearSet.has(currentYear)) {
+          selectEl.value = String(currentYear);
+        } else {
+          selectEl.value = String(startYear);
+        }
+      }
+
+      const configs = [
+        { id: 'dashboardYear', includeAll: true, allLabel: 'Semua Tahun', allValue: 'ALL' },
+        { id: 'global-filter-year', includeAll: true, allLabel: 'Semua Tahun', allValue: 'ALL' },
+        { id: 'monthly-year-select', includeAll: false, allLabel: 'Semua Tahun', allValue: 'ALL' },
+        { id: 'filter-year', includeAll: true, allLabel: 'Semua', allValue: 'ALL' },
+        { id: 'filterTahun', includeAll: true, allLabel: 'Semua Tahun', allValue: 'ALL' },
+        { id: 'filterTahunBundles', includeAll: true, allLabel: 'Semua Tahun', allValue: 'ALL' }
+      ];
+
+      function applyAll() {
+        configs.forEach(cfg => {
+          const el = document.getElementById(cfg.id);
+          if (el) {
+            buildDynamicYears(el, 2026, 4, cfg.includeAll, cfg.allLabel, cfg.allValue);
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyAll);
+      } else {
+        applyAll();
+      }
     })();
   </script>
 </body>
