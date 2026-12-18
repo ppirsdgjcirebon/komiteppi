@@ -87,8 +87,8 @@
         <p id="kpiTotalData" class="text-3xl font-extrabold text-[#004d55] mt-1">0</p>
       </div>
       <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#08a7ad]">
-        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Baris Rekap</p>
-        <p id="kpiTotalRekap" class="text-3xl font-extrabold text-[#08a7ad] mt-1">0</p>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Total Tahun Tercatat</p>
+        <p id="kpiTotalTahun" class="text-3xl font-extrabold text-[#08a7ad] mt-1">0</p>
       </div>
       <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#f7941d]">
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Jumlah Kolom Data</p>
@@ -100,7 +100,50 @@
       </div>
     </section>
 
-    <!-- Chart Section -->
+    <!-- Rekap Bulan & Tahun Section -->
+    <section class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-[#004d55]">Rekap Kejadian per Bulan &amp; Tahun</h2>
+          <p class="text-xs text-slate-500">Dihitung otomatis dari kolom <b>Tanggal Kejadian</b> (atau Timestamp jika tanggal kosong)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filterTahun" onchange="renderRekapPeriode()"
+            class="text-sm border border-[#d6e8e9] rounded-lg px-3 py-1.5 bg-[#f5fafb] text-[#004d55] font-semibold focus:outline-none focus:ring-2 focus:ring-[#08a7ad]">
+            <option value="all">Semua Tahun</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Ringkasan Kartu per Tahun -->
+      <div id="yearlySummaryCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div class="col-span-full text-xs text-slate-400 italic py-2">Belum ada data rekap tahunan.</div>
+      </div>
+
+      <!-- Grafik & Tabel Rekap Bulanan -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-2">
+        <div class="lg:col-span-2 relative h-64 w-full">
+          <canvas id="periodeChart"></canvas>
+        </div>
+        <div class="overflow-x-auto border border-[#d6e8e9] rounded-xl max-h-64">
+          <table class="min-w-full text-xs text-left">
+            <thead class="bg-[#004d55] text-white uppercase font-bold sticky top-0">
+              <tr>
+                <th class="px-3 py-2">Periode</th>
+                <th class="px-3 py-2 text-right">Jumlah</th>
+              </tr>
+            </thead>
+            <tbody id="periodeTableBody" class="divide-y divide-[#d6e8e9]">
+              <tr>
+                <td colspan="2" class="px-3 py-6 text-center text-slate-400">Belum ada data</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart Section (Distribusi Kolom Umum) -->
     <section class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9]">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
@@ -306,12 +349,14 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw-5jgR4YDTB1EjYV_oyKOOGWpGnIEnDpscqbs1nXXjNwiNSgsYRHp6uMPRNCs8zESS3A/exec';
+    const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
     let state = {
       data: [],
       rekap: [],
       activeTab: 'data',
-      chartInstance: null
+      chartInstance: null,
+      periodeChartInstance: null
     };
 
     function showAlert(message, type = 'error') {
@@ -341,11 +386,33 @@
       modal.classList.remove('flex');
     }
 
+    function parseTanggal(val) {
+      if (!val) return null;
+      const str = String(val).trim();
+      if (!str) return null;
+      // Format YYYY-MM-DD atau ISO
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) return d;
+      // Format DD/MM/YYYY atau DD-MM-YYYY
+      const match = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (match) {
+        return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+      }
+      return null;
+    }
+
+    function getTanggalKejadian(row) {
+      const keys = Object.keys(row);
+      const tglKey = keys.find(k => k.toLowerCase().includes('tanggal kejadian'))
+        || keys.find(k => k.toLowerCase().includes('timestamp'))
+        || keys.find(k => k.toLowerCase().includes('tanggal') && !k.toLowerCase().includes('lahir'));
+      return tglKey ? parseTanggal(row[tglKey]) : null;
+    }
+
     async function submitForm(e) {
       e.preventDefault();
       hideAlert();
 
-      // Validasi minimal 1 checkbox Penanganan dipilih
       const checkedPenanganan = Array.from(e.target.querySelectorAll('input[name="Penanganan"]:checked'))
         .map(el => el.value);
       if (checkedPenanganan.length === 0) {
@@ -406,13 +473,14 @@
         state.rekap = Array.isArray(json.rekap) ? json.rekap : [];
 
         document.getElementById('kpiTotalData').textContent = state.data.length.toLocaleString('id-ID');
-        document.getElementById('kpiTotalRekap').textContent = state.rekap.length.toLocaleString('id-ID');
         const cols = state.data.length > 0 ? Object.keys(state.data[0]).length : 0;
         document.getElementById('kpiTotalKolom').textContent = cols.toLocaleString('id-ID');
         kpiStatus.textContent = 'Terhubung ✓';
         kpiStatus.className = 'text-lg font-extrabold text-emerald-600 mt-2';
         document.getElementById('lastUpdated').textContent = `Update: ${json.updatedAt || '-'}`;
 
+        populateTahunFilter();
+        renderRekapPeriode();
         populateChartColumns();
         renderChart();
         renderTable();
@@ -424,6 +492,134 @@
         btn.disabled = false;
         btn.classList.remove('opacity-60');
       }
+    }
+
+    function populateTahunFilter() {
+      const select = document.getElementById('filterTahun');
+      const tahunSet = new Set();
+      state.data.forEach(row => {
+        const d = getTanggalKejadian(row);
+        if (d) tahunSet.add(d.getFullYear());
+      });
+      const tahunList = Array.from(tahunSet).sort((a, b) => b - a);
+      document.getElementById('kpiTotalTahun').textContent = tahunList.length.toLocaleString('id-ID');
+
+      const currentVal = select.value;
+      select.innerHTML = '<option value="all">Semua Tahun</option>';
+      tahunList.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = String(t);
+        opt.textContent = `Tahun ${t}`;
+        if (String(t) === currentVal) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderRekapPeriode() {
+      const filterTahun = document.getElementById('filterTahun').value;
+      const yearlyContainer = document.getElementById('yearlySummaryCards');
+      const tableBody = document.getElementById('periodeTableBody');
+      const ctx = document.getElementById('periodeChart').getContext('2d');
+
+      const perTahun = {};
+      const perBulan = {}; // key: YYYY-MM
+
+      state.data.forEach(row => {
+        const d = getTanggalKejadian(row);
+        if (!d) return;
+        const y = d.getFullYear();
+        const m = d.getMonth();
+        perTahun[y] = (perTahun[y] || 0) + 1;
+
+        if (filterTahun === 'all' || String(y) === filterTahun) {
+          const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+          perBulan[key] = (perBulan[key] || 0) + 1;
+        }
+      });
+
+      // Render Kartu Tahunan
+      const sortedYears = Object.keys(perTahun).sort((a, b) => b - a);
+      if (sortedYears.length === 0) {
+        yearlyContainer.innerHTML = '<div class="col-span-full text-xs text-slate-400 italic py-2">Belum ada data bertanggal untuk direkap.</div>';
+      } else {
+        yearlyContainer.innerHTML = sortedYears.map(y => `
+          <button onclick="document.getElementById('filterTahun').value='${y}'; renderRekapPeriode();"
+            class="text-left rounded-xl p-3 border transition cursor-pointer ${
+              filterTahun === y
+                ? 'bg-[#00727d] text-white border-[#00727d] shadow-sm'
+                : 'bg-[#f5fafb] text-[#004d55] border-[#d6e8e9] hover:border-[#08a7ad]'
+            }">
+            <p class="text-[11px] font-bold uppercase opacity-80">Tahun ${y}</p>
+            <p class="text-xl font-extrabold mt-0.5">${perTahun[y].toLocaleString('id-ID')} <span class="text-xs font-medium">kasus</span></p>
+          </button>
+        `).join('');
+      }
+
+      // Siapkan data grafik & tabel bulanan
+      let labels = [];
+      let values = [];
+      let tableRows = [];
+
+      if (filterTahun !== 'all') {
+        // Tampilkan 12 bulan lengkap untuk tahun yang dipilih
+        for (let m = 0; m < 12; m++) {
+          const key = `${filterTahun}-${String(m + 1).padStart(2, '0')}`;
+          const count = perBulan[key] || 0;
+          labels.push(`${NAMA_BULAN[m]} ${filterTahun}`);
+          values.push(count);
+          tableRows.push({ periode: `${NAMA_BULAN[m]} ${filterTahun}`, count });
+        }
+      } else {
+        // Tampilkan semua bulan yang ada datanya berurutan
+        const sortedKeys = Object.keys(perBulan).sort();
+        sortedKeys.forEach(key => {
+          const [y, mStr] = key.split('-');
+          const label = `${NAMA_BULAN[Number(mStr) - 1]} ${y}`;
+          labels.push(label);
+          values.push(perBulan[key]);
+          tableRows.push({ periode: label, count: perBulan[key] });
+        });
+      }
+
+      // Render Tabel Rekap Periode
+      if (tableRows.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="2" class="px-3 py-6 text-center text-slate-400">Belum ada data</td></tr>';
+      } else {
+        tableBody.innerHTML = tableRows.map(r => `
+          <tr class="hover:bg-[#f5fafb]">
+            <td class="px-3 py-2 font-medium text-[#004d55]">${r.periode}</td>
+            <td class="px-3 py-2 text-right font-bold text-[#00727d]">${r.count.toLocaleString('id-ID')}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Render Grafik Rekap Periode
+      if (state.periodeChartInstance) {
+        state.periodeChartInstance.destroy();
+      }
+      state.periodeChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Jumlah Pajanan',
+            data: values,
+            backgroundColor: '#08a7ad',
+            hoverBackgroundColor: '#f7941d',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
     }
 
     function switchTab(tab) {
