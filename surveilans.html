@@ -249,6 +249,47 @@
     </div>
   </div>
 
+  <!-- Modal Kelola Kunci Input (Khusus Admin) -->
+  <div id="lock-config-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="font-size:16px;font-weight:800;color:var(--emerald-900);margin-bottom:4px;">Kelola Kunci Periode Input</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">
+        Aturan standar: cutoff setiap tanggal <strong>10 &amp; 20</strong> (tgl 1–10 terkunci setelah tgl 10; tgl 11–20 terkunci setelah tgl 20). Admin dapat membuka blokir sementara sewaktu-waktu.
+      </p>
+      <div id="lock-status-summary" style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+        <div>
+          <label class="field-label" for="lock-unlock-until">Buka blokir input sampai tanggal (opsional):</label>
+          <input type="date" id="lock-unlock-until" class="input-ctrl" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="btn-unlock-next-10" class="btn btn-excel" style="flex:1;">Buka s.d. Tgl 10 Bulan Depan</button>
+          <button type="button" id="btn-unlock-save" class="btn btn-primary" style="flex:1;">Aktifkan Buka Blokir</button>
+        </div>
+        <button type="button" id="btn-lock-normal" class="btn btn-soft-rose">Kunci Kembali (Aturan Cutoff Normal)</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" id="btn-close-lock-modal" class="btn btn-outline">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Peringatan Cutoff Saat Mengisi Tanggal -->
+  <div id="cutoff-warning-modal" class="modal-backdrop hidden no-print" role="alertdialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;border-top:5px solid #f7941d;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span style="width:34px;height:34px;border-radius:10px;background:#fff0d9;color:#a35300;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">!</span>
+        <div style="font-size:16px;font-weight:800;color:#78350f;">Periode Input Terkunci</div>
+      </div>
+      <p id="cutoff-warning-msg" style="font-size:13px;color:var(--text-main);margin-bottom:16px;line-height:1.55;">
+        Tanggal yang Anda pilih sudah melewati batas waktu pengisian.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" id="btn-close-cutoff-warning" class="btn btn-primary">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
   <input type="file" id="excel-file-input" accept=".xlsx,.xls" class="hidden" />
 
   <!-- HEADER UTAMA -->
@@ -278,6 +319,7 @@
         </div>
 
         <div class="header-actions no-print">
+          <button type="button" id="btn-manage-lock" class="btn btn-glass hidden">Kelola Kunci Input</button>
           <button type="button" id="btn-admin-lock" class="btn btn-admin-on hidden">Mode Admin: AKTIF (Kunci)</button>
           <button type="button" id="btn-import-excel" class="btn btn-excel">Import Excel (.xlsx)</button>
           <button type="button" id="btn-config-gas" class="btn btn-glass">Atur URL Sheets</button>
@@ -601,6 +643,7 @@
         </div>
 
         <form id="surv-form" class="card-pad" style="display:flex;flex-direction:column;gap:16px;">
+          <div id="cutoff-info-banner" style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#92400e;"></div>
           <div class="form-grid-4">
             <div>
               <label class="field-label" for="inp-unit">Unit / Ruangan *</label>
@@ -963,6 +1006,7 @@
       var survRecords = safeRead('rsdgj_surv_records_v1', []);
       var offlineQueue = safeRead('rsdgj_surv_offline_queue_v1', []);
       var isAdminUnlocked = false;
+      var lockConfig = safeRead('rsdgj_surv_lock_cfg_v1', { unlockAll: false, unlockUntil: '' });
       var secretClicks = 0;
       var chartDaily = null, chartPlebitis = null, chartRates = null, chartTopUnits = null;
 
@@ -1247,7 +1291,7 @@
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'upsertSurveilans', record: rec })
+          body: JSON.stringify({ action: 'upsertSurveilans', record: rec, adminPin: isAdminUnlocked ? ADMIN_PIN : '' })
         }).then(function () {
           updateGasBadge('connected', 'Terhubung ke Google Sheets');
           document.getElementById('last-sync-text').textContent = 'Sync: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -1319,6 +1363,14 @@
             });
           })
           .then(function (data) {
+            if (data && data.lockConfig) {
+              lockConfig = {
+                unlockAll: !!data.lockConfig.unlockAll,
+                unlockUntil: String(data.lockConfig.unlockUntil || '')
+              };
+              safeWrite('rsdgj_surv_lock_cfg_v1', lockConfig);
+              updateCutoffUI();
+            }
             var list = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
             var parsed = [];
             list.forEach(function (r, idx) {
@@ -1859,7 +1911,114 @@
         showToast('Entri surveilans dihapus');
       };
 
-      // Event Listeners
+      // --- ATURAN CUTOFF TANGGAL 10 & 20 + KONTROL ADMIN ---
+      function getTodayIso() {
+        var now = new Date();
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      }
+
+      function getNextMonth10thIso() {
+        var now = new Date();
+        var next = new Date(now.getFullYear(), now.getMonth() + 1, 10);
+        return next.getFullYear() + '-' + String(next.getMonth() + 1).padStart(2, '0') + '-' + String(next.getDate()).padStart(2, '0');
+      }
+
+      function isUnlockActive() {
+        if (!lockConfig || !lockConfig.unlockAll) return false;
+        if (!lockConfig.unlockUntil) return true;
+        return getTodayIso() <= lockConfig.unlockUntil;
+      }
+
+      function getMinAllowedDate() {
+        if (isAdminUnlocked || isUnlockActive()) return null;
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = now.getDate();
+        var startDay = 1;
+        if (d > 20) startDay = 21;
+        else if (d > 10) startDay = 11;
+        return y + '-' + m + '-' + String(startDay).padStart(2, '0');
+      }
+
+      function getCutoffReasonText(selectedDate) {
+        var minDate = getMinAllowedDate();
+        if (!minDate) return '';
+        var dNum = Number(String(minDate).slice(8, 10));
+        if (dNum === 21) {
+          return 'Tanggal <strong>' + esc(selectedDate) + '</strong> sudah terkunci karena hari ini melewati tanggal 20. Periode yang sedang aktif hanya mulai <strong>' + minDate + '</strong> s.d. hari ini. Hubungi Admin Komite PPI jika memerlukan buka blokir untuk revisi atau susulan.';
+        }
+        if (dNum === 11) {
+          return 'Tanggal <strong>' + esc(selectedDate) + '</strong> sudah terkunci karena hari ini melewati tanggal 10. Periode yang sedang aktif hanya mulai <strong>' + minDate + '</strong> s.d. hari ini. Hubungi Admin Komite PPI jika memerlukan buka blokir untuk revisi atau susulan.';
+        }
+        return 'Tanggal <strong>' + esc(selectedDate) + '</strong> berada di luar periode aktif (minimal <strong>' + minDate + '</strong>). Hubungi Admin Komite PPI jika memerlukan buka blokir untuk input bulan sebelumnya.';
+      }
+
+      function showCutoffWarning(selectedDate) {
+        var msgEl = document.getElementById('cutoff-warning-msg');
+        if (msgEl) msgEl.innerHTML = getCutoffReasonText(selectedDate);
+        document.getElementById('cutoff-warning-modal').classList.remove('hidden');
+      }
+
+      function updateCutoffUI() {
+        var dateInp = document.getElementById('inp-date');
+        var banner = document.getElementById('cutoff-info-banner');
+        var summary = document.getElementById('lock-status-summary');
+        var minDate = getMinAllowedDate();
+        var today = getTodayIso();
+
+        if (dateInp) {
+          if (minDate) dateInp.setAttribute('min', minDate);
+          else dateInp.removeAttribute('min');
+          dateInp.setAttribute('max', today);
+        }
+
+        var statusHtml = '';
+        if (isAdminUnlocked) {
+          statusHtml = '<strong>Mode Admin Aktif:</strong> Anda dapat menginput atau merevisi tanggal mana saja.';
+          if (isUnlockActive()) {
+            statusHtml += ' (Status global unit: <strong>DIBUKA</strong>' + (lockConfig.unlockUntil ? ' s.d. ' + lockConfig.unlockUntil : '') + ').';
+          }
+        } else if (isUnlockActive()) {
+          statusHtml = '<strong>Buka Blokir Aktif:</strong> Admin Komite PPI sedang membuka akses input tanggal sebelumnya' + (lockConfig.unlockUntil ? ' hingga <strong>' + lockConfig.unlockUntil + '</strong>' : '') + '.';
+        } else {
+          statusHtml = '<strong>Batas Input Aktif (Cutoff tgl 10 &amp; 20):</strong> Anda hanya dapat menginput tanggal <strong>' + minDate + '</strong> s.d. <strong>' + today + '</strong>.';
+        }
+
+        if (banner) banner.innerHTML = statusHtml;
+        if (summary) {
+          summary.innerHTML = isUnlockActive()
+            ? 'Status saat ini: <span class="badge badge-green">DIBUKA ADMIN</span> ' + (lockConfig.unlockUntil ? 's.d. <strong>' + lockConfig.unlockUntil + '</strong>' : '(tanpa batas tanggal)')
+            : 'Status saat ini: <span class="badge badge-amber">CUTOFF NORMAL</span> (min: <strong>' + (minDate || 'Bebas') + '</strong>)';
+        }
+      }
+
+      function saveLockConfigToGas(newCfg) {
+        lockConfig = newCfg;
+        safeWrite('rsdgj_surv_lock_cfg_v1', lockConfig);
+        updateCutoffUI();
+        if (!gasSurvUrl) {
+          showToast(newCfg.unlockAll ? 'Buka blokir input diaktifkan (lokal)' : 'Kunci cutoff normal diaktifkan (lokal)');
+          return;
+        }
+        fetch(gasSurvUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'setLockConfig',
+            adminPin: ADMIN_PIN,
+            unlockAll: !!newCfg.unlockAll,
+            unlockUntil: String(newCfg.unlockUntil || '')
+          })
+        }).then(function () {
+          showToast(newCfg.unlockAll ? 'Buka blokir dikirim ke server!' : 'Kunci cutoff dikirim ke server!');
+        }).catch(function () {
+          showToast('Tersimpan lokal; gagal mengirim status kunci ke server.');
+        });
+      }
+
+            // Event Listeners
       document.querySelectorAll('.tab-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
@@ -1905,6 +2064,11 @@
         var unit = document.getElementById('inp-unit').value;
         var date = document.getElementById('inp-date').value;
         if (!unit || !date) return;
+        var minAllowed = getMinAllowedDate();
+        if (minAllowed && date < minAllowed) {
+          showCutoffWarning(date);
+          return;
+        }
 
         var rec = {
           id: 'surv-' + unit.replace(/\s+/g, '_') + '-' + date,
@@ -2054,7 +2218,9 @@
           isAdminUnlocked = true;
           syncAdminControls();
           document.getElementById('admin-pin-modal').classList.add('hidden');
+          document.getElementById('btn-manage-lock').classList.remove('hidden');
           document.getElementById('btn-admin-lock').classList.remove('hidden');
+          updateCutoffUI();
           document.getElementById('th-aksi-admin').classList.remove('hidden');
           document.getElementById('btn-clear-all-admin').classList.remove('hidden');
           renderAll();
@@ -2066,7 +2232,9 @@
       document.getElementById('btn-admin-lock').addEventListener('click', function () {
         isAdminUnlocked = false;
         syncAdminControls();
+        document.getElementById('btn-manage-lock').classList.add('hidden');
         document.getElementById('btn-admin-lock').classList.add('hidden');
+        updateCutoffUI();
         document.getElementById('th-aksi-admin').classList.add('hidden');
         document.getElementById('btn-clear-all-admin').classList.add('hidden');
         renderAll();
@@ -2081,10 +2249,43 @@
         showToast('Data lokal dikosongkan');
       });
 
-      // Init
+      // Pop-up & Tombol Kelola Kunci Input
+      document.getElementById('btn-close-cutoff-warning').addEventListener('click', function () {
+        document.getElementById('cutoff-warning-modal').classList.add('hidden');
+      });
+      document.getElementById('inp-date').addEventListener('change', function () {
+        var val = this.value;
+        var minAllowed = getMinAllowedDate();
+        if (val && minAllowed && val < minAllowed) {
+          showCutoffWarning(val);
+        }
+      });
+      document.getElementById('btn-manage-lock').addEventListener('click', function () {
+        document.getElementById('lock-unlock-until').value = lockConfig.unlockUntil || getNextMonth10thIso();
+        updateCutoffUI();
+        document.getElementById('lock-config-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-lock-modal').addEventListener('click', function () {
+        document.getElementById('lock-config-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-unlock-next-10').addEventListener('click', function () {
+        var targetDate = getNextMonth10thIso();
+        document.getElementById('lock-unlock-until').value = targetDate;
+        saveLockConfigToGas({ unlockAll: true, unlockUntil: targetDate });
+      });
+      document.getElementById('btn-unlock-save').addEventListener('click', function () {
+        var untilVal = document.getElementById('lock-unlock-until').value.trim();
+        saveLockConfigToGas({ unlockAll: true, unlockUntil: untilVal });
+      });
+      document.getElementById('btn-lock-normal').addEventListener('click', function () {
+        saveLockConfigToGas({ unlockAll: false, unlockUntil: '' });
+      });
+
+            // Init
       syncAdminControls();
       populateUnitDropdowns();
       document.getElementById('inp-date').value = new Date().toISOString().slice(0, 10);
+      updateCutoffUI();
       updateGasBadge(gasSurvUrl ? 'connecting' : 'warn', gasSurvUrl ? 'Menyinkronkan Google Sheets...' : 'Mode Lokal / Import Excel');
       refreshQueueBadge();
       renderAll();
