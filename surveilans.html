@@ -305,9 +305,9 @@
           <div>
             <div class="badge-row">
               <span id="secret-admin-trigger" class="pill-badge pill-ppi">Komite PPI</span>
-              <span id="gas-status-badge" class="pill-badge pill-sync-warn">
-                <span id="gas-status-dot" class="status-dot" style="background:#fcd34d;"></span>
-                <span id="gas-status-text">Mode Lokal / Import Excel</span>
+              <span id="gas-status-badge" class="pill-badge pill-sync-busy">
+                <span id="gas-status-dot" class="status-dot" style="background:#38bdf8;"></span>
+                <span id="gas-status-text">Menyinkronkan Google Sheets...</span>
               </span>
               <span id="last-sync-text" style="font-size:11px;color:#b8f7f8;"></span>
             </div>
@@ -321,8 +321,8 @@
         <div class="header-actions no-print">
           <button type="button" id="btn-manage-lock" class="btn btn-glass hidden">Kelola Kunci Input</button>
           <button type="button" id="btn-admin-lock" class="btn btn-admin-on hidden">Mode Admin: AKTIF (Kunci)</button>
-          <button type="button" id="btn-import-excel" class="btn btn-excel">Import Excel (.xlsx)</button>
-          <button type="button" id="btn-config-gas" class="btn btn-glass">Atur URL Sheets</button>
+          <button type="button" id="btn-import-excel" class="btn btn-excel admin-only-control admin-locked-hidden">Import Excel (.xlsx)</button>
+          <button type="button" id="btn-config-gas" class="btn btn-glass admin-only-control admin-locked-hidden">Atur URL Sheets</button>
           <button type="button" id="btn-sync-now" class="btn btn-sync">
             <svg id="sync-spinner" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -782,7 +782,7 @@
             <div class="card-sub">Data dari import workbook Excel, input form web, maupun sinkronisasi Google Sheets</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="btn-import-excel-2" class="btn btn-excel" style="padding:7px 12px;">Import Excel (.xlsx)</button>
+            <button type="button" id="btn-import-excel-2" class="btn btn-excel admin-only-control admin-locked-hidden" style="padding:7px 12px;">Import Excel (.xlsx)</button>
             <button type="button" id="btn-export-csv" class="btn btn-outline" style="padding:7px 12px;font-size:12px;">Ekspor CSV</button>
             <button type="button" id="btn-export-json" class="btn btn-outline" style="padding:7px 12px;font-size:12px;">Backup JSON</button>
             <label class="btn btn-outline" style="padding:7px 12px;font-size:12px;cursor:pointer;">
@@ -991,7 +991,8 @@
         localStorage.setItem('rsdgj_surv_gas_url_v1', paramGasUrl);
       }
       var DEFAULT_GAS_SURV_URL = 'https://script.google.com/macros/s/AKfycbwwF2hAb5MW7e69r-m_GcifXntfl9e8s_BeaVIPmxGf7Tefksrjv6FTaKETv4uPRQDz/exec';
-      var gasSurvUrl = localStorage.getItem('rsdgj_surv_gas_url_v1') || DEFAULT_GAS_SURV_URL;
+      var savedGasUrl = (localStorage.getItem('rsdgj_surv_gas_url_v1') || '').trim();
+      var gasSurvUrl = savedGasUrl || DEFAULT_GAS_SURV_URL;
       var survRecords = safeRead('rsdgj_surv_records_v1', []);
       var offlineQueue = safeRead('rsdgj_surv_offline_queue_v1', []);
       var isAdminUnlocked = false;
@@ -2026,7 +2027,8 @@
         document.getElementById('excel-file-input').click();
       }
       document.getElementById('btn-import-excel').addEventListener('click', triggerExcelPicker);
-      document.getElementById('btn-import-banner').addEventListener('click', triggerExcelPicker);
+      var btnImportBanner = document.getElementById('btn-import-banner');
+      if (btnImportBanner) btnImportBanner.addEventListener('click', triggerExcelPicker);
       document.getElementById('btn-import-excel-2').addEventListener('click', triggerExcelPicker);
 
       document.getElementById('excel-file-input').addEventListener('change', function (e) {
@@ -2039,7 +2041,8 @@
         reader.readAsArrayBuffer(file);
       });
 
-      document.getElementById('btn-goto-input-banner').addEventListener('click', function () {
+      var btnGotoInputBanner = document.getElementById('btn-goto-input-banner');
+      if (btnGotoInputBanner) btnGotoInputBanner.addEventListener('click', function () {
         document.querySelector('.tab-btn[data-tab="tab-input"]').click();
       });
 
@@ -2275,79 +2278,6 @@
       refreshQueueBadge();
       renderAll();
       if (gasSurvUrl) pullFromGas(false);
-    })();
-  </script>
-
-  <!-- Dinamis Tahun 2026 dan Seterusnya -->
-  <script>
-    (function () {
-      function buildDynamicYears(selectEl, startYear, extraYears, includeAll, allLabel, allValue) {
-        if (!selectEl) return;
-        const currentYear = new Date().getFullYear();
-        const maxYear = Math.max(currentYear, startYear) + extraYears;
-        const prevVal = selectEl.value;
-        const yearSet = new Set();
-
-        // Pertahankan tahun >= startYear jika sudah ada di HTML
-        Array.from(selectEl.options).forEach(opt => {
-          const n = parseInt(opt.value, 10);
-          if (!isNaN(n) && n >= startYear) yearSet.add(n);
-        });
-
-        for (let y = startYear; y <= maxYear; y++) {
-          yearSet.add(y);
-        }
-
-        const sorted = Array.from(yearSet).sort((a, b) => a - b);
-        selectEl.innerHTML = '';
-
-        if (includeAll) {
-          const optAll = document.createElement('option');
-          optAll.value = allValue;
-          optAll.textContent = allLabel;
-          selectEl.appendChild(optAll);
-        }
-
-        sorted.forEach(y => {
-          const opt = document.createElement('option');
-          opt.value = String(y);
-          opt.textContent = String(y);
-          selectEl.appendChild(opt);
-        });
-
-        // Pertahankan pilihan sebelumnya jika valid (>= startYear atau ALL)
-        if (prevVal && (prevVal === allValue || (parseInt(prevVal, 10) >= startYear && yearSet.has(parseInt(prevVal, 10))))) {
-          selectEl.value = prevVal;
-        } else if (yearSet.has(currentYear)) {
-          selectEl.value = String(currentYear);
-        } else {
-          selectEl.value = String(startYear);
-        }
-      }
-
-      const configs = [
-        { id: 'dashboardYear', includeAll: true, allLabel: 'Semua Tahun', allValue: 'ALL' },
-        { id: 'global-filter-year', includeAll: true, allLabel: 'Semua Tahun', allValue: 'ALL' },
-        { id: 'monthly-year-select', includeAll: false, allLabel: 'Semua Tahun', allValue: 'ALL' },
-        { id: 'filter-year', includeAll: true, allLabel: 'Semua', allValue: 'ALL' },
-        { id: 'filterTahun', includeAll: true, allLabel: 'Semua Tahun', allValue: 'ALL' },
-        { id: 'filterTahunBundles', includeAll: true, allLabel: 'Semua Tahun', allValue: 'ALL' }
-      ];
-
-      function applyAll() {
-        configs.forEach(cfg => {
-          const el = document.getElementById(cfg.id);
-          if (el) {
-            buildDynamicYears(el, 2026, 4, cfg.includeAll, cfg.allLabel, cfg.allValue);
-          }
-        });
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', applyAll);
-      } else {
-        applyAll();
-      }
     })();
   </script>
 </body>
