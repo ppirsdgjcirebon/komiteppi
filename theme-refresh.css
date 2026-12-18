@@ -191,3 +191,67 @@ table thead th, th { background: linear-gradient(100deg, #078b97, #0aa8ae) !impo
 .actions .btn:first-child { background: var(--theme-orange); border-color: var(--theme-orange); }
 .actions .btn:not(:first-child) { color: var(--theme-teal); background: #f4fbfb; border-color: #bfe1e4; }
 .actions .btn:not(:first-child):hover { color: #ffffff; background: var(--theme-teal); }
+
+/* Stronger brand contrast for the final RSD Gunung Jati look. */
+:root {
+  --theme-teal: #007f89;
+  --theme-teal-2: #00a8b5;
+  --theme-orange: #ff8a00;
+  --theme-page: #edf8f9;
+  --theme-line: #c9e4e7;
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #007f89 0%, #009eaa 55%, #00b7bd 100%);
+  border-right-color: rgba(0, 91, 102, .28);
+  box-shadow: 6px 0 24px rgba(0, 91, 102, .22);
+}
+.brand-card { background: rgba(0, 69, 78, .26); border-color: rgba(255,255,255,.3); box-shadow: 0 8px 20px rgba(0,64,74,.18); }
+.logos-pair { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.24); }
+.brand-title, .brand-desc, .sidebar-footer strong, .nav-btn, .nav-btn.active .nav-main-text { color: #ffffff; }
+.brand-sub { color: #ffb24b; }
+.brand-desc { color: #d9ffff; border-top-color: rgba(255,255,255,.2); }
+.live-pill { color: #ffffff; background: rgba(0, 65, 75, .25); }
+.nav-section-label { color: #d8ffff; }
+.nav-hint { color: #b8eef0; }
+.nav-icon { background: rgba(255,255,255,.16); color: #ffffff; }
+.nav-btn:hover { color: #ffffff; background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.22); }
+.nav-btn:hover .nav-icon { background: rgba(255,255,255,.26); }
+.nav-btn.active { color: #164a57; background: linear-gradient(90deg, rgba(255,255,255,.95), rgba(255,238,211,.94)); border-color: var(--theme-orange); box-shadow: 0 7px 18px rgba(0,60,70,.2); }
+.nav-btn.active .nav-hint { color: #4b7c85; }
+.sidebar-footer { color: #d9ffff; background: rgba(0,65,75,.2); border-color: rgba(255,255,255,.2); }
+
+.portal-bar { background: linear-gradient(90deg, #007f89, #00a8b5); color: #ffffff; border-bottom-color: var(--theme-orange); }
+.portal-title { color: #ffffff; }
+.btn-bar { color: #ffffff; background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.34); }
+.btn-bar:hover { background: var(--theme-orange); border-color: var(--theme-orange); }
+
+.app-header, .hero, .top {
+  color: #ffffff;
+  background: linear-gradient(125deg, #007f89 0%, #00a6b2 67%, #12b8bb 100%) !important;
+  border-bottom-color: var(--theme-orange);
+  box-shadow: 0 9px 26px rgba(0,103,112,.22);
+}
+.app-header::after, .hero::after, .top::after { border-color: rgba(255,255,255,.22); box-shadow: 0 0 0 28px rgba(255,255,255,.07), 0 0 0 56px rgba(255,138,0,.08); }
+.app-header .app-title, .app-header .app-subtitle, .hero h1, .hero-sub, .top h1, .top .sub, .top .eyebrow { color: #ffffff; }
+.app-header .app-subtitle, .hero-sub, .top .sub { color: #e0ffff; }
+.top .eyebrow { color: #fff1d7; }
+.brand-icon { background: rgba(255,255,255,.17); border-color: rgba(255,255,255,.4); color: #ffffff; }
+.btn-glass { color: #ffffff; background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.35); }
+.btn-glass:hover { color: #ffffff; background: rgba(255,255,255,.25); }
+.nav-bar { border-top-color: rgba(255,255,255,.26); }
+.tab-btn { color: #e0ffff; }
+.tab-btn:hover { background: rgba(255,255,255,.16); color: #ffffff; }
+.tab-btn.active, .app-header .tab-btn.active { background: #ffffff !important; color: var(--theme-teal) !important; }
+.filter-box { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.35); }
+.filter-box span { color: #e0ffff; }
+.filter-box select { color: #ffffff; }
+.header-actions .btn-white { color: var(--theme-teal); }
+.card-header-emerald { background: linear-gradient(100deg, #007f89, #00a8b5); }
+.progress-fill, .progress-bar { background: linear-gradient(90deg, #007f89, #00b9bf); }
+.kpi-card::before, .kpi::before { background: var(--theme-orange); }
+.module-value, .kpi-value { color: #007f89; }
+.period-filter { background: #ffffff; border-left-color: var(--theme-orange); }
+.period-filter button { background: var(--theme-orange); border-color: var(--theme-orange); }
+.period-filter button:hover { background: #e97a00; }
+.actions .btn:first-child { background: var(--theme-orange); border-color: var(--theme-orange); }
