@@ -274,6 +274,22 @@
     </div>
   </div>
 
+  <!-- Pop-up Notifikasi Pengisian Dibuka Untuk Semua Unit -->
+  <div id="unlock-notice-modal" class="modal-backdrop hidden no-print" role="alertdialog" aria-modal="true">
+    <div class="modal-card" style="max-width:440px;border-top:5px solid #00a0a8;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span style="width:34px;height:34px;border-radius:10px;background:#d7f5f5;color:#00727d;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">&#10003;</span>
+        <div style="font-size:16px;font-weight:800;color:var(--emerald-900);">Pengisian Surveilans Dibuka</div>
+      </div>
+      <p id="unlock-notice-msg" style="font-size:13px;color:var(--text-main);margin-bottom:16px;line-height:1.55;">
+        Admin Komite PPI telah mengaktifkan akses pengisian surveilans untuk <strong>semua unit</strong>.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" id="btn-close-unlock-notice" class="btn btn-primary">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Pop-up Peringatan Cutoff Saat Mengisi Tanggal -->
   <div id="cutoff-warning-modal" class="modal-backdrop hidden no-print" role="alertdialog" aria-modal="true">
     <div class="modal-card" style="max-width:420px;border-top:5px solid #f7941d;">
@@ -1360,6 +1376,7 @@
               };
               safeWrite('rsdgj_surv_lock_cfg_v1', lockConfig);
               updateCutoffUI();
+              maybeShowUnitUnlockNotice();
             }
             var list = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
             var parsed = [];
@@ -1946,6 +1963,29 @@
         document.getElementById('cutoff-warning-modal').classList.remove('hidden');
       }
 
+      var hasShownUnitUnlockNotice = false;
+      function showUnlockNotice(untilDate, isUnitView) {
+        var msgEl = document.getElementById('unlock-notice-msg');
+        var untilText = untilDate ? ' sampai tanggal <strong>' + esc(untilDate) + '</strong>' : '';
+        if (msgEl) {
+          if (isUnitView) {
+            msgEl.innerHTML = 'Admin Komite PPI telah membuka akses pengisian surveilans untuk <strong>semua unit</strong>' + untilText + '. Silakan lengkapi atau perbarui data pada tab <strong>3. Input Harian &amp; Data</strong>.';
+          } else {
+            msgEl.innerHTML = 'Mode Admin aktif: pengisian surveilans untuk <strong>semua unit</strong> telah dibuka secara otomatis' + untilText + '. Anda dapat mengubah batas tanggal melalui tombol <strong>Kelola Kunci Input</strong>.';
+          }
+        }
+        var modal = document.getElementById('unlock-notice-modal');
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function maybeShowUnitUnlockNotice() {
+        if (isAdminUnlocked || hasShownUnitUnlockNotice) return;
+        if (isUnlockActive()) {
+          hasShownUnitUnlockNotice = true;
+          showUnlockNotice(lockConfig.unlockUntil, true);
+        }
+      }
+
       function updateCutoffUI() {
         var dateInp = document.getElementById('inp-date');
         var banner = document.getElementById('cutoff-info-banner');
@@ -1983,6 +2023,9 @@
         lockConfig = newCfg;
         safeWrite('rsdgj_surv_lock_cfg_v1', lockConfig);
         updateCutoffUI();
+        if (newCfg.unlockAll) {
+          showUnlockNotice(newCfg.unlockUntil);
+        }
         if (!gasSurvUrl) {
           showToast(newCfg.unlockAll ? 'Buka blokir input diaktifkan (lokal)' : 'Kunci cutoff normal diaktifkan (lokal)');
           return;
@@ -2208,11 +2251,20 @@
           document.getElementById('admin-pin-modal').classList.add('hidden');
           document.getElementById('btn-manage-lock').classList.remove('hidden');
           document.getElementById('btn-admin-lock').classList.remove('hidden');
-          updateCutoffUI();
+          // Otomatis aktifkan pengisian semua unit sampai tanggal yang ditentukan admin (default: tgl 10 bulan depan)
+          var defaultUntil = lockConfig.unlockUntil || getNextMonth10thIso();
+          if (!isUnlockActive()) {
+            saveLockConfigToGas({ unlockAll: true, unlockUntil: defaultUntil });
+          } else {
+            updateCutoffUI();
+          }
           document.getElementById('th-aksi-admin').classList.remove('hidden');
           document.getElementById('btn-clear-all-admin').classList.remove('hidden');
           renderAll();
-          showToast('Mode Admin Surveilans AKTIF');
+          showUnlockNotice(defaultUntil);
+          // Langsung buka modal agar admin bisa menyesuaikan tanggal batas jika diperlukan
+          document.getElementById('lock-unlock-until').value = defaultUntil;
+          showToast('Mode Admin AKTIF — Pengisian semua unit dibuka s.d. ' + defaultUntil);
         } else {
           showToast('PIN Admin salah!');
         }
@@ -2240,6 +2292,10 @@
       // Pop-up & Tombol Kelola Kunci Input
       document.getElementById('btn-close-cutoff-warning').addEventListener('click', function () {
         document.getElementById('cutoff-warning-modal').classList.add('hidden');
+      });
+      var btnCloseUnlock = document.getElementById('btn-close-unlock-notice');
+      if (btnCloseUnlock) btnCloseUnlock.addEventListener('click', function () {
+        document.getElementById('unlock-notice-modal').classList.add('hidden');
       });
       document.getElementById('inp-date').addEventListener('change', function () {
         var val = this.value;
@@ -2274,6 +2330,7 @@
       populateUnitDropdowns();
       document.getElementById('inp-date').value = new Date().toISOString().slice(0, 10);
       updateCutoffUI();
+      maybeShowUnitUnlockNotice();
       updateGasBadge(gasSurvUrl ? 'connecting' : 'warn', gasSurvUrl ? 'Menyinkronkan Google Sheets...' : 'Mode Lokal / Import Excel');
       refreshQueueBadge();
       renderAll();
