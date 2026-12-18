@@ -80,8 +80,8 @@
     <!-- Status / Error Alert -->
     <div id="alertBox" class="hidden rounded-xl p-4 text-sm border font-medium"></div>
 
-    <!-- KPI Cards -->
-    <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- KPI Cards (Fokus Unit & Rekap) -->
+    <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#00727d]">
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Total Data Masuk</p>
         <p id="kpiTotalData" class="text-3xl font-extrabold text-[#004d55] mt-1">0</p>
@@ -91,12 +91,8 @@
         <p id="kpiTotalTahun" class="text-3xl font-extrabold text-[#08a7ad] mt-1">0</p>
       </div>
       <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#f7941d]">
-        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Jumlah Kolom Data</p>
-        <p id="kpiTotalKolom" class="text-3xl font-extrabold text-[#f7941d] mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-emerald-500">
-        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Status Koneksi API</p>
-        <p id="kpiStatus" class="text-lg font-extrabold text-amber-600 mt-2">Menghubungkan...</p>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Kasus Bulan Ini</p>
+        <p id="kpiBulanIni" class="text-3xl font-extrabold text-[#f7941d] mt-1">0</p>
       </div>
     </section>
 
@@ -200,8 +196,10 @@
 
   </main>
 
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
-    Komite Pencegahan dan Pengendalian Infeksi (PPI) &mdash; RSD Gunung Jati Kota Cirebon
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-center gap-2">
+    <span>Komite Pencegahan dan Pengendalian Infeksi (PPI) &mdash; RSD Gunung Jati Kota Cirebon</span>
+    <span class="hidden sm:inline">&bull;</span>
+    <span id="apiStatusFooter" class="font-medium text-slate-500" title="Indikator teknis koneksi Google Apps Script">API: Menghubungkan...</span>
   </footer>
 
   <!-- Modal Form Input Data Pajanan (Sesuai Daftar Pertanyaan Google Form) -->
@@ -390,10 +388,8 @@
       if (!val) return null;
       const str = String(val).trim();
       if (!str) return null;
-      // Format YYYY-MM-DD atau ISO
       const d = new Date(str);
       if (!isNaN(d.getTime())) return d;
-      // Format DD/MM/YYYY atau DD-MM-YYYY
       const match = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
       if (match) {
         return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
@@ -455,11 +451,11 @@
     async function loadDashboardData() {
       hideAlert();
       const btn = document.getElementById('btnRefresh');
-      const kpiStatus = document.getElementById('kpiStatus');
+      const apiFooter = document.getElementById('apiStatusFooter');
       btn.disabled = true;
       btn.classList.add('opacity-60');
-      kpiStatus.textContent = 'Memuat...';
-      kpiStatus.className = 'text-lg font-extrabold text-amber-600 mt-2';
+      apiFooter.textContent = 'API: Memuat...';
+      apiFooter.className = 'font-medium text-amber-600';
 
       try {
         const res = await fetch(`${API_URL}?action=all`);
@@ -473,10 +469,19 @@
         state.rekap = Array.isArray(json.rekap) ? json.rekap : [];
 
         document.getElementById('kpiTotalData').textContent = state.data.length.toLocaleString('id-ID');
-        const cols = state.data.length > 0 ? Object.keys(state.data[0]).length : 0;
-        document.getElementById('kpiTotalKolom').textContent = cols.toLocaleString('id-ID');
-        kpiStatus.textContent = 'Terhubung ✓';
-        kpiStatus.className = 'text-lg font-extrabold text-emerald-600 mt-2';
+
+        // Hitung kasus bulan ini (berdasarkan waktu lokal browser)
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth();
+        const bulanIniCount = state.data.filter(row => {
+          const d = getTanggalKejadian(row);
+          return d && d.getFullYear() === currentYear && d.getMonth() === currentMonth;
+        }).length;
+        document.getElementById('kpiBulanIni').textContent = bulanIniCount.toLocaleString('id-ID');
+
+        apiFooter.textContent = 'API: Terhubung ✓';
+        apiFooter.className = 'font-medium text-emerald-600';
         document.getElementById('lastUpdated').textContent = `Update: ${json.updatedAt || '-'}`;
 
         populateTahunFilter();
@@ -485,8 +490,8 @@
         renderChart();
         renderTable();
       } catch (err) {
-        kpiStatus.textContent = 'Gagal Koneksi';
-        kpiStatus.className = 'text-lg font-extrabold text-red-600 mt-2';
+        apiFooter.textContent = 'API: Gagal Koneksi';
+        apiFooter.className = 'font-medium text-red-600';
         showAlert(`Terjadi kesalahan: ${err.message}`);
       } finally {
         btn.disabled = false;
@@ -522,7 +527,7 @@
       const ctx = document.getElementById('periodeChart').getContext('2d');
 
       const perTahun = {};
-      const perBulan = {}; // key: YYYY-MM
+      const perBulan = {};
 
       state.data.forEach(row => {
         const d = getTanggalKejadian(row);
@@ -537,7 +542,6 @@
         }
       });
 
-      // Render Kartu Tahunan
       const sortedYears = Object.keys(perTahun).sort((a, b) => b - a);
       if (sortedYears.length === 0) {
         yearlyContainer.innerHTML = '<div class="col-span-full text-xs text-slate-400 italic py-2">Belum ada data bertanggal untuk direkap.</div>';
@@ -555,13 +559,11 @@
         `).join('');
       }
 
-      // Siapkan data grafik & tabel bulanan
       let labels = [];
       let values = [];
       let tableRows = [];
 
       if (filterTahun !== 'all') {
-        // Tampilkan 12 bulan lengkap untuk tahun yang dipilih
         for (let m = 0; m < 12; m++) {
           const key = `${filterTahun}-${String(m + 1).padStart(2, '0')}`;
           const count = perBulan[key] || 0;
@@ -570,7 +572,6 @@
           tableRows.push({ periode: `${NAMA_BULAN[m]} ${filterTahun}`, count });
         }
       } else {
-        // Tampilkan semua bulan yang ada datanya berurutan
         const sortedKeys = Object.keys(perBulan).sort();
         sortedKeys.forEach(key => {
           const [y, mStr] = key.split('-');
@@ -581,7 +582,6 @@
         });
       }
 
-      // Render Tabel Rekap Periode
       if (tableRows.length === 0) {
         tableBody.innerHTML = '<tr><td colspan="2" class="px-3 py-6 text-center text-slate-400">Belum ada data</td></tr>';
       } else {
@@ -593,7 +593,6 @@
         `).join('');
       }
 
-      // Render Grafik Rekap Periode
       if (state.periodeChartInstance) {
         state.periodeChartInstance.destroy();
       }
