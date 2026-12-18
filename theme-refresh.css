@@ -1,0 +1,193 @@
+/*
+ * Komite PPI RSD Gunung Jati — visual refresh
+ * Presentation-only layer. It does not change data, formulas, localStorage
+ * keys, API endpoints, or dashboard behaviour.
+ */
+:root {
+  --theme-navy: #102a43;
+  --theme-navy-2: #163d5c;
+  --theme-teal: #087f8c;
+  --theme-teal-2: #0aa6a6;
+  --theme-orange: #f2a33a;
+  --theme-page: #f4f7fb;
+  --theme-line: #dce6ee;
+  --theme-ink: #1f3447;
+  --theme-muted: #63798b;
+  --theme-shadow: 0 12px 30px rgba(16, 42, 67, .08);
+  --theme-shadow-soft: 0 5px 16px rgba(16, 42, 67, .06);
+}
+
+body { background: var(--theme-page); color: var(--theme-ink); }
+
+/* Main portal */
+.sidebar {
+  width: 304px;
+  background: radial-gradient(circle at 18% 0%, rgba(35,171,176,.24), transparent 34%), linear-gradient(180deg, #102a43 0%, #123e59 54%, #0c5b65 100%);
+  box-shadow: 8px 0 28px rgba(16, 42, 67, .16);
+}
+.brand-card { background: rgba(255,255,255,.085); border-color: rgba(255,255,255,.18); border-radius: 18px; padding: 16px; }
+.logos-pair { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); border-radius: 14px; }
+.logo-box { border-radius: 14px; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+.brand-title { letter-spacing: .08em; }
+.brand-sub { color: #8ee5d5; }
+.nav-section-label { color: #9ec2d1; }
+.nav-btn { border-radius: 14px; padding: 11px 13px; }
+.nav-btn:hover { background: rgba(255,255,255,.1); }
+.nav-btn.active { background: linear-gradient(90deg, rgba(10,166,166,.32), rgba(22,61,92,.55)); border-color: rgba(242,163,58,.8); box-shadow: 0 8px 18px rgba(0,0,0,.16); }
+.nav-btn.active::before { background: var(--theme-orange); }
+.nav-btn.active .nav-icon { background: var(--theme-teal-2); }
+.sidebar-footer { background: rgba(255,255,255,.065); border-color: rgba(255,255,255,.14); }
+.portal-bar { background: #0d253a; min-height: 58px; padding: 12px 22px; box-shadow: 0 2px 12px rgba(16,42,67,.16); }
+.portal-title { color: #e8f6fa; letter-spacing: .01em; }
+.btn-bar { border-radius: 10px; padding: 8px 13px; }
+.btn-bar:hover { background: rgba(255,255,255,.25); }
+.frame-wrap { background: var(--theme-page); }
+
+/* Shared module dashboards */
+.app-header, .hero, .top {
+  background: radial-gradient(circle at 88% -20%, rgba(34,196,190,.32), transparent 38%), linear-gradient(135deg, var(--theme-navy) 0%, var(--theme-navy-2) 52%, var(--theme-teal) 100%) !important;
+  border-bottom: 4px solid var(--theme-orange);
+  box-shadow: 0 8px 24px rgba(16,42,67,.18);
+}
+.app-header, .hero, .top { position: relative; overflow: hidden; }
+.app-header::after, .hero::after, .top::after { content:""; position:absolute; right:-90px; top:-110px; width:300px; height:300px; border:1px solid rgba(255,255,255,.12); border-radius:50%; box-shadow:0 0 0 28px rgba(255,255,255,.035), 0 0 0 56px rgba(255,255,255,.025); pointer-events:none; }
+.app-header > *, .hero > * { position: relative; z-index: 1; }
+.header-inner { padding: 24px 0 19px; }
+.hero { border-radius: 18px; }
+.hero h1, .app-title { letter-spacing: -.02em; }
+.app-subtitle, .hero-sub, .sub { color: #d9f2f3; }
+.brand-icon { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.36); box-shadow: 0 8px 18px rgba(0,0,0,.12); }
+.btn, .btn-primary, .btn-white, .btn-outline, .btn-glass, .btn-sync, .btn-queue, .btn-admin-on, .btn-del, .btn-admin-toggle { border-radius: 10px; }
+.btn-primary { background: var(--theme-teal-2); }
+.btn-primary:hover { background: var(--theme-teal); }
+.btn-sync, .btn-queue, .btn-admin-on { background: var(--theme-orange); }
+.btn-sync:hover, .btn-queue:hover, .btn-admin-on:hover { background: #e49024; }
+.nav-bar { margin-top: 20px; padding-top: 15px; border-top-color: rgba(255,255,255,.2); }
+.tab-list { gap: 7px; }
+.tab-btn { border-radius: 999px; padding: 9px 14px; }
+.tab-btn.active { color: var(--theme-navy-2); box-shadow: 0 4px 12px rgba(16,42,67,.15); }
+.main-content { padding: 25px 0 46px; }
+.card, .kpi-card, .controls-bar, .period-filter, .kpi, .module { border-color: var(--theme-line); box-shadow: var(--theme-shadow-soft); border-radius: 16px; }
+.card-header { background: #f4f9fb; border-bottom-color: var(--theme-line); }
+.card-header-emerald { background: linear-gradient(100deg, #0c6875, var(--theme-teal)); }
+.card-sub, .kpi-foot, .module-note, .kpi-note { color: var(--theme-muted); }
+.kpi-card, .kpi { position: relative; overflow: hidden; }
+.kpi-card::before, .kpi::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:var(--theme-teal-2); }
+.kpi-letter { border-radius: 12px; background: #e5f6f5; color: var(--theme-teal); }
+.progress-track, .progress { background: #e7eef3; }
+.progress-fill, .progress-bar { background: linear-gradient(90deg, var(--theme-teal), var(--theme-teal-2)); }
+table thead th, th { background: #174b66 !important; }
+tbody tr:hover { background: #f2f8fa; }
+.row-total td { background: #e9f7f6; }
+select, input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="url"], .input-ctrl, .form-field input, .form-field select, .period-filter select { border-color: #c6d7e2; border-radius: 10px; }
+select:focus, input:focus, .input-ctrl:focus { border-color: var(--theme-teal-2); box-shadow: 0 0 0 3px rgba(10,166,166,.14); }
+.alert-banner { border-radius: 14px; box-shadow: var(--theme-shadow-soft); }
+.modal-card, .modal, .modal-content { border-radius: 18px !important; }
+
+/* Bundles page */
+body:has(.hero) { padding: 22px; }
+.controls-bar { background: rgba(255,255,255,.92); }
+.tab-btn.active { background: var(--theme-teal-2); }
+.preview-box { background: #e8f7f6; border-color: #a8dedd; border-radius: 12px; }
+
+/* Overview dashboard */
+.top > * { position: relative; z-index: 1; }
+main { max-width: 1540px; }
+.status { padding: 0 4px; }
+.period-filter { border-left: 4px solid var(--theme-orange); }
+.period-filter button { background: var(--theme-teal); border-color: var(--theme-teal); border-radius: 10px; }
+.period-filter button:hover { background: var(--theme-teal-2); }
+.module { border-top-width: 4px; }
+.module-value, .kpi-value { color: var(--theme-teal); }
+.chart-box { min-height: 260px; }
+
+@media (max-width: 820px) {
+  .sidebar { width: 100%; }
+  .portal-bar { min-height: 52px; }
+}
+@media (max-width: 600px) {
+  body:has(.hero) { padding: 12px; }
+  .header-inner { padding: 19px 0 15px; }
+  .app-title { font-size: 1.12rem; }
+  .hero h1 { font-size: 1.15rem; }
+  .main-content { padding-top: 18px; }
+  .tab-list { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 3px; }
+  .tab-btn { white-space: nowrap; }
+}
+
+/* Instagram RSD Gunung Jati reference palette:
+ * white canvas + cyan/turquoise service accents + orange highlights. */
+:root {
+  --theme-navy: #ffffff;
+  --theme-navy-2: #f0fbfb;
+  --theme-teal: #008f9b;
+  --theme-teal-2: #08a9b5;
+  --theme-orange: #ff8a18;
+  --theme-page: #f7fbfc;
+  --theme-line: #dbe9ed;
+  --theme-ink: #243746;
+  --theme-muted: #6c7f89;
+}
+
+.sidebar {
+  color: var(--theme-ink);
+  background: linear-gradient(180deg, #ffffff 0%, #f3fbfb 58%, #e9f8f8 100%);
+  border-right: 1px solid #d9ecef;
+  box-shadow: 6px 0 24px rgba(0, 143, 155, .09);
+}
+.brand-card { background: #ffffff; border-color: #d8eaee; box-shadow: 0 8px 20px rgba(0,143,155,.08); }
+.logos-pair { background: #f7fbfc; border-color: #e0eef1; }
+.brand-title { color: #143d4a; }
+.brand-sub { color: var(--theme-teal); }
+.brand-desc { color: #70838d; border-top-color: #e2eef1; }
+.live-pill { color: var(--theme-teal); background: #e5f8f7; }
+.live-dot { background: var(--theme-orange); }
+.nav-section-label { color: var(--theme-teal); }
+.nav-btn { color: #31515d; }
+.nav-hint { color: #7f929a; }
+.nav-icon { background: #eaf8f8; color: var(--theme-teal); }
+.nav-btn:hover { color: #123f4c; background: #eefafa; border-color: #d5edef; }
+.nav-btn:hover .nav-icon { background: #d9f3f2; }
+.nav-btn.active { color: #123f4c; background: linear-gradient(90deg, #e2f8f7 0%, #fff4e6 100%); border-color: rgba(255,138,24,.72); box-shadow: 0 6px 14px rgba(0,143,155,.10); }
+.nav-btn.active .nav-main-text { color: #123f4c; }
+.nav-btn.active .nav-hint { color: #3a7c83; }
+.sidebar-footer { color: #70838d; background: #f8fcfc; border-color: #dcecef; }
+.sidebar-footer strong { color: #31515d; }
+
+.portal-bar { background: #ffffff; color: var(--theme-ink); border-bottom: 1px solid #d8eaee; }
+.portal-title { color: #245568; }
+.btn-bar { color: #176577; background: #f4fbfb; border-color: #bfe1e4; }
+.btn-bar:hover { color: #ffffff; background: var(--theme-teal); }
+
+.app-header, .hero, .top {
+  color: var(--theme-ink);
+  background: radial-gradient(circle at 91% -30%, rgba(8,169,181,.20), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f5fcfc 60%, #e7f8f8 100%) !important;
+  border-bottom-color: var(--theme-orange);
+  box-shadow: 0 8px 24px rgba(0,143,155,.11);
+}
+.app-header::after, .hero::after, .top::after { border-color: rgba(8,169,181,.14); box-shadow: 0 0 0 28px rgba(8,169,181,.045), 0 0 0 56px rgba(255,138,24,.035); }
+.app-header .app-title, .app-header .app-subtitle, .hero h1, .hero-sub, .top h1, .top .sub, .top .eyebrow { color: var(--theme-ink); }
+.app-header .app-subtitle, .hero-sub, .top .sub { color: #55727d; }
+.top .eyebrow { color: var(--theme-teal); }
+.brand-icon { background: #e8f8f7; border-color: #b6e4e5; color: var(--theme-teal); }
+.btn-glass { color: #176577; background: #f4fbfb; border-color: #bfe1e4; }
+.btn-glass:hover { color: #ffffff; background: var(--theme-teal); }
+.nav-bar { border-top-color: #d7ecee; }
+.tab-btn { color: #39717a; }
+.tab-btn:hover { background: #e9f8f7; color: #125866; }
+.tab-btn.active, .app-header .tab-btn.active { background: var(--theme-teal) !important; color: #ffffff !important; }
+.filter-box { background: #f2fbfb; border-color: #bfe1e4; }
+.filter-box span { color: #3f7b83; }
+.filter-box select { color: #236475; }
+.header-actions .btn-white { color: var(--theme-teal); }
+.btn-primary { background: var(--theme-teal-2); }
+.btn-primary:hover { background: var(--theme-teal); }
+.btn-sync, .btn-queue, .btn-admin-on { background: var(--theme-orange); color: #ffffff; }
+.btn-sync:hover, .btn-queue:hover, .btn-admin-on:hover { background: #e67b10; }
+.card-header-emerald { background: linear-gradient(100deg, #078b97, #0aadb2); }
+.card-header-emerald .card-title, .card-header-emerald .card-sub { color: #ffffff; }
+table thead th, th { background: linear-gradient(100deg, #078b97, #0aa8ae) !important; }
+.period-filter { background: #ffffff; }
+.actions .btn:first-child { background: var(--theme-orange); border-color: var(--theme-orange); }
+.actions .btn:not(:first-child) { color: var(--theme-teal); background: #f4fbfb; border-color: #bfe1e4; }
+.actions .btn:not(:first-child):hover { color: #ffffff; background: var(--theme-teal); }
