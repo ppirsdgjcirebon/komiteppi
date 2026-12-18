@@ -9,24 +9,65 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    :root {
+      --bg-dark: #004d55;
+      --bg-sidebar-top: #00727d;
+      --bg-sidebar-bottom: #00545e;
+      --bg-main: #f5fafb;
+      --accent: #08a7ad;
+      --accent-dark: #007f86;
+      --accent-orange: #f7941d;
+      --border: #d6e8e9;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: #16221d;
+    }
+    .portal-header {
+      background: linear-gradient(90deg, #004d55 0%, #00727d 60%, #08a7ad 100%);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00727d 0%, #08a7ad 100%);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+    .btn-orange {
+      background-color: #f7941d;
+      color: #ffffff;
+    }
+    .btn-orange:hover {
+      background-color: #e08212;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="min-h-screen">
 
-  <!-- Header / Navbar -->
-  <header class="bg-gradient-to-r from-teal-700 to-emerald-600 text-white shadow-md">
+  <!-- Header Sesuai Tema Portal SIJATI -->
+  <header class="portal-header text-white shadow-md border-b border-white/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <p class="text-xs uppercase tracking-wider text-teal-100 font-semibold">Komite PPI • RSD Gunung Jati Kota Cirebon</p>
-        <h1 class="text-xl sm:text-2xl font-bold mt-0.5">Dashboard Investigasi Pajanan</h1>
+        <p class="text-[11px] uppercase tracking-widest text-[#b8f7f8] font-bold">
+          Komite PPI &bull; RSD Gunung Jati Kota Cirebon
+        </p>
+        <h1 class="text-xl sm:text-2xl font-extrabold mt-0.5 tracking-tight">
+          Dashboard Investigasi Pajanan
+        </h1>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="lastUpdated" class="text-xs bg-white/15 px-3 py-1.5 rounded-full">Memuat...</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="lastUpdated" class="text-xs bg-white/15 border border-white/20 px-3 py-1.5 rounded-full font-medium">
+          Memuat...
+        </span>
+        <button onclick="openInputModal()"
+          class="btn-orange font-bold text-sm px-4 py-1.5 rounded-lg shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>＋</span> Input Data Pajanan
+        </button>
         <button id="btnRefresh" onclick="loadDashboardData()"
-          class="bg-white text-teal-700 hover:bg-teal-50 font-semibold text-sm px-4 py-1.5 rounded-lg shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          class="bg-white text-[#00545e] hover:bg-[#e4ffff] font-bold text-sm px-4 py-1.5 rounded-lg shadow-sm transition cursor-pointer flex items-center gap-1.5">
           <span>↻</span> Refresh
         </button>
       </div>
@@ -37,38 +78,38 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- Status / Error Alert -->
-    <div id="alertBox" class="hidden rounded-lg p-4 text-sm border"></div>
+    <div id="alertBox" class="hidden rounded-xl p-4 text-sm border font-medium"></div>
 
     <!-- KPI Cards -->
     <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
-        <p class="text-xs font-medium text-slate-500 uppercase">Total Data Masuk</p>
-        <p id="kpiTotalData" class="text-3xl font-bold text-teal-700 mt-1">-</p>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#00727d]">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Total Data Masuk</p>
+        <p id="kpiTotalData" class="text-3xl font-extrabold text-[#004d55] mt-1">0</p>
       </div>
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
-        <p class="text-xs font-medium text-slate-500 uppercase">Baris Rekap</p>
-        <p id="kpiTotalRekap" class="text-3xl font-bold text-emerald-600 mt-1">-</p>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#08a7ad]">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Baris Rekap</p>
+        <p id="kpiTotalRekap" class="text-3xl font-extrabold text-[#08a7ad] mt-1">0</p>
       </div>
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
-        <p class="text-xs font-medium text-slate-500 uppercase">Jumlah Kolom Data</p>
-        <p id="kpiTotalKolom" class="text-3xl font-bold text-sky-600 mt-1">-</p>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#f7941d]">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Jumlah Kolom Data</p>
+        <p id="kpiTotalKolom" class="text-3xl font-extrabold text-[#f7941d] mt-1">0</p>
       </div>
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
-        <p class="text-xs font-medium text-slate-500 uppercase">Status Koneksi API</p>
-        <p id="kpiStatus" class="text-lg font-bold text-amber-600 mt-2">Menghubungkan...</p>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-emerald-500">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Status Koneksi API</p>
+        <p id="kpiStatus" class="text-lg font-extrabold text-amber-600 mt-2">Menghubungkan...</p>
       </div>
     </section>
 
     <!-- Chart Section -->
-    <section class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+    <section class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9]">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-base font-bold text-slate-800">Visualisasi Ringkasan Data</h2>
-          <p class="text-xs text-slate-500">Menampilkan grafik otomatis dari tab rekap (atau distribusi data mentah)</p>
+          <h2 class="text-base font-bold text-[#004d55]">Visualisasi Ringkasan Data</h2>
+          <p class="text-xs text-slate-500">Menampilkan grafik otomatis dari distribusi data investigasi pajanan</p>
         </div>
         <select id="chartColumnSelect" onchange="renderChart()"
-          class="text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500">
-          <option value="">Pilih kolom grafik...</option>
+          class="text-sm border border-[#d6e8e9] rounded-lg px-3 py-1.5 bg-[#f5fafb] text-[#004d55] font-medium focus:outline-none focus:ring-2 focus:ring-[#08a7ad]">
+          <option value="">Tidak ada data</option>
         </select>
       </div>
       <div class="relative h-72 w-full">
@@ -77,39 +118,39 @@
     </section>
 
     <!-- Data Table Section -->
-    <section class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-      <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <section class="bg-white rounded-xl shadow-sm border border-[#d6e8e9] overflow-hidden">
+      <div class="p-5 border-b border-[#d6e8e9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-slate-800">Tabel Data</h2>
+          <h2 class="text-base font-bold text-[#004d55]">Tabel Data Investigasi Pajanan</h2>
           <p class="text-xs text-slate-500">Beralih antara Data Mentah dan Rekap, atau cari data secara cepat</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+          <div class="inline-flex rounded-lg border border-[#d6e8e9] p-0.5 bg-[#f5fafb]">
             <button id="tabData" onclick="switchTab('data')"
-              class="px-3 py-1 text-xs font-semibold rounded-md bg-white text-teal-700 shadow-sm cursor-pointer">
+              class="px-3 py-1 text-xs font-bold rounded-md bg-[#00727d] text-white shadow-sm cursor-pointer">
               Data Mentah
             </button>
             <button id="tabRekap" onclick="switchTab('rekap')"
-              class="px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">
+              class="px-3 py-1 text-xs font-bold rounded-md text-[#004d55] hover:bg-white cursor-pointer">
               Rekap
             </button>
           </div>
           <input id="searchInput" type="text" placeholder="Cari data..." oninput="renderTable()"
-            class="text-sm border border-slate-200 rounded-lg px-3 py-1.5 w-48 sm:w-64 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            class="text-sm border border-[#d6e8e9] rounded-lg px-3 py-1.5 w-48 sm:w-64 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
         </div>
       </div>
 
       <div class="overflow-x-auto">
         <table class="min-w-full text-sm text-left">
-          <thead id="tableHead" class="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-100"></thead>
-          <tbody id="tableBody" class="divide-y divide-slate-100">
+          <thead id="tableHead" class="bg-[#004d55] text-white text-xs uppercase font-bold"></thead>
+          <tbody id="tableBody" class="divide-y divide-[#d6e8e9]">
             <tr>
               <td class="px-5 py-8 text-center text-slate-400">Memuat data dari Google Sheets...</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div id="tableFooter" class="px-5 py-3 bg-slate-50 text-xs text-slate-500 border-t border-slate-100">
+      <div id="tableFooter" class="px-5 py-3 bg-[#f5fafb] text-xs font-medium text-slate-500 border-t border-[#d6e8e9]">
         Menampilkan 0 baris
       </div>
     </section>
@@ -117,8 +158,151 @@
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
-    Komite Pencegahan dan Pengendalian Infeksi (PPI) — RSD Gunung Jati Kota Cirebon
+    Komite Pencegahan dan Pengendalian Infeksi (PPI) &mdash; RSD Gunung Jati Kota Cirebon
   </footer>
+
+  <!-- Modal Form Input Data Pajanan (Sesuai Daftar Pertanyaan Google Form) -->
+  <div id="inputModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#003338]/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col border-t-4 border-[#08a7ad] overflow-hidden">
+      <div class="px-6 py-4 bg-[#f5fafb] border-b border-[#d6e8e9] flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-[#004d55]">Input Laporan Investigasi Pajanan</h3>
+          <p class="text-xs text-slate-500">Data akan langsung dikirim ke Google Sheets Komite PPI</p>
+        </div>
+        <button onclick="closeInputModal()" class="text-slate-400 hover:text-[#004d55] text-2xl leading-none font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <form id="pajananForm" onsubmit="submitForm(event)" class="p-6 overflow-y-auto space-y-5">
+        <!-- Identitas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+            <input type="text" name="Nama Lengkap" placeholder="Masukkan nama lengkap" required
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Institusi / Unit kerja <span class="text-red-500">*</span></label>
+            <input type="text" name="Institusi / Unit kerja" placeholder="Contoh: IGD, ICU, atau nama kampus" required
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Status <span class="text-red-500">*</span></label>
+            <select name="Status" required
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#08a7ad]">
+              <option value="">-- Pilih Status --</option>
+              <option value="Mahasiswa">Mahasiswa</option>
+              <option value="Karyawan RS">Karyawan RS</option>
+              <option value="Residen">Residen</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Tanggal Lahir <span class="text-red-500">*</span></label>
+            <input type="date" name="Tanggal Lahir" required
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Nomor HP yang bisa dihubungi</label>
+            <input type="tel" name="Nomor HP yang bisa dihubungi" placeholder="Contoh: 0812xxxxxxxx"
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
+          </div>
+        </div>
+
+        <!-- Status Imunisasi & Pasien -->
+        <div class="pt-3 border-t border-[#d6e8e9] grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#004d55] mb-1.5">Status Imunisasi; apakah Anda pernah mendapatkan Vaksin Hepatitis B <span class="text-red-500">*</span></label>
+            <div class="flex items-center gap-4 pt-1">
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="radio" name="Status Imunisasi; apakah Anda pernah mendapatkan Vaksin Hepatitis B" value="Ya" required class="accent-[#00727d]" />
+                Ya
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="radio" name="Status Imunisasi; apakah Anda pernah mendapatkan Vaksin Hepatitis B" value="Tidak" required class="accent-[#00727d]" />
+                Tidak
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Bila sudah vaksin Hepatitis B; kapan sebutkan</label>
+            <input type="text" name="Bila sudah vaksin Hepatitis B; kapan sebutkan" placeholder="Contoh: Tahun 2023 / 3 dosis"
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-[#004d55] mb-1.5">Status Kesehatan Pasien; apakah pasien menderita infeksi <span class="text-red-500">*</span></label>
+            <div class="flex items-center gap-4 pt-1">
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="radio" name="Status Kesehatan Pasien; apakah pasien menderita infeksi" value="Ya" required class="accent-[#00727d]" />
+                Ya
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input type="radio" name="Status Kesehatan Pasien; apakah pasien menderita infeksi" value="Tidak" required class="accent-[#00727d]" />
+                Tidak
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail Kejadian -->
+        <div class="pt-3 border-t border-[#d6e8e9] grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Tanggal Kejadian <span class="text-red-500">*</span></label>
+            <input type="date" name="Tanggal Kejadian" required
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Ruangan tempat kejadian <span class="text-red-500">*</span></label>
+            <input type="text" name="Ruangan tempat kejadian" placeholder="Contoh: IGD, ICU, Ruang Bedah" required
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Kejadiaan yang menjadi Penyebab terkena benda tajam / tertusuk jarum <span class="text-red-500">*</span></label>
+            <textarea name="Kejadiaan yang menjadi Penyebab terkena benda tajam / tertusuk jarum" rows="2" required
+              placeholder="Contoh: Saat recapping jarum suntik, saat pemasangan infus, membuang sampah benda tajam, dll."
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-[#004d55] mb-1.5">Penanganan <span class="text-red-500">*</span> <span class="font-normal text-slate-400">(boleh pilih lebih dari satu)</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <label class="flex items-start gap-2 text-sm text-slate-700 bg-[#f5fafb] border border-[#d6e8e9] rounded-lg p-2.5 cursor-pointer hover:bg-[#e4ffff]/50">
+                <input type="checkbox" name="Penanganan" value="Sesuai SPO" class="mt-0.5 accent-[#00727d]" />
+                <span>Sesuai SPO</span>
+              </label>
+              <label class="flex items-start gap-2 text-sm text-slate-700 bg-[#f5fafb] border border-[#d6e8e9] rounded-lg p-2.5 cursor-pointer hover:bg-[#e4ffff]/50">
+                <input type="checkbox" name="Penanganan" value="Screening laboratorium ke IGD" class="mt-0.5 accent-[#00727d]" />
+                <span>Screening laboratorium ke IGD</span>
+              </label>
+              <label class="flex items-start gap-2 text-sm text-slate-700 bg-[#f5fafb] border border-[#d6e8e9] rounded-lg p-2.5 cursor-pointer hover:bg-[#e4ffff]/50">
+                <input type="checkbox" name="Penanganan" value="Lapor K3RS dan PPI" class="mt-0.5 accent-[#00727d]" />
+                <span>Lapor K3RS dan PPI</span>
+              </label>
+              <label class="flex items-start gap-2 text-sm text-slate-700 bg-[#f5fafb] border border-[#d6e8e9] rounded-lg p-2.5 cursor-pointer hover:bg-[#e4ffff]/50">
+                <input type="checkbox" name="Penanganan" value="Lapor Atasan / CI / Ketua Tim / Ketua Shift / Kepala Ruangan" class="mt-0.5 accent-[#00727d]" />
+                <span>Lapor Atasan / CI / Ketua Tim / Ketua Shift / Kepala Ruangan</span>
+              </label>
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-[#004d55] mb-1">Kronologis <span class="text-red-500">*</span></label>
+            <textarea name="Kronologis" rows="3" required
+              placeholder="Jelaskan kronologis kejadian secara lengkap..."
+              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#d6e8e9] flex items-center justify-end gap-2">
+          <button type="button" onclick="closeInputModal()"
+            class="px-4 py-2 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" id="btnSubmit"
+            class="btn-primary px-5 py-2 text-sm font-bold rounded-lg shadow-sm cursor-pointer">
+            Simpan Laporan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw-5jgR4YDTB1EjYV_oyKOOGWpGnIEnDpscqbs1nXXjNwiNSgsYRHp6uMPRNCs8zESS3A/exec';
@@ -132,10 +316,10 @@
 
     function showAlert(message, type = 'error') {
       const box = document.getElementById('alertBox');
-      box.className = `rounded-lg p-4 text-sm border ${
+      box.className = `rounded-xl p-4 text-sm border font-medium ${
         type === 'error'
           ? 'bg-red-50 border-red-200 text-red-700'
-          : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+          : 'bg-[#e4ffff] border-[#08a7ad] text-[#004d55]'
       }`;
       box.textContent = message;
       box.classList.remove('hidden');
@@ -145,6 +329,62 @@
       document.getElementById('alertBox').classList.add('hidden');
     }
 
+    function openInputModal() {
+      const modal = document.getElementById('inputModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInputModal() {
+      const modal = document.getElementById('inputModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitForm(e) {
+      e.preventDefault();
+      hideAlert();
+
+      // Validasi minimal 1 checkbox Penanganan dipilih
+      const checkedPenanganan = Array.from(e.target.querySelectorAll('input[name="Penanganan"]:checked'))
+        .map(el => el.value);
+      if (checkedPenanganan.length === 0) {
+        alert('Silakan pilih minimal satu opsi pada bagian Penanganan.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmit');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const formData = new FormData(e.target);
+      const payload = {};
+      for (const [key, value] of formData.entries()) {
+        if (key === 'Penanganan') continue;
+        payload[key] = value;
+      }
+      payload['Penanganan'] = checkedPenanganan.join(', ');
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        showAlert('Laporan investigasi pajanan berhasil dikirim! Memperbarui data...', 'success');
+        e.target.reset();
+        closeInputModal();
+        setTimeout(() => loadDashboardData(), 1200);
+      } catch (err) {
+        showAlert(`Gagal mengirim laporan: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
     async function loadDashboardData() {
       hideAlert();
       const btn = document.getElementById('btnRefresh');
@@ -152,7 +392,7 @@
       btn.disabled = true;
       btn.classList.add('opacity-60');
       kpiStatus.textContent = 'Memuat...';
-      kpiStatus.className = 'text-lg font-bold text-amber-600 mt-2';
+      kpiStatus.className = 'text-lg font-extrabold text-amber-600 mt-2';
 
       try {
         const res = await fetch(`${API_URL}?action=all`);
@@ -165,13 +405,12 @@
         state.data = Array.isArray(json.data) ? json.data : [];
         state.rekap = Array.isArray(json.rekap) ? json.rekap : [];
 
-        // Update KPI
         document.getElementById('kpiTotalData').textContent = state.data.length.toLocaleString('id-ID');
         document.getElementById('kpiTotalRekap').textContent = state.rekap.length.toLocaleString('id-ID');
         const cols = state.data.length > 0 ? Object.keys(state.data[0]).length : 0;
         document.getElementById('kpiTotalKolom').textContent = cols.toLocaleString('id-ID');
         kpiStatus.textContent = 'Terhubung ✓';
-        kpiStatus.className = 'text-lg font-bold text-emerald-600 mt-2';
+        kpiStatus.className = 'text-lg font-extrabold text-emerald-600 mt-2';
         document.getElementById('lastUpdated').textContent = `Update: ${json.updatedAt || '-'}`;
 
         populateChartColumns();
@@ -179,7 +418,7 @@
         renderTable();
       } catch (err) {
         kpiStatus.textContent = 'Gagal Koneksi';
-        kpiStatus.className = 'text-lg font-bold text-red-600 mt-2';
+        kpiStatus.className = 'text-lg font-extrabold text-red-600 mt-2';
         showAlert(`Terjadi kesalahan: ${err.message}`);
       } finally {
         btn.disabled = false;
@@ -192,11 +431,11 @@
       const btnData = document.getElementById('tabData');
       const btnRekap = document.getElementById('tabRekap');
       if (tab === 'data') {
-        btnData.className = 'px-3 py-1 text-xs font-semibold rounded-md bg-white text-teal-700 shadow-sm cursor-pointer';
-        btnRekap.className = 'px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+        btnData.className = 'px-3 py-1 text-xs font-bold rounded-md bg-[#00727d] text-white shadow-sm cursor-pointer';
+        btnRekap.className = 'px-3 py-1 text-xs font-bold rounded-md text-[#004d55] hover:bg-white cursor-pointer';
       } else {
-        btnRekap.className = 'px-3 py-1 text-xs font-semibold rounded-md bg-white text-teal-700 shadow-sm cursor-pointer';
-        btnData.className = 'px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+        btnRekap.className = 'px-3 py-1 text-xs font-bold rounded-md bg-[#00727d] text-white shadow-sm cursor-pointer';
+        btnData.className = 'px-3 py-1 text-xs font-bold rounded-md text-[#004d55] hover:bg-white cursor-pointer';
       }
       renderTable();
     }
@@ -249,7 +488,8 @@
           datasets: [{
             label: `Jumlah berdasarkan ${col}`,
             data: values,
-            backgroundColor: '#0f766e',
+            backgroundColor: '#00727d',
+            hoverBackgroundColor: '#08a7ad',
             borderRadius: 6
           }]
         },
@@ -275,7 +515,7 @@
       const rows = state.activeTab === 'data' ? state.data : state.rekap;
       if (rows.length === 0) {
         thead.innerHTML = '';
-        tbody.innerHTML = '<tr><td class="px-5 py-8 text-center text-slate-400">Belum ada data pada tab ini.</td></tr>';
+        tbody.innerHTML = '<tr><td class="px-5 py-8 text-center text-slate-400">Belum ada data pada tab ini. Klik tombol "Input Data Pajanan" untuk menambahkan laporan.</td></tr>';
         footer.textContent = 'Menampilkan 0 baris';
         return;
       }
@@ -291,7 +531,7 @@
         tbody.innerHTML = `<tr><td colspan="${headers.length}" class="px-5 py-8 text-center text-slate-400">Tidak ada data yang cocok dengan "${query}".</td></tr>`;
       } else {
         tbody.innerHTML = filtered.slice(0, 200).map(row => `
-          <tr class="hover:bg-slate-50 transition">
+          <tr class="hover:bg-[#f5fafb] transition">
             ${headers.map(h => `<td class="px-4 py-2.5 whitespace-nowrap text-slate-700">${row[h] ?? ''}</td>`).join('')}
           </tr>
         `).join('');
