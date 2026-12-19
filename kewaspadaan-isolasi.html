@@ -3,757 +3,452 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Supervisi Kewaspadaan Isolasi — Komite PPI RSD Gunung Jati Kota Cirebon</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Audit Kewaspadaan Isolasi - SIJATI RSD Gunung Jati</title>
   <style>
     :root {
-      --bg-dark: #004d55;
-      --bg-sidebar-top: #00727d;
-      --bg-sidebar-bottom: #00545e;
-      --bg-main: #f5fafb;
-      --accent: #08a7ad;
-      --accent-dark: #007f86;
-      --accent-orange: #f7941d;
-      --border: #d6e8e9;
+      --teal-dark: #0f4c5c;
+      --teal-main: #0f766e;
+      --teal-light: #e6f4f1;
+      --orange-accent: #ea580c;
+      --orange-soft: #fff7ed;
+      --bg: #f4f7f7;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --danger: #b91c1c;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-main);
-      color: #16221d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
-    .portal-header {
-      background: linear-gradient(90deg, #004d55 0%, #00727d 60%, #08a7ad 100%);
+
+    .topbar {
+      background: linear-gradient(135deg, var(--teal-dark), var(--teal-main));
+      color: #fff;
+      padding: 20px 24px;
+      border-bottom: 4px solid var(--orange-accent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #00727d 0%, #08a7ad 100%);
-      color: #ffffff;
+    .topbar h1 { font-size: 1.35rem; font-weight: 700; }
+    .topbar p { font-size: 0.9rem; opacity: 0.9; }
+    .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s;
     }
-    .btn-primary:hover {
-      filter: brightness(1.06);
+    .btn:hover { opacity: 0.9; }
+    .btn-orange { background: var(--orange-accent); color: #fff; }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-outline { background: #fff; color: var(--teal-dark); border: 1px solid var(--border); }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
     }
-    .btn-orange {
-      background-color: #f7941d;
-      color: #ffffff;
+
+    .status-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal-main);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
     }
-    .btn-orange:hover {
-      background-color: #e08212;
+    .status-bar.error { border-left-color: var(--danger); background: #fef2f2; color: var(--danger); }
+    .status-bar.loading { border-left-color: var(--orange-accent); background: var(--orange-soft); }
+
+    .filters {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .filters label { font-size: 0.85rem; font-weight: 600; color: var(--teal-dark); }
+    .filters select, .filters input {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.875rem;
+      background: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      background: var(--teal-main);
+      color: #fff;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-orange { background: var(--orange-accent); }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--teal-dark);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .bar-bg {
+      width: 100%;
+      min-width: 100px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--teal-main);
+    }
+    .bar-fill.low { background: var(--orange-accent); }
+    .bar-fill.high { background: var(--success); }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+      padding: 16px;
+    }
+    .unit-pill {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 24px;
     }
   </style>
 </head>
-<body class="min-h-screen">
+<body>
 
-  <!-- Header Sesuai Tema Portal SIJATI -->
-  <header class="portal-header text-white shadow-md border-b border-white/15">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <p class="text-[11px] uppercase tracking-widest text-[#b8f7f8] font-bold">
-          Komite PPI &bull; RSD Gunung Jati Kota Cirebon
-        </p>
-        <h1 class="text-xl sm:text-2xl font-extrabold mt-0.5 tracking-tight">
-          Supervisi Kewaspadaan Isolasi
-        </h1>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="lastUpdated" class="text-xs bg-white/15 border border-white/20 px-3 py-1.5 rounded-full font-medium">
-          Memuat...
-        </span>
-        <button onclick="openInputModal()"
-          class="btn-orange font-bold text-sm px-4 py-1.5 rounded-lg shadow-sm transition cursor-pointer flex items-center gap-1.5">
-          <span>＋</span> Input Supervisi
-        </button>
-        <button id="btnRefresh" onclick="loadDashboardData()"
-          class="bg-white text-[#00545e] hover:bg-[#e4ffff] font-bold text-sm px-4 py-1.5 rounded-lg shadow-sm transition cursor-pointer flex items-center gap-1.5">
-          <span>↻</span> Refresh
-        </button>
-      </div>
+  <header class="topbar">
+    <div>
+      <h1>Audit Kewaspadaan Isolasi</h1>
+      <p>Komite PPI — RSD Gunung Jati Kota Cirebon (SIJATI)</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-orange" onclick="loadData()">&#8635; Refresh Data</button>
+      <a class="btn btn-light" href="https://docs.google.com/spreadsheets/d/1MPFQnmhrpPlP0n5tWQzpJCMImzbdx5VT-f14ObdxPiU/edit?usp=sharing" target="_blank" rel="noopener">Buka Spreadsheet</a>
+      <a class="btn btn-light" href="./index.html">&larr; Kembali ke Portal</a>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="container">
+    <div id="statusBar" class="status-bar loading">
+      <span id="statusText">Menghubungkan ke server data Apps Script...</span>
+      <span id="updatedAt"></span>
+    </div>
 
-    <!-- Status / Error Alert -->
-    <div id="alertBox" class="hidden rounded-xl p-4 text-sm border font-medium"></div>
-
-    <!-- KPI Cards (Bersih & Fokus Rekap Unit) -->
-    <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#00727d]">
-        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Total Form Masuk</p>
-        <p id="kpiTotalData" class="text-3xl font-extrabold text-[#004d55] mt-1">0</p>
-        <p class="text-[11px] text-slate-400 mt-1">Supervisi unit &amp; triwulan tercatat</p>
-      </div>
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#08a7ad]">
-        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Rata-Rata Kepatuhan (11 Elemen)</p>
-        <p id="kpiSkorRata" class="text-3xl font-extrabold text-[#08a7ad] mt-1">0%</p>
-        <p id="kpiSkorSub" class="text-[11px] text-slate-400 mt-1">Referensi 2025: 31,48%</p>
-      </div>
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9] border-l-4 border-l-[#f7941d]">
-        <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Unit Sudah Disupervisi</p>
-        <p id="kpiTotalUnit" class="text-3xl font-extrabold text-[#f7941d] mt-1">0 <span class="text-base font-semibold text-slate-400">/ 34</span></p>
-        <p class="text-[11px] text-slate-400 mt-1">Dari 34 master unit rumah sakit</p>
-      </div>
-    </section>
-
-    <!-- Filter Bar -->
-    <section class="bg-white rounded-xl p-4 shadow-sm border border-[#d6e8e9] flex flex-wrap items-center gap-3">
-      <span class="text-xs font-bold text-[#004d55] uppercase tracking-wide">Filter Rekap:</span>
-      <select id="filterTahun" onchange="applyFilters()"
-        class="text-sm border border-[#d6e8e9] rounded-lg px-3 py-1.5 bg-[#f5fafb] text-[#004d55] font-semibold focus:outline-none focus:ring-2 focus:ring-[#08a7ad]">
-        <option value="all">Semua Tahun</option>
+    <div class="filters">
+      <label for="filterUnit">Filter Ruangan:</label>
+      <select id="filterUnit" onchange="renderResponses()">
+        <option value="">Semua Ruangan (34 Unit)</option>
       </select>
-      <select id="filterTriwulan" onchange="applyFilters()"
-        class="text-sm border border-[#d6e8e9] rounded-lg px-3 py-1.5 bg-[#f5fafb] text-[#004d55] font-semibold focus:outline-none focus:ring-2 focus:ring-[#08a7ad]">
-        <option value="all">Semua Triwulan</option>
-        <option value="Q1">Q1 (Jan–Mar)</option>
-        <option value="Q2">Q2 (Apr–Jun)</option>
-        <option value="Q3">Q3 (Jul–Sep)</option>
-        <option value="Q4">Q4 (Okt–Des)</option>
-      </select>
-      <select id="filterUnit" onchange="applyFilters()"
-        class="text-sm border border-[#d6e8e9] rounded-lg px-3 py-1.5 bg-[#f5fafb] text-[#004d55] font-semibold focus:outline-none focus:ring-2 focus:ring-[#08a7ad]">
-        <option value="all">Semua Unit (34)</option>
-      </select>
-      <button onclick="resetFilters()" class="ml-auto text-xs font-bold text-[#00727d] hover:underline cursor-pointer">
-        Reset Filter
-      </button>
-    </section>
+      <label for="searchBox">Cari:</label>
+      <input type="text" id="searchBox" placeholder="Cari teks di respons..." oninput="renderResponses()" />
+    </div>
 
-    <!-- Grafik Kepatuhan 11 Elemen vs Baseline 2025 -->
-    <section class="bg-white rounded-xl p-5 shadow-sm border border-[#d6e8e9]">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-        <div>
-          <h2 class="text-base font-bold text-[#004d55]">Capaian Kepatuhan 11 Elemen vs Referensi 2025</h2>
-          <p class="text-xs text-slate-500">
-            Rumus skor: <code>Sesuai / (Sesuai + Tidak Sesuai) &times; 100%</code>. Jawaban <i>Tidak Dapat Dinilai</i> tidak masuk denominator.
-          </p>
+    <div class="grid-2">
+      <!-- Referensi 2025 -->
+      <section class="card">
+        <div class="card-header">
+          <span>Baseline Kepatuhan 2025</span>
+          <span class="badge badge-orange">Referensi 2025</span>
         </div>
-        <div class="flex items-center gap-3 text-xs font-semibold">
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#00727d] inline-block"></span> Data Aktif</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#f7941d] inline-block"></span> Baseline 2025</span>
+        <div class="table-wrap">
+          <table id="tblReferensi">
+            <thead>
+              <tr>
+                <th>Elemen</th>
+                <th>Capaian 2025</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="2" class="empty-state">Memuat data referensi 2025...</td></tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-      <div class="relative h-80 w-full">
-        <canvas id="elemenChart"></canvas>
-      </div>
-    </section>
+      </section>
 
-    <!-- Pertanyaan Pendalaman (Analisis Temuan, di luar skor utama) -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-[#d6e8e9]">
-        <p class="text-xs font-bold text-[#004d55] uppercase">12. Praktik Re-capping Jarum</p>
-        <p class="text-[11px] text-slate-400 mb-2">Ditemukan menutup jarum dua tangan?</p>
-        <div id="temuanRecapping" class="text-xs text-slate-600 space-y-1">Belum ada data respons.</div>
-      </div>
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-[#d6e8e9]">
-        <p class="text-xs font-bold text-[#004d55] uppercase">13. Vial Multidose</p>
-        <p class="text-[11px] text-slate-400 mb-2">Tanggal pembukaan dicatat konsisten?</p>
-        <div id="temuanVial" class="text-xs text-slate-600 space-y-1">Belum ada data respons.</div>
-      </div>
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-[#d6e8e9]">
-        <p class="text-xs font-bold text-[#004d55] uppercase">14. Dok. Kesehatan Karyawan</p>
-        <p class="text-[11px] text-slate-400 mb-2">Skrining, imunisasi &amp; pelaporan pajanan?</p>
-        <div id="temuanKeskar" class="text-xs text-slate-600 space-y-1">Belum ada data respons.</div>
-      </div>
-    </section>
-
-    <!-- Tabel Data -->
-    <section class="bg-white rounded-xl shadow-sm border border-[#d6e8e9] overflow-hidden">
-      <div class="p-5 border-b border-[#d6e8e9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold text-[#004d55]">Data Hasil Supervisi Kewaspadaan Isolasi</h2>
-          <p class="text-xs text-slate-500">Daftar laporan respons &amp; tindak lanjut per unit</p>
+      <!-- Master Elemen -->
+      <section class="card">
+        <div class="card-header">
+          <span>Master Elemen Penilaian</span>
+          <span id="badgeElemen" class="badge">0 Elemen</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex rounded-lg border border-[#d6e8e9] p-0.5 bg-[#f5fafb]">
-            <button id="tabData" onclick="switchTab('data')"
-              class="px-3 py-1 text-xs font-bold rounded-md bg-[#00727d] text-white shadow-sm cursor-pointer">
-              Data Respons
-            </button>
-            <button id="tabRekap" onclick="switchTab('rekap')"
-              class="px-3 py-1 text-xs font-bold rounded-md text-[#004d55] hover:bg-white cursor-pointer">
-              Rekap Elemen
-            </button>
-          </div>
-          <input id="searchInput" type="text" placeholder="Cari unit / auditor / temuan..." oninput="renderTable()"
-            class="text-sm border border-[#d6e8e9] rounded-lg px-3 py-1.5 w-48 sm:w-64 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
+        <div class="table-wrap">
+          <table id="tblElemen">
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Elemen Penilaian & Ruang Lingkup</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="2" class="empty-state">Memuat master elemen...</td></tr>
+            </tbody>
+          </table>
         </div>
-      </div>
+      </section>
+    </div>
 
-      <div class="overflow-x-auto">
-        <table class="min-w-full text-sm text-left">
-          <thead id="tableHead" class="bg-[#004d55] text-white text-xs uppercase font-bold"></thead>
-          <tbody id="tableBody" class="divide-y divide-[#d6e8e9]">
-            <tr>
-              <td class="px-5 py-8 text-center text-slate-400">Memuat data...</td>
-            </tr>
-          </tbody>
-        </table>
+    <!-- Data Respons Form -->
+    <section class="card">
+      <div class="card-header">
+        <span>Data Respons Supervisi (Google Form)</span>
+        <span id="badgeData" class="badge">0 Respons</span>
       </div>
-      <div id="tableFooter" class="px-5 py-3 bg-[#f5fafb] text-xs font-medium text-slate-500 border-t border-[#d6e8e9]">
-        Menampilkan 0 baris
+      <div class="table-wrap" id="responsesWrap">
+        <div class="empty-state">Memuat data respons...</div>
       </div>
     </section>
 
+    <!-- Master Unit -->
+    <section class="card">
+      <div class="card-header">
+        <span>Daftar Unit / Ruangan Terdaftar</span>
+        <span id="badgeUnit" class="badge">0 Unit</span>
+      </div>
+      <div id="unitGrid" class="unit-grid">
+        <div class="empty-state">Memuat daftar ruangan...</div>
+      </div>
+    </section>
+
+    <footer>
+      Komite Pencegahan dan Pengendalian Infeksi (PPI) &bull; RSD Gunung Jati Kota Cirebon
+    </footer>
   </main>
 
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-center gap-2">
-    <span>Komite Pencegahan dan Pengendalian Infeksi (PPI) &mdash; RSD Gunung Jati Kota Cirebon</span>
-    <span class="hidden sm:inline">&bull;</span>
-    <span id="apiStatusFooter" class="font-medium text-slate-500" title="Indikator teknis koneksi Google Apps Script">API: Menghubungkan...</span>
-  </footer>
-
-  <!-- Modal Form Input Supervisi Kewaspadaan Isolasi (Sesuai ISO_CONFIG) -->
-  <div id="inputModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#003338]/70 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col border-t-4 border-[#08a7ad] overflow-hidden">
-      <div class="px-6 py-4 bg-[#f5fafb] border-b border-[#d6e8e9] flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-extrabold text-[#004d55]">Input Supervisi Kewaspadaan Isolasi</h3>
-          <p class="text-xs text-slate-500">Satu formulir untuk satu unit pada satu triwulan &mdash; tersimpan ke tab <i>RESPON FORM</i></p>
-        </div>
-        <button onclick="closeInputModal()" class="text-slate-400 hover:text-[#004d55] text-2xl leading-none font-bold cursor-pointer">&times;</button>
-      </div>
-
-      <form id="isolasiForm" onsubmit="submitForm(event)" class="p-6 overflow-y-auto space-y-6">
-        <!-- Identitas Audit -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-[#004d55] mb-1">Tahun laporan <span class="text-red-500">*</span></label>
-            <select name="Tahun laporan" required
-              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#08a7ad]">
-              <option value="2025">2025</option>
-              <option value="2026" selected>2026</option>
-              <option value="2027">2027</option>
-              <option value="2028">2028</option>
-              <option value="2029">2029</option>
-              <option value="2030">2030</option>
-              <option value="2031">2031</option>
-              <option value="2032">2032</option>
-              <option value="2033">2033</option>
-              <option value="2034">2034</option>
-              <option value="2035">2035</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#004d55] mb-1">Triwulan <span class="text-red-500">*</span></label>
-            <select name="Triwulan" required
-              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#08a7ad]">
-              <option value="">-- Pilih Triwulan --</option>
-              <option value="Q1">Q1 (Jan–Mar)</option>
-              <option value="Q2">Q2 (Apr–Jun)</option>
-              <option value="Q3">Q3 (Jul–Sep)</option>
-              <option value="Q4">Q4 (Okt–Des)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#004d55] mb-1">Tanggal audit <span class="text-red-500">*</span></label>
-            <input type="date" name="Tanggal audit" required
-              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
-          </div>
-          <div class="sm:col-span-2 lg:col-span-2">
-            <label class="block text-xs font-bold text-[#004d55] mb-1">Nama auditor / petugas pengisi <span class="text-red-500">*</span></label>
-            <input type="text" name="Nama auditor / petugas pengisi" placeholder="Nama lengkap auditor" required
-              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#004d55] mb-1">Nama unit / ruangan <span class="text-red-500">*</span></label>
-            <select id="formUnitSelect" name="Nama unit / ruangan" required
-              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#08a7ad]">
-              <option value="">-- Pilih Unit (34) --</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 11 Elemen Utama -->
-        <div class="pt-4 border-t border-[#d6e8e9]">
-          <h4 class="text-sm font-extrabold text-[#004d55] mb-3">A. Penilaian 11 Elemen Utama (Masuk Skor Kepatuhan)</h4>
-          <div id="elemenUtamaFields" class="space-y-3"></div>
-        </div>
-
-        <!-- 3 Pertanyaan Pendalaman -->
-        <div class="pt-4 border-t border-[#d6e8e9]">
-          <h4 class="text-sm font-extrabold text-[#004d55] mb-1">B. Pendalaman Temuan Audit</h4>
-          <p class="text-[11px] text-slate-500 mb-3">Tidak masuk dalam perhitungan skor utama 11 elemen.</p>
-          <div id="elemenPendalamanFields" class="space-y-3"></div>
-        </div>
-
-        <!-- Tindak Lanjut -->
-        <div class="pt-4 border-t border-[#d6e8e9] grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-[#004d55] mb-1">Catatan temuan / bukti hasil observasi</label>
-            <textarea name="Catatan temuan / bukti hasil observasi" rows="2" placeholder="Tuliskan temuan observasi lapangan..."
-              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]"></textarea>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-[#004d55] mb-1">Rencana tindak lanjut unit</label>
-            <textarea name="Rencana tindak lanjut unit" rows="2" placeholder="Langkah perbaikan yang disepakati unit..."
-              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]"></textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#004d55] mb-1">Penanggung jawab tindak lanjut (PIC)</label>
-            <input type="text" name="Penanggung jawab tindak lanjut (PIC)" placeholder="Nama / Jabatan PIC"
-              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#004d55] mb-1">Target penyelesaian tindak lanjut</label>
-            <input type="date" name="Target penyelesaian tindak lanjut"
-              class="w-full text-sm border border-[#d6e8e9] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08a7ad]" />
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-[#d6e8e9] flex items-center justify-end gap-2">
-          <button type="button" onclick="closeInputModal()"
-            class="px-4 py-2 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
-            Batal
-          </button>
-          <button type="submit" id="btnSubmit"
-            class="btn-primary px-5 py-2 text-sm font-bold rounded-lg shadow-sm cursor-pointer">
-            Simpan Supervisi
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyL7xtxuN_ZsSKkrhK_HTeyoCb9FOa6o4nzu21mh42He2fUqLcijHcR6PgWBsNoZea5TA/exec';
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxBh5QgCydQ1b3I_SKheCp2fX-aSUmF2u9JmPq46HIJ2mJU1SQmjCl78dwM5D0YbFdcpA/exec";
 
-    const MASTER_UNIT = [
-      'ARYA KEMUNING', 'ANSA', 'CAKRABUANA LT1', 'CAKRABUANA LT2', 'CATHLAB',
-      'ENDANG GEULIS', 'HCU', 'HCU NEO', 'HD', 'ICCU',
-      'ICU 1', 'ICU 2', 'ICU 3', 'IGD', 'IGD PONEK LT. 3',
-      'KIAN SANTANG', 'NGS 1', 'NGS 2', 'NGS 3', 'NGS 4',
-      'NGS 5', 'NICU', 'SYEH NURJATI', 'PANGERAN SUCIMANA', 'PANGERAN SURYA NEGARA',
-      'RAWAT BAYI', 'PICU', 'PS 1', 'PS 2', 'PS 3',
-      'PS 4', 'STROKE UNIT', 'SYARIFAH MUDAIM', 'VK / BERSALIN'
-    ];
+    let allResponses = [];
+    let allUnits = [];
 
-    const ELEMEN_UTAMA = [
-      {
-        kode: 'E01',
-        label: '1. Fasilitas Kebersihan Tangan',
-        header: '1. Fasilitas Kebersihan Tangan: Apakah di unit tersedia air mengalir, sabun cair, handrub berbasis alkohol, tisu sekali pakai, dan poster panduan kebersihan tangan?',
-        baseline2025: 42.18
-      },
-      {
-        kode: 'E02',
-        label: '2. Ketersediaan APD',
-        header: '2. Ketersediaan APD: Apakah masker, sarung tangan, gaun/skort, goggles, dan penutup kepala tersedia sesuai kebutuhan pelayanan?',
-        baseline2025: 40.39
-      },
-      {
-        kode: 'E03',
-        label: '3. Penyuntikan yang Aman',
-        header: '3. Penyuntikan yang Aman: Apakah penyuntikan dilakukan dengan teknik aseptik, menggunakan spuit sekali pakai, dan tersedia safety box?',
-        baseline2025: 27.01
-      },
-      {
-        kode: 'E04',
-        label: '4. Kesehatan Karyawan',
-        header: '4. Kesehatan Karyawan: Apakah skrining kesehatan berkala, imunisasi petugas, serta penanganan pajanan okupasional dilaksanakan dan terdokumentasi?',
-        baseline2025: 2.30
-      },
-      {
-        kode: 'E05',
-        label: '5. Pengendalian Lingkungan',
-        header: '5. Pengendalian Lingkungan: Apakah kebersihan permukaan, sirkulasi udara, pencahayaan, dan pembersihan rutin ruang perawatan dilaksanakan?',
-        baseline2025: 34.05
-      },
-      {
-        kode: 'E06',
-        label: '6. Manajemen Limbah',
-        header: '6. Manajemen Limbah: Apakah limbah medis/infeksius, non-infeksius, dan benda tajam dipisahkan sesuai kode warna kantong?',
-        baseline2025: 38.22
-      },
-      {
-        kode: 'E07',
-        label: '7. Manajemen Linen',
-        header: '7. Manajemen Linen: Apakah linen kotor infeksius dan non-infeksius dikelola dan diangkut dengan benar, serta linen bersih disimpan sesuai ketentuan?',
-        baseline2025: 38.70
-      },
-      {
-        kode: 'E08',
-        label: '8. Penempatan Pasien',
-        header: '8. Penempatan Pasien: Apakah kohorting pasien infeksius, kesiapan ruang isolasi tekanan negatif/alami, dan penandaan pintu isolasi telah diperhatikan sesuai kebutuhan?',
-        baseline2025: 41.38
-      },
-      {
-        kode: 'E09',
-        label: '9. Pengelolaan Alkes & Instrumen',
-        header: '9. Pengelolaan Alkes dan Instrumen: Apakah alat kesehatan dan instrumen menjalani dekontaminasi, pembersihan, DTT, dan sterilisasi sesuai kebutuhan?',
-        baseline2025: 41.87
-      },
-      {
-        kode: 'E10',
-        label: '10. Tindakan Lumbal Punctie',
-        header: '10. Tindakan Lumbal Punctie: Jika tindakan dilakukan, apakah petugas menggunakan masker bedah/N95 dan menerapkan teknik steril?',
-        baseline2025: 3.45
-      },
-      {
-        kode: 'E11',
-        label: '11. Edukasi Etika Batuk',
-        header: '11. Edukasi Kebersihan Napas dan Etika Batuk: Apakah tersedia media edukasi (leaflet/banner) serta masker bagi pasien dan pengunjung yang batuk?',
-        baseline2025: 36.78
-      }
-    ];
-
-    const ELEMEN_PENDALAMAN = [
-      {
-        id: 'temuanRecapping',
-        header: '12. Praktik re-capping jarum: Apakah ditemukan petugas menutup kembali jarum suntik menggunakan dua tangan?',
-        options: ['Ditemukan', 'Tidak Ditemukan', 'Tidak Dapat Dinilai']
-      },
-      {
-        id: 'temuanVial',
-        header: '13. Vial multidose: Apakah tanggal pembukaan vial multidose dicatat secara konsisten?',
-        options: ['Dicatat Konsisten', 'Tidak Dicatat/Tidak Konsisten', 'Tidak Berlaku - tidak ada vial multidose']
-      },
-      {
-        id: 'temuanKeskar',
-        header: '14. Dokumentasi kesehatan karyawan: Apakah tersedia dokumentasi skrining kesehatan berkala, imunisasi petugas, dan pelaporan pajanan/tertusuk jarum?',
-        options: ['Tersedia', 'Tidak Tersedia', 'Tidak Dapat Dinilai']
-      }
-    ];
-
-    let state = {
-      rawData: [],
-      filteredData: [],
-      activeTab: 'data',
-      chartInstance: null
-    };
-
-    function initStaticUI() {
-      const filterUnit = document.getElementById('filterUnit');
-      const formUnit = document.getElementById('formUnitSelect');
-      MASTER_UNIT.forEach(u => {
-        filterUnit.innerHTML += `<option value="${u}">${u}</option>`;
-        formUnit.innerHTML += `<option value="${u}">${u}</option>`;
-      });
-
-      const utamaContainer = document.getElementById('elemenUtamaFields');
-      utamaContainer.innerHTML = ELEMEN_UTAMA.map(el => `
-        <div class="bg-[#f5fafb] border border-[#d6e8e9] rounded-xl p-3">
-          <p class="text-xs font-bold text-[#004d55] mb-2">${el.header} <span class="text-red-500">*</span></p>
-          <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="radio" name="${el.header}" value="Sesuai" required class="accent-emerald-600" />
-              Sesuai
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="radio" name="${el.header}" value="Tidak Sesuai" required class="accent-red-600" />
-              Tidak Sesuai
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="radio" name="${el.header}" value="Tidak Dapat Dinilai" required class="accent-slate-500" />
-              Tidak Dapat Dinilai
-            </label>
-          </div>
-        </div>
-      `).join('');
-
-      const pendalamanContainer = document.getElementById('elemenPendalamanFields');
-      pendalamanContainer.innerHTML = ELEMEN_PENDALAMAN.map(el => `
-        <div class="bg-amber-50/40 border border-amber-200 rounded-xl p-3">
-          <p class="text-xs font-bold text-[#004d55] mb-2">${el.header} <span class="text-red-500">*</span></p>
-          <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
-            ${el.options.map(opt => `
-              <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                <input type="radio" name="${el.header}" value="${opt}" required class="accent-[#f7941d]" />
-                ${opt}
-              </label>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function showAlert(message, type = 'error') {
-      const box = document.getElementById('alertBox');
-      box.className = `rounded-xl p-4 text-sm border font-medium ${
-        type === 'error'
-          ? 'bg-red-50 border-red-200 text-red-700'
-          : 'bg-[#e4ffff] border-[#08a7ad] text-[#004d55]'
-      }`;
-      box.textContent = message;
-      box.classList.remove('hidden');
+    function setStatus(type, text, updatedAt = "") {
+      const bar = document.getElementById("statusBar");
+      bar.className = "status-bar " + type;
+      document.getElementById("statusText").textContent = text;
+      document.getElementById("updatedAt").textContent = updatedAt
+        ? "Terakhir diperbarui: " + new Date(updatedAt).toLocaleString("id-ID")
+        : "";
     }
 
-    function hideAlert() {
-      document.getElementById('alertBox').classList.add('hidden');
-    }
-
-    function openInputModal() {
-      const modal = document.getElementById('inputModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeInputModal() {
-      const modal = document.getElementById('inputModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    async function submitForm(e) {
-      e.preventDefault();
-      hideAlert();
-
-      const btn = document.getElementById('btnSubmit');
-      const originalText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
-      const formData = new FormData(e.target);
-      const payload = Object.fromEntries(formData.entries());
-
+    async function loadData() {
+      setStatus("loading", "Memuat data dari Google Sheets...");
       try {
-        await fetch(API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        showAlert('Laporan supervisi Kewaspadaan Isolasi berhasil dikirim! Memperbarui data...', 'success');
-        e.target.reset();
-        closeInputModal();
-        setTimeout(() => loadDashboardData(), 1500);
-      } catch (err) {
-        showAlert(`Gagal mengirim laporan: ${err.message}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
-      }
-    }
-
-    async function loadDashboardData() {
-      hideAlert();
-      const apiFooter = document.getElementById('apiStatusFooter');
-      const btn = document.getElementById('btnRefresh');
-      btn.disabled = true;
-      btn.classList.add('opacity-60');
-      apiFooter.textContent = 'API: Memuat...';
-      apiFooter.className = 'font-medium text-amber-600';
-
-      try {
-        const res = await fetch(`${API_URL}?action=all`);
+        const res = await fetch(`${WEB_APP_URL}?action=all&t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        if (json.status !== 'success') {
-          throw new Error(json.message || 'Gagal membaca data dari API.');
+
+        if (json.status !== "ok") {
+          throw new Error(json.message || "Respons server tidak valid");
         }
-        state.rawData = Array.isArray(json.data) ? json.data : [];
-        populateTahunFilter();
-        apiFooter.textContent = 'API: Terhubung ✓';
-        apiFooter.className = 'font-medium text-emerald-600';
-        document.getElementById('lastUpdated').textContent = `Update: ${json.updatedAt || '-'}`;
-        applyFilters();
+
+        allResponses = Array.isArray(json.data) ? json.data : [];
+        allUnits = Array.isArray(json.masterUnit) ? json.masterUnit : [];
+
+        renderUnitFilter(allUnits);
+        renderUnits(allUnits);
+        renderElemen(Array.isArray(json.masterElemen) ? json.masterElemen : []);
+        renderReferensi(Array.isArray(json.referensi2025) ? json.referensi2025 : []);
+        renderResponses();
+
+        setStatus(
+          "",
+          `Terhubung ke Google Sheets (${allUnits.length} unit, ${allResponses.length} respons masuk).`,
+          json.updatedAt
+        );
       } catch (err) {
-        apiFooter.textContent = 'API: Gagal Koneksi';
-        apiFooter.className = 'font-medium text-red-600';
-        showAlert(`Terjadi kesalahan: ${err.message}`);
-        applyFilters();
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove('opacity-60');
+        setStatus("error", "Gagal memuat data: " + err.message);
       }
     }
 
-    function populateTahunFilter() {
-      const sel = document.getElementById('filterTahun');
-      const years = new Set();
-      state.rawData.forEach(r => {
-        const y = String(r['Tahun laporan'] ?? '').trim();
-        if (y) years.add(y);
-      });
+    function renderUnitFilter(units) {
+      const sel = document.getElementById("filterUnit");
       const current = sel.value;
-      sel.innerHTML = '<option value="all">Semua Tahun</option>';
-      Array.from(years).sort().reverse().forEach(y => {
-        sel.innerHTML += `<option value="${y}" ${y === current ? 'selected' : ''}>Tahun ${y}</option>`;
-      });
+      sel.innerHTML = `<option value="">Semua Ruangan (${units.length} Unit)</option>` +
+        units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
+      sel.value = current;
     }
 
-    function resetFilters() {
-      document.getElementById('filterTahun').value = 'all';
-      document.getElementById('filterTriwulan').value = 'all';
-      document.getElementById('filterUnit').value = 'all';
-      applyFilters();
-    }
-
-    function applyFilters() {
-      const fTahun = document.getElementById('filterTahun').value;
-      const fTw = document.getElementById('filterTriwulan').value;
-      const fUnit = document.getElementById('filterUnit').value;
-
-      state.filteredData = state.rawData.filter(r => {
-        const okTahun = fTahun === 'all' || String(r['Tahun laporan'] ?? '').trim() === fTahun;
-        const okTw = fTw === 'all' || String(r['Triwulan'] ?? '').trim().toUpperCase() === fTw;
-        const okUnit = fUnit === 'all' || String(r['Nama unit / ruangan'] ?? '').trim().toUpperCase() === fUnit;
-        return okTahun && okTw && okUnit;
-      });
-
-      computeKPIAndCharts();
-      renderTable();
-    }
-
-    function getFieldValue(row, targetHeader) {
-      if (row[targetHeader] !== undefined) return String(row[targetHeader]).trim();
-      const prefix = targetHeader.split(':')[0].toLowerCase();
-      const matchKey = Object.keys(row).find(k => k.toLowerCase().startsWith(prefix));
-      return matchKey ? String(row[matchKey]).trim() : '';
-    }
-
-    function computeKPIAndCharts() {
-      const rows = state.filteredData;
-      document.getElementById('kpiTotalData').textContent = rows.length.toLocaleString('id-ID');
-
-      const unitSet = new Set();
-      let totalSesuai = 0;
-      let totalDenom = 0;
-
-      const elemenScores = ELEMEN_UTAMA.map(el => {
-        let sesuai = 0;
-        let tidakSesuai = 0;
-        rows.forEach(r => {
-          const val = getFieldValue(r, el.header).toLowerCase();
-          if (val === 'sesuai') sesuai++;
-          else if (val === 'tidak sesuai') tidakSesuai++;
-        });
-        totalSesuai += sesuai;
-        totalDenom += (sesuai + tidakSesuai);
-        const pct = (sesuai + tidakSesuai) > 0 ? (sesuai / (sesuai + tidakSesuai)) * 100 : null;
-        return { ...el, sesuai, tidakSesuai, pct };
-      });
-
-      rows.forEach(r => {
-        const u = String(r['Nama unit / ruangan'] ?? '').trim();
-        if (u) unitSet.add(u.toUpperCase());
-      });
-
-      document.getElementById('kpiTotalUnit').innerHTML = `${unitSet.size} <span class="text-base font-semibold text-slate-400">/ 34</span>`;
-
-      if (totalDenom > 0) {
-        const avg = (totalSesuai / totalDenom) * 100;
-        document.getElementById('kpiSkorRata').textContent = `${avg.toFixed(2)}%`;
-        document.getElementById('kpiSkorSub').textContent = `Baseline 2025: 31,48% (${avg >= 31.48 ? '↑' : '↓'} ${Math.abs(avg - 31.48).toFixed(2)}%)`;
-      } else {
-        document.getElementById('kpiSkorRata').textContent = '0%';
-        document.getElementById('kpiSkorSub').textContent = 'Referensi 2025: 31,48%';
-      }
-
-      ELEMEN_PENDALAMAN.forEach(el => {
-        const box = document.getElementById(el.id);
-        if (rows.length === 0) {
-          box.textContent = 'Belum ada data respons.';
-          return;
-        }
-        const counts = {};
-        el.options.forEach(opt => counts[opt] = 0);
-        rows.forEach(r => {
-          const v = getFieldValue(r, el.header);
-          if (counts[v] !== undefined) counts[v]++;
-        });
-        box.innerHTML = Object.entries(counts)
-          .map(([k, v]) => `<div class="flex justify-between gap-2"><span>${k}</span><span class="font-bold text-[#004d55]">${v}</span></div>`)
-          .join('');
-      });
-
-      const ctx = document.getElementById('elemenChart').getContext('2d');
-      if (state.chartInstance) state.chartInstance.destroy();
-      state.chartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: elemenScores.map(e => e.label),
-          datasets: [
-            {
-              label: 'Capaian Aktif (%)',
-              data: elemenScores.map(e => e.pct !== null ? Number(e.pct.toFixed(2)) : 0),
-              backgroundColor: '#00727d',
-              borderRadius: 5
-            },
-            {
-              label: 'Baseline 2025 (%)',
-              data: elemenScores.map(e => e.baseline2025),
-              backgroundColor: '#f7941d',
-              borderRadius: 5
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
-          }
-        }
-      });
-
-      state.elemenScoresCache = elemenScores;
-    }
-
-    function switchTab(tab) {
-      state.activeTab = tab;
-      document.getElementById('tabData').className = tab === 'data'
-        ? 'px-3 py-1 text-xs font-bold rounded-md bg-[#00727d] text-white shadow-sm cursor-pointer'
-        : 'px-3 py-1 text-xs font-bold rounded-md text-[#004d55] hover:bg-white cursor-pointer';
-      document.getElementById('tabRekap').className = tab === 'rekap'
-        ? 'px-3 py-1 text-xs font-bold rounded-md bg-[#00727d] text-white shadow-sm cursor-pointer'
-        : 'px-3 py-1 text-xs font-bold rounded-md text-[#004d55] hover:bg-white cursor-pointer';
-      renderTable();
-    }
-
-    function renderTable() {
-      const thead = document.getElementById('tableHead');
-      const tbody = document.getElementById('tableBody');
-      const footer = document.getElementById('tableFooter');
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-
-      if (state.activeTab === 'rekap') {
-        const list = state.elemenScoresCache || [];
-        thead.innerHTML = '<tr><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Elemen Penilaian</th><th class="px-4 py-3 text-right">Sesuai</th><th class="px-4 py-3 text-right">Tidak Sesuai</th><th class="px-4 py-3 text-right">Capaian (%)</th><th class="px-4 py-3 text-right">Baseline 2025 (%)</th></tr>';
-        tbody.innerHTML = list.map(e => `
-          <tr class="hover:bg-[#f5fafb]">
-            <td class="px-4 py-2.5 font-bold text-[#004d55]">${e.kode}</td>
-            <td class="px-4 py-2.5">${e.label}</td>
-            <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">${e.sesuai}</td>
-            <td class="px-4 py-2.5 text-right font-semibold text-red-600">${e.tidakSesuai}</td>
-            <td class="px-4 py-2.5 text-right font-bold text-[#00727d]">${e.pct !== null ? e.pct.toFixed(2) + '%' : '-'}</td>
-            <td class="px-4 py-2.5 text-right font-semibold text-[#f7941d]">${e.baseline2025.toFixed(2)}%</td>
-          </tr>
-        `).join('');
-        footer.textContent = `Menampilkan ${list.length} elemen penilaian`;
+    function renderUnits(units) {
+      document.getElementById("badgeUnit").textContent = `${units.length} Unit`;
+      const grid = document.getElementById("unitGrid");
+      if (!units.length) {
+        grid.innerHTML = `<div class="empty-state">Tidak ada data unit.</div>`;
         return;
       }
+      grid.innerHTML = units.map(u => `<div class="unit-pill">${escapeHtml(u)}</div>`).join("");
+    }
 
-      const rows = state.filteredData;
-      if (rows.length === 0) {
-        thead.innerHTML = '';
-        tbody.innerHTML = '<tr><td class="px-5 py-8 text-center text-slate-400">Belum ada data supervisi. Klik tombol "＋ Input Supervisi" untuk mengisi laporan.</td></tr>';
-        footer.textContent = 'Menampilkan 0 baris';
+    function renderElemen(items) {
+      document.getElementById("badgeElemen").textContent = `${items.length} Elemen`;
+      const tbody = document.querySelector("#tblElemen tbody");
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="2" class="empty-state">Belum ada master elemen.</td></tr>`;
         return;
       }
-
-      const cols = ['Tahun laporan', 'Triwulan', 'Tanggal audit', 'Nama auditor / petugas pengisi', 'Nama unit / ruangan', 'Catatan temuan / bukti hasil observasi', 'Rencana tindak lanjut unit', 'Penanggung jawab tindak lanjut (PIC)', 'Target penyelesaian tindak lanjut'];
-      thead.innerHTML = `<tr>${cols.map(c => `<th class="px-4 py-3 whitespace-nowrap">${c}</th>`).join('')}</tr>`;
-
-      const filtered = q
-        ? rows.filter(r => Object.values(r).some(v => String(v ?? '').toLowerCase().includes(q)))
-        : rows;
-
-      tbody.innerHTML = filtered.slice(0, 150).map(r => `
-        <tr class="hover:bg-[#f5fafb]">
-          ${cols.map(c => `<td class="px-4 py-2.5 whitespace-nowrap text-slate-700">${r[c] ?? ''}</td>`).join('')}
+      tbody.innerHTML = items.map(item => `
+        <tr>
+          <td><strong>${escapeHtml(item["Kode"] || "-")}</strong></td>
+          <td>
+            <div style="font-weight:600;color:var(--teal-dark)">${escapeHtml(item["Elemen Penilaian"] || "-")}</div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${escapeHtml(item["Ruang Lingkup menurut laporan 2025"] || "")}</div>
+          </td>
         </tr>
-      `).join('');
-      footer.textContent = `Menampilkan ${Math.min(filtered.length, 150)} dari ${filtered.length} baris`;
+      `).join("");
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      initStaticUI();
-      loadDashboardData();
-    });
+    function renderReferensi(items) {
+      const tbody = document.querySelector("#tblReferensi tbody");
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="2" class="empty-state">Belum ada data referensi 2025.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items.map(item => {
+        const val = parseFloat(item["Kepatuhan 2025 (%)"]) || 0;
+        const barClass = val >= 75 ? "high" : (val < 35 ? "low" : "");
+        return `
+          <tr>
+            <td>${escapeHtml(item["Elemen"] || "-")}</td>
+            <td>
+              <strong>${val.toFixed(2)}%</strong>
+              <div class="bar-bg"><div class="bar-fill ${barClass}" style="width:${Math.min(100, Math.max(0, val))}%"></div></div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderResponses() {
+      const unitFilter = document.getElementById("filterUnit").value.toLowerCase();
+      const query = document.getElementById("searchBox").value.trim().toLowerCase();
+
+      const filtered = allResponses.filter(row => {
+        const rowText = JSON.stringify(row).toLowerCase();
+        const matchUnit = !unitFilter || rowText.includes(unitFilter);
+        const matchQuery = !query || rowText.includes(query);
+        return matchUnit && matchQuery;
+      });
+
+      document.getElementById("badgeData").textContent = `${filtered.length} Respons`;
+      const wrap = document.getElementById("responsesWrap");
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty-state">
+          Belum ada data respons yang masuk di tab <strong>Jawaban Formulir 1</strong>${unitFilter || query ? " untuk filter yang dipilih" : ""}.
+        </div>`;
+        return;
+      }
+
+      const headers = Object.keys(filtered[0]);
+      const thead = `<thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
+      const tbody = `<tbody>${filtered.map(row =>
+        `<tr>${headers.map(h => `<td>${escapeHtml(row[h])}</td>`).join("")}</tr>`
+      ).join("")}</tbody>`;
+      wrap.innerHTML = `<table>${thead}${tbody}</table>`;
+    }
+
+    loadData();
   </script>
 </body>
 </html>
