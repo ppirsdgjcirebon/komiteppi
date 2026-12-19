@@ -4,19 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Audit Kewaspadaan Isolasi - SIJATI RSD Gunung Jati</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --teal-dark: #0f4c5c;
       --teal-main: #0f766e;
       --teal-light: #e6f4f1;
-      --orange-accent: #ea580c;
+      --orange: #ea580c;
       --orange-soft: #fff7ed;
-      --bg: #f4f7f7;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
       --border: #cbd5e1;
       --success: #15803d;
+      --warning: #d97706;
       --danger: #b91c1c;
     }
 
@@ -28,11 +30,12 @@
       line-height: 1.5;
     }
 
+    /* Header */
     .topbar {
       background: linear-gradient(135deg, var(--teal-dark), var(--teal-main));
       color: #fff;
-      padding: 20px 24px;
-      border-bottom: 4px solid var(--orange-accent);
+      padding: 18px 24px;
+      border-bottom: 4px solid var(--orange);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -40,8 +43,8 @@
       gap: 12px;
     }
     .topbar h1 { font-size: 1.35rem; font-weight: 700; }
-    .topbar p { font-size: 0.9rem; opacity: 0.9; }
-    .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .topbar p { font-size: 0.88rem; opacity: 0.9; }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .btn {
       display: inline-flex;
@@ -49,67 +52,117 @@
       gap: 6px;
       padding: 8px 14px;
       border-radius: 8px;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 600;
       text-decoration: none;
       border: none;
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: all 0.15s ease;
     }
-    .btn:hover { opacity: 0.9; }
-    .btn-orange { background: var(--orange-accent); color: #fff; }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-teal { background: var(--teal-main); color: #fff; }
     .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-outline { background: #fff; color: var(--teal-dark); border: 1px solid var(--border); }
 
     .container {
-      max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 16px 40px;
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px 48px;
     }
 
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: var(--card);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--teal-light); color: var(--teal-dark); }
+    .tab-btn.active { background: var(--teal-dark); color: #fff; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Status Bar */
     .status-bar {
       background: var(--card);
       border: 1px solid var(--border);
       border-left: 4px solid var(--teal-main);
       border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 20px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.875rem;
+      font-size: 0.84rem;
     }
     .status-bar.error { border-left-color: var(--danger); background: #fef2f2; color: var(--danger); }
-    .status-bar.loading { border-left-color: var(--orange-accent); background: var(--orange-soft); }
+    .status-bar.loading { border-left-color: var(--orange); background: var(--orange-soft); }
 
+    /* Filters */
     .filters {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 14px 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      align-items: center;
+      align-items: flex-end;
     }
-    .filters label { font-size: 0.85rem; font-weight: 600; color: var(--teal-dark); }
-    .filters select, .filters input {
-      padding: 7px 10px;
+    .filter-group { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+    .filter-group label { font-size: 0.78rem; font-weight: 700; color: var(--teal-dark); text-transform: uppercase; letter-spacing: 0.3px; }
+    .filter-group select, .filter-group input {
+      padding: 8px 10px;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.875rem;
+      border-radius: 7px;
+      font-size: 0.86rem;
       background: #fff;
+      color: var(--text);
     }
 
-    .grid-2 {
+    /* KPI Cards */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
       margin-bottom: 20px;
     }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      border-top: 4px solid var(--teal-main);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-card.orange { border-top-color: var(--orange); }
+    .kpi-card.success { border-top-color: var(--success); }
+    .kpi-card.dark { border-top-color: var(--teal-dark); }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; color: var(--teal-dark); margin: 4px 0; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
 
+    /* Cards & Charts */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -123,72 +176,116 @@
       color: var(--teal-dark);
       padding: 12px 18px;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
+    .card-body { padding: 18px; }
+    .chart-box { position: relative; height: 360px; width: 100%; }
+    .chart-box-sm { position: relative; height: 280px; width: 100%; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+    }
+
     .badge {
       background: var(--teal-main);
       color: #fff;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .badge-orange { background: var(--orange-accent); }
-
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-    }
-    th, td {
-      padding: 10px 14px;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
-      vertical-align: top;
-    }
-    th {
-      background: #f8fafc;
-      color: var(--teal-dark);
+      font-size: 0.75rem;
       font-weight: 700;
-      white-space: nowrap;
     }
+    .badge-orange { background: var(--orange); }
+
+    /* Per-item Mini Cards */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .item-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-code {
+      background: var(--teal-dark);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .item-title { font-size: 0.88rem; font-weight: 700; color: var(--teal-dark); line-height: 1.3; }
+    .item-stat { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; }
+    .bar-bg { width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--teal-main); transition: width 0.3s; }
+    .bar-fill.low { background: var(--orange); }
+    .bar-fill.mid { background: var(--warning); }
+    .bar-fill.high { background: var(--success); }
+
+    /* Form Input */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .form-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .form-item-info { flex: 1; min-width: 240px; }
+    .form-item-title { font-weight: 700; font-size: 0.9rem; color: var(--teal-dark); }
+    .form-item-desc { font-size: 0.78rem; color: var(--muted); }
+    .radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .radio-pill input { cursor: pointer; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #f8fafc; color: var(--teal-dark); font-weight: 700; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #f8fafc; }
 
-    .bar-bg {
-      width: 100%;
-      min-width: 100px;
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--teal-main);
-    }
-    .bar-fill.low { background: var(--orange-accent); }
-    .bar-fill.high { background: var(--success); }
-
-    .empty-state {
-      text-align: center;
-      padding: 30px 16px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
     .unit-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 8px;
-      padding: 16px;
     }
     .unit-pill {
       background: #f8fafc;
@@ -200,12 +297,17 @@
       color: var(--teal-dark);
     }
 
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-top: 24px;
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 0.9rem; }
+    .notice-box {
+      background: var(--orange-soft);
+      border: 1px solid #fdba74;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: #9a3412;
+      margin-bottom: 16px;
     }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 24px; }
   </style>
 </head>
 <body>
@@ -223,83 +325,221 @@
   </header>
 
   <main class="container">
+    <!-- Status Koneksi -->
     <div id="statusBar" class="status-bar loading">
       <span id="statusText">Menghubungkan ke server data Apps Script...</span>
       <span id="updatedAt"></span>
     </div>
 
-    <div class="filters">
-      <label for="filterUnit">Filter Ruangan:</label>
-      <select id="filterUnit" onchange="renderResponses()">
-        <option value="">Semua Ruangan (34 Unit)</option>
-      </select>
-      <label for="searchBox">Cari:</label>
-      <input type="text" id="searchBox" placeholder="Cari teks di respons..." oninput="renderResponses()" />
-    </div>
+    <!-- Navigasi Tab -->
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">&#128202; Dashboard &amp; Grafik</button>
+      <button class="tab-btn" onclick="switchTab('input', this)">&#128221; Input Supervisi</button>
+      <button class="tab-btn" onclick="switchTab('data', this)">&#128196; Data Respons</button>
+      <button class="tab-btn" onclick="switchTab('master', this)">&#127973; Master Elemen &amp; Unit</button>
+    </nav>
 
-    <div class="grid-2">
-      <!-- Referensi 2025 -->
-      <section class="card">
-        <div class="card-header">
-          <span>Baseline Kepatuhan 2025</span>
-          <span class="badge badge-orange">Referensi 2025</span>
+    <!-- TAB 1: DASHBOARD & GRAFIK -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="filters">
+        <div class="filter-group">
+          <label for="filterTahun">Tahun</label>
+          <select id="filterTahun" onchange="updateDashboard()">
+            <option value="ALL">Semua Tahun</option>
+            <option value="2026" selected>2026</option>
+            <option value="2025">2025</option>
+          </select>
         </div>
-        <div class="table-wrap">
-          <table id="tblReferensi">
-            <thead>
-              <tr>
-                <th>Elemen</th>
-                <th>Capaian 2025</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td colspan="2" class="empty-state">Memuat data referensi 2025...</td></tr>
-            </tbody>
-          </table>
+        <div class="filter-group">
+          <label for="filterQuartal">Quartal / Triwulan</label>
+          <select id="filterQuartal" onchange="updateDashboard()">
+            <option value="ALL">Semua Quartal (Q1–Q4)</option>
+            <option value="Q1">Q1 (Jan – Mar)</option>
+            <option value="Q2">Q2 (Apr – Jun)</option>
+            <option value="Q3">Q3 (Jul – Sep)</option>
+            <option value="Q4">Q4 (Okt – Des)</option>
+          </select>
         </div>
-      </section>
+        <div class="filter-group" style="flex:1;min-width:200px;">
+          <label for="filterUnit">Ruangan / Unit</label>
+          <select id="filterUnit" onchange="updateDashboard()">
+            <option value="ALL">Semua Ruangan (34 Unit)</option>
+          </select>
+        </div>
+      </div>
 
-      <!-- Master Elemen -->
-      <section class="card">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card dark">
+          <div class="kpi-label">Total Form Masuk</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-sub" id="kpiFilterInfo">Sesuai filter aktif</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Rata-rata Kepatuhan</div>
+          <div class="kpi-value" id="kpiAvg">0.00%</div>
+          <div class="kpi-sub">Target Nasional / RS: 85%</div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-label">Baseline Laporan 2025</div>
+          <div class="kpi-value" id="kpiBase2025">31.48%</div>
+          <div class="kpi-sub">Rata-rata keseluruhan 2025</div>
+        </div>
+        <div class="kpi-card success">
+          <div class="kpi-label">Jumlah Elemen &amp; Unit</div>
+          <div class="kpi-value" id="kpiMaster">11 / 34</div>
+          <div class="kpi-sub">Elemen (E01–E11) &amp; Ruangan</div>
+        </div>
+      </div>
+
+      <!-- Grafik Utama Perbandingan Masing-Masing Item -->
+      <div class="card">
         <div class="card-header">
-          <span>Master Elemen Penilaian</span>
-          <span id="badgeElemen" class="badge">0 Elemen</span>
+          <span>Grafik Capaian Masing-Masing Item (E01–E11) vs Baseline 2025</span>
+          <span class="badge badge-orange">Target: 85%</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-box">
+            <canvas id="chartElemen"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Grafik per Quartal -->
+        <div class="card">
+          <div class="card-header">
+            <span>Grafik Kepatuhan per Quartal (Q1–Q4)</span>
+            <span class="badge">Tren</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-box-sm">
+              <canvas id="chartQuartal"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Baseline 2025 -->
+        <div class="card">
+          <div class="card-header">
+            <span>Distribusi Kepatuhan per Elemen (Baseline 2025)</span>
+            <span class="badge badge-orange">Referensi 2025</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-box-sm">
+              <canvas id="chartBaseline"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu Detail Masing-Masing Item (E01–E11) -->
+      <div class="card">
+        <div class="card-header">
+          <span>Rincian Hasil Masing-Masing Item Penilaian (E01–E11)</span>
+          <span class="badge" id="badgeItemCount">11 Item</span>
+        </div>
+        <div class="card-body">
+          <div id="itemCardsGrid" class="item-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INPUT SUPERVISI -->
+    <section id="tab-input" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span>Form Input Supervisi Kewaspadaan Isolasi</span>
+          <span class="badge badge-orange">Simulasi / Input Cepat</span>
+        </div>
+        <div class="card-body">
+          <div class="notice-box">
+            <strong>Info Penting:</strong> Anda tetap dapat memakai <strong>Google Form</strong> resmi Anda seperti biasa — untuk membuka link isi GForm dari Spreadsheet, klik <em>Buka Spreadsheet → Alat (Tools) → Kelola formulir → Buka formulir live</em>. Form di bawah ini juga bisa digunakan untuk mencatat input lokal langsung di dashboard &amp; melihat skor otomatisnya.
+          </div>
+
+          <form id="auditForm" onsubmit="submitLocalAudit(event)">
+            <div class="form-grid">
+              <div class="filter-group">
+                <label for="inTanggal">Tanggal Supervisi</label>
+                <input type="date" id="inTanggal" required />
+              </div>
+              <div class="filter-group">
+                <label for="inQuartal">Quartal (Otomatis)</label>
+                <select id="inQuartal">
+                  <option value="Q1">Q1 (Jan – Mar)</option>
+                  <option value="Q2">Q2 (Apr – Jun)</option>
+                  <option value="Q3">Q3 (Jul – Sep)</option>
+                  <option value="Q4">Q4 (Okt – Des)</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="inUnit">Unit / Ruangan</label>
+                <select id="inUnit" required></select>
+              </div>
+              <div class="filter-group">
+                <label for="inAuditor">Nama Auditor / IPCN</label>
+                <input type="text" id="inAuditor" placeholder="Contoh: Yusfi Indra Gunawan" required />
+              </div>
+            </div>
+
+            <div id="formItemsContainer"></div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center;">
+              <button type="submit" class="btn btn-teal">&#128190; Simpan ke Dashboard Lokal</button>
+              <button type="reset" class="btn btn-outline">Reset Form</button>
+              <span id="formScorePreview" style="font-weight:700;color:var(--teal-dark);font-size:0.9rem;"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DATA RESPONS -->
+    <section id="tab-data" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span>Data Respons Supervisi (Google Form + Input Lokal)</span>
+          <span class="badge" id="badgeData">0 Respons</span>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <input type="text" id="searchBox" placeholder="Cari ruangan, auditor, atau teks..." oninput="renderResponses()" style="padding:8px 12px;border:1px solid var(--border);border-radius:7px;min-width:260px;" />
+            <button class="btn btn-outline" onclick="clearLocalData()">Hapus Input Lokal</button>
+          </div>
+          <div class="table-wrap" id="responsesWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MASTER ELEMEN & UNIT -->
+    <section id="tab-master" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <span>Master Elemen Penilaian (E01–E11)</span>
+          <span class="badge" id="badgeElemen">11 Elemen</span>
         </div>
         <div class="table-wrap">
           <table id="tblElemen">
             <thead>
               <tr>
                 <th>Kode</th>
-                <th>Elemen Penilaian & Ruang Lingkup</th>
+                <th>Elemen Penilaian</th>
+                <th>Ruang Lingkup (Laporan 2025)</th>
               </tr>
             </thead>
-            <tbody>
-              <tr><td colspan="2" class="empty-state">Memuat master elemen...</td></tr>
-            </tbody>
+            <tbody></tbody>
           </table>
         </div>
-      </section>
-    </div>
+      </div>
 
-    <!-- Data Respons Form -->
-    <section class="card">
-      <div class="card-header">
-        <span>Data Respons Supervisi (Google Form)</span>
-        <span id="badgeData" class="badge">0 Respons</span>
-      </div>
-      <div class="table-wrap" id="responsesWrap">
-        <div class="empty-state">Memuat data respons...</div>
-      </div>
-    </section>
-
-    <!-- Master Unit -->
-    <section class="card">
-      <div class="card-header">
-        <span>Daftar Unit / Ruangan Terdaftar</span>
-        <span id="badgeUnit" class="badge">0 Unit</span>
-      </div>
-      <div id="unitGrid" class="unit-grid">
-        <div class="empty-state">Memuat daftar ruangan...</div>
+      <div class="card">
+        <div class="card-header">
+          <span>Daftar Unit / Ruangan Terdaftar (34 Unit)</span>
+          <span class="badge" id="badgeUnit">34 Unit</span>
+        </div>
+        <div class="card-body">
+          <div id="unitGrid" class="unit-grid"></div>
+        </div>
       </div>
     </section>
 
@@ -310,16 +550,68 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxBh5QgCydQ1b3I_SKheCp2fX-aSUmF2u9JmPq46HIJ2mJU1SQmjCl78dwM5D0YbFdcpA/exec";
+    const TARGET_PCT = 85;
+    const LOCAL_STORAGE_KEY = "sijati_isolasi_local_entries_v1";
 
-    let allResponses = [];
-    let allUnits = [];
+    // Data Fallback Default (sesuai data Spreadsheet RSD Gunung Jati)
+    const DEFAULT_UNITS = [
+      "ARYA KEMUNING","ANSA","CAKRABUANA LT1","CAKRABUANA LT2","CATHLAB","ENDANG GEULIS",
+      "HCU","HCU NEO","HD","ICCU","ICU 1","ICU 2","ICU 3","IGD","IGD PONEK LT. 3",
+      "KIAN SANTANG","NGS 1","NGS 2","NGS 3","NGS 4","NGS 5","NICU","SYEH NURJATI",
+      "PANGERAN SUCIMANA","PANGERAN SURYA NEGARA","RAWAT BAYI","PICU","PS 1","PS 2",
+      "PS 3","PS 4","STROKE UNIT","SYARIFAH MUDAIM","VK / BERSALIN"
+    ];
+
+    const DEFAULT_ELEMEN = [
+      { Kode: "E01", "Elemen Penilaian": "Fasilitas Kebersihan Tangan", "Ruang Lingkup menurut laporan 2025": "Ketersediaan air mengalir, sabun cair, handrub berbasis alkohol, tisu sekali pakai, dan poster panduan." },
+      { Kode: "E02", "Elemen Penilaian": "Ketersediaan Alat Pelindung Diri (APD)", "Ruang Lingkup menurut laporan 2025": "Kelengkapan masker, sarung tangan, gaun/skort, kacamata pelindung (goggles), dan penutup kepala." },
+      { Kode: "E03", "Elemen Penilaian": "Penyuntikan yang Aman", "Ruang Lingkup menurut laporan 2025": "Penerapan teknik aseptik, penggunaan spuit sekali pakai, dan ketersediaan safety box." },
+      { Kode: "E04", "Elemen Penilaian": "Kesehatan Karyawan", "Ruang Lingkup menurut laporan 2025": "Skrining kesehatan berkala, imunisasi, dan penanganan pajanan okupasional." },
+      { Kode: "E05", "Elemen Penilaian": "Pengendalian Lingkungan", "Ruang Lingkup menurut laporan 2025": "Kebersihan permukaan, sirkulasi udara, pencahayaan, dan pembersihan rutin ruang perawatan." },
+      { Kode: "E06", "Elemen Penilaian": "Manajemen Limbah", "Ruang Lingkup menurut laporan 2025": "Pemisahan limbah medis/infeksius, non-infeksius, dan benda tajam sesuai kode warna kantong." },
+      { Kode: "E07", "Elemen Penilaian": "Manajemen Linen", "Ruang Lingkup menurut laporan 2025": "Pengelolaan linen kotor infeksius dan non-infeksius, transportasi, serta penyimpanan linen bersih." },
+      { Kode: "E08", "Elemen Penilaian": "Penempatan Pasien", "Ruang Lingkup menurut laporan 2025": "Kohorting pasien infeksius, kesiapan ruang isolasi tekanan negatif/alami, dan penandaan pintu isolasi." },
+      { Kode: "E09", "Elemen Penilaian": "Pengelolaan Alkes dan Instrumen", "Ruang Lingkup menurut laporan 2025": "Dekontaminasi, pembersihan, disinfeksi tingkat tinggi (DTT), dan sterilisasi alat medis." },
+      { Kode: "E10", "Elemen Penilaian": "Tindakan Lumbal Punctie", "Ruang Lingkup menurut laporan 2025": "Kepatuhan penggunaan masker bedah/N95 dan teknik steril saat prosedur Lumbal Punctie." },
+      { Kode: "E11", "Elemen Penilaian": "Edukasi Kebersihan Napas dan Etika Batuk", "Ruang Lingkup menurut laporan 2025": "Ketersediaan media edukasi (leaflet/banner) dan masker bagi pasien/pengunjung batuk." }
+    ];
+
+    const DEFAULT_REF_2025 = [
+      { Elemen: "Fasilitas Kebersihan Tangan", "Kepatuhan 2025 (%)": 42.18 },
+      { Elemen: "Ketersediaan APD", "Kepatuhan 2025 (%)": 40.39 },
+      { Elemen: "Penyuntikan yang Aman", "Kepatuhan 2025 (%)": 27.01 },
+      { Elemen: "Kesehatan Karyawan", "Kepatuhan 2025 (%)": 2.30 },
+      { Elemen: "Pengendalian Lingkungan", "Kepatuhan 2025 (%)": 34.05 },
+      { Elemen: "Manajemen Limbah", "Kepatuhan 2025 (%)": 38.22 },
+      { Elemen: "Manajemen Linen", "Kepatuhan 2025 (%)": 38.70 },
+      { Elemen: "Penempatan Pasien", "Kepatuhan 2025 (%)": 41.38 },
+      { Elemen: "Pengelolaan Alkes & Instrumen", "Kepatuhan 2025 (%)": 41.87 },
+      { Elemen: "Tindakan Lumbal Punctie", "Kepatuhan 2025 (%)": 3.45 },
+      { Elemen: "Edukasi Etika Batuk", "Kepatuhan 2025 (%)": 36.78 },
+      { Elemen: "Rata-rata keseluruhan laporan 2025", "Kepatuhan 2025 (%)": 31.48 }
+    ];
+
+    let masterUnit = [...DEFAULT_UNITS];
+    let masterElemen = [...DEFAULT_ELEMEN];
+    let ref2025 = [...DEFAULT_REF_2025];
+    let serverResponses = [];
+    let localResponses = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+
+    let chartElemenInstance = null;
+    let chartQuartalInstance = null;
+    let chartBaselineInstance = null;
 
     function escapeHtml(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
     }
 
     function setStatus(type, text, updatedAt = "") {
@@ -327,50 +619,329 @@
       bar.className = "status-bar " + type;
       document.getElementById("statusText").textContent = text;
       document.getElementById("updatedAt").textContent = updatedAt
-        ? "Terakhir diperbarui: " + new Date(updatedAt).toLocaleString("id-ID")
+        ? "Diperbarui: " + new Date(updatedAt).toLocaleString("id-ID")
         : "";
     }
 
-    async function loadData() {
-      setStatus("loading", "Memuat data dari Google Sheets...");
-      try {
-        const res = await fetch(`${WEB_APP_URL}?action=all&t=${Date.now()}`); if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
+    function getQuarterFromDate(dateStr) {
+      const d = new Date(dateStr);
+      if (isNaN(d)) return "Q4";
+      const m = d.getMonth() + 1;
+      if (m <= 3) return "Q1";
+      if (m <= 6) return "Q2";
+      if (m <= 9) return "Q3";
+      return "Q4";
+    }
 
-        if (json.status !== "ok") {
-          throw new Error(json.message || "Respons server tidak valid");
+    function initForm() {
+      const today = new Date().toISOString().split("T")[0];
+      const inTgl = document.getElementById("inTanggal");
+      inTgl.value = today;
+      document.getElementById("inQuartal").value = getQuarterFromDate(today);
+      inTgl.addEventListener("change", () => {
+        document.getElementById("inQuartal").value = getQuarterFromDate(inTgl.value);
+      });
+
+      const inUnit = document.getElementById("inUnit");
+      inUnit.innerHTML = masterUnit.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
+
+      const container = document.getElementById("formItemsContainer");
+      container.innerHTML = masterElemen.map(el => `
+        <div class="form-item">
+          <div class="form-item-info">
+            <div class="form-item-title">${escapeHtml(el.Kode)} — ${escapeHtml(el["Elemen Penilaian"])}</div>
+            <div class="form-item-desc">${escapeHtml(el["Ruang Lingkup menurut laporan 2025"] || "")}</div>
+          </div>
+          <div class="radio-group">
+            <label class="radio-pill"><input type="radio" name="${el.Kode}" value="YA" checked onchange="previewScore()"> Ya</label>
+            <label class="radio-pill"><input type="radio" name="${el.Kode}" value="TIDAK" onchange="previewScore()"> Tidak</label>
+            <label class="radio-pill"><input type="radio" name="${el.Kode}" value="NA" onchange="previewScore()"> N/A</label>
+          </div>
+        </div>
+      `).join("");
+      previewScore();
+    }
+
+    function previewScore() {
+      let ya = 0, total = 0;
+      masterElemen.forEach(el => {
+        const checked = document.querySelector(`input[name="${el.Kode}"]:checked`);
+        if (checked && checked.value !== "NA") {
+          total++;
+          if (checked.value === "YA") ya++;
         }
+      });
+      const pct = total ? ((ya / total) * 100).toFixed(1) : 0;
+      document.getElementById("formScorePreview").textContent = `Skor Sementara: ${ya}/${total} (${pct}%)`;
+    }
 
-        allResponses = Array.isArray(json.data) ? json.data : [];
-        allUnits = Array.isArray(json.masterUnit) ? json.masterUnit : [];
+    function submitLocalAudit(e) {
+      e.preventDefault();
+      const tgl = document.getElementById("inTanggal").value;
+      const entry = {
+        _source: "LOKAL",
+        Timestamp: tgl,
+        Tahun: String(new Date(tgl).getFullYear()),
+        Quartal: document.getElementById("inQuartal").value,
+        Ruangan: document.getElementById("inUnit").value,
+        Auditor: document.getElementById("inAuditor").value
+      };
+      masterElemen.forEach(el => {
+        const checked = document.querySelector(`input[name="${el.Kode}"]:checked`);
+        entry[el.Kode] = checked ? checked.value : "NA";
+      });
+      localResponses.unshift(entry);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localResponses));
+      updateDashboard();
+      renderResponses();
+      alert("Audit berhasil disimpan ke dashboard lokal! (Data langsung masuk ke grafik & tabel.)");
+      document.querySelectorAll(".tab-btn")[0].click();
+    }
 
-        renderUnitFilter(allUnits);
-        renderUnits(allUnits);
-        renderElemen(Array.isArray(json.masterElemen) ? json.masterElemen : []);
-        renderReferensi(Array.isArray(json.referensi2025) ? json.referensi2025 : []);
-        renderResponses();
+    function clearLocalData() {
+      if (!confirm("Hapus semua input lokal yang tersimpan di browser ini?")) return;
+      localResponses = [];
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+      updateDashboard();
+      renderResponses();
+    }
 
-        setStatus(
-          "",
-          `Terhubung ke Google Sheets (${allUnits.length} unit,${allResponses.length} respons masuk).`,
-          json.updatedAt
-        );
+    function getAllCombinedResponses() {
+      return [...localResponses, ...serverResponses].map(row => {
+        const ts = row.Timestamp || row["Timestamp"] || row.Tanggal || "";
+        const d = ts ? new Date(ts) : null;
+        const tahun = row.Tahun || (d && !isNaN(d) ? String(d.getFullYear()) : "2026");
+        const quartal = row.Quartal || (d && !isNaN(d) ? getQuarterFromDate(ts) : "Q4");
+        return { ...row, _tahun: String(tahun), _quartal: String(quartal) };
+      });
+    }
+
+    function getFilteredResponses() {
+      const fTahun = document.getElementById("filterTahun").value;
+      const fQ = document.getElementById("filterQuartal").value;
+      const fUnit = document.getElementById("filterUnit").value;
+
+      return getAllCombinedResponses().filter(row => {
+        const okTahun = fTahun === "ALL" || row._tahun === fTahun;
+        const okQ = fQ === "ALL" || row._quartal === fQ;
+        const okUnit = fUnit === "ALL" || JSON.stringify(row).toUpperCase().includes(fUnit.toUpperCase());
+        return okTahun && okQ && okUnit;
+      });
+    }
+
+    function calcElementStats(rows) {
+      return masterElemen.map((el, idx) => {
+        const refVal = ref2025[idx] ? parseFloat(ref2025[idx]["Kepatuhan 2025 (%)"]) || 0 : 0;
+        let ya = 0, total = 0;
+        rows.forEach(r => {
+          const val = String(r[el.Kode] || r[el["Elemen Penilaian"]] || "").trim().toUpperCase();
+          if (val === "YA" || val === "YES" || val === "1" || val === "PATUH") { ya++; total++; }
+          else if (val === "TIDAK" || val === "NO" || val === "0" || val === "TIDAK PATUH") { total++; }
+        });
+        const pct = total > 0 ? (ya / total) * 100 : null;
+        return { code: el.Kode, title: el["Elemen Penilaian"], desc: el["Ruang Lingkup menurut laporan 2025"] || "", ya, total, pct, ref2025: refVal };
+      });
+    }
+
+    function updateDashboard() {
+      const rows = getFilteredResponses();
+      const stats = calcElementStats(rows);
+
+      document.getElementById("kpiTotal").textContent = rows.length;
+      document.getElementById("kpiMaster").textContent = `${masterElemen.length} / ${masterUnit.length}`;
+
+      const fQ = document.getElementById("filterQuartal").value;
+      const fU = document.getElementById("filterUnit").value;
+      document.getElementById("kpiFilterInfo").textContent =
+        `${fQ === "ALL" ? "Semua Quartal" : fQ} • ${fU === "ALL" ? "Semua Unit" : fU}`;
+
+      const validStats = stats.filter(s => s.pct !== null);
+      const avg = validStats.length
+        ? validStats.reduce((a, b) => a + b.pct, 0) / validStats.length
+        : 0;
+      document.getElementById("kpiAvg").textContent = validStats.length ? `${avg.toFixed(2)}%` : "—";
+
+      const baseRow = ref2025.find(r => String(r.Elemen).toLowerCase().includes("rata-rata"));
+      document.getElementById("kpiBase2025").textContent = baseRow
+        ? `${parseFloat(baseRow["Kepatuhan 2025 (%)"]).toFixed(2)}%`
+        : "31.48%";
+
+      renderItemCards(stats);
+      renderCharts(stats);
+      renderResponses();
+    }
+
+    function renderItemCards(stats) {
+      document.getElementById("badgeItemCount").textContent = `${stats.length} Item`;
+      const grid = document.getElementById("itemCardsGrid");
+      grid.innerHTML = stats.map(s => {
+        const displayPct = s.pct !== null ? s.pct : s.ref2025;
+        const barClass = displayPct >= 85 ? "high" : (displayPct >= 50 ? "mid" : "low");
+        return `
+          <div class="item-card">
+            <div class="item-head">
+              <span class="item-title">${escapeHtml(s.title)}</span>
+              <span class="item-code">${escapeHtml(s.code)}</span>
+            </div>
+            <div class="item-stat">
+              <span>${s.pct !== null ? `Aktual: ${s.pct.toFixed(1)}% (${s.ya}/${s.total})` : `Belum ada input (2025: ${s.ref2025.toFixed(2)}%)`}</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill ${barClass}" style="width:${Math.min(100, Math.max(0, displayPct))}%"></div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);">Baseline 2025: <strong>${s.ref2025.toFixed(2)}%</strong> &bull; Target: <strong>85%</strong></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCharts(stats) {
+      const labels = stats.map(s => s.code);
+      const dataAktual = stats.map(s => s.pct !== null ? Number(s.pct.toFixed(2)) : 0);
+      const data2025 = stats.map(s => Number(s.ref2025.toFixed(2)));
+      const dataTarget = stats.map(() => TARGET_PCT);
+
+      if (chartElemenInstance) chartElemenInstance.destroy();
+      chartElemenInstance = new Chart(document.getElementById("chartElemen"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Capaian Aktual (%)", data: dataAktual, backgroundColor: "#0f766e", borderRadius: 6 },
+            { label: "Baseline 2025 (%)", data: data2025, backgroundColor: "#ea580c", borderRadius: 6 },
+            { label: "Target 85%", data: dataTarget, type: "line", borderColor: "#15803d", borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } }
+        }
+      });
+
+      // Grafik per Quartal
+      const allRows = getAllCombinedResponses();
+      const quarters = ["Q1", "Q2", "Q3", "Q4"];
+      const qScores = quarters.map(q => {
+        const qRows = allRows.filter(r => r._quartal === q);
+        if (!qRows.length) return 0;
+        const st = calcElementStats(qRows).filter(x => x.pct !== null);
+        return st.length ? Number((st.reduce((a, b) => a + b.pct, 0) / st.length).toFixed(2)) : 0;
+      });
+
+      if (chartQuartalInstance) chartQuartalInstance.destroy();
+      chartQuartalInstance = new Chart(document.getElementById("chartQuartal"), {
+        type: "bar",
+        data: {
+          labels: quarters,
+          datasets: [{
+            label: "Rata-rata Kepatuhan (%)",
+            data: qScores,
+            backgroundColor: ["#0f4c5c", "#0f766e", "#14b8a6", "#ea580c"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } }
+        }
+      });
+
+      // Grafik Baseline 2025
+      if (chartBaselineInstance) chartBaselineInstance.destroy();
+      chartBaselineInstance = new Chart(document.getElementById("chartBaseline"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Kepatuhan 2025 (%)",
+            data: data2025,
+            backgroundColor: "#f97316",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } }
+        }
+      });
+    }
+
+    function renderMasterTables() {
+      const sel = document.getElementById("filterUnit");
+      const cur = sel.value;
+      sel.innerHTML = `<option value="ALL">Semua Ruangan (${masterUnit.length} Unit)</option>` +
+        masterUnit.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+
+      document.getElementById("badgeElemen").textContent = `${masterElemen.length} Elemen`;
+      document.querySelector("#tblElemen tbody").innerHTML = masterElemen.map(el => `
+        <tr>
+          <td><strong>${escapeHtml(el.Kode)}</strong></td>
+          <td><strong>${escapeHtml(el["Elemen Penilaian"])}</strong></td>
+          <td>${escapeHtml(el["Ruang Lingkup menurut laporan 2025"] || "")}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("badgeUnit").textContent = `${masterUnit.length} Unit`;
+      document.getElementById("unitGrid").innerHTML = masterUnit.map(u => `<div class="unit-pill">${escapeHtml(u)}</div>`).join("");
+    }
+
+    function renderResponses() {
+      const rows = getFilteredResponses();
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const filtered = q ? rows.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : rows;
+
+      document.getElementById("badgeData").textContent = `${filtered.length} Respons`;
+      const wrap = document.getElementById("responsesWrap");
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty-state">Belum ada data respons untuk filter ini. Gunakan tab <strong>Input Supervisi</strong> atau isi melalui <strong>Google Form</strong>.</div>`;
+        return;
+      }
+
+      const headers = Object.keys(filtered[0]).filter(h => !h.startsWith("_"));
+      wrap.innerHTML = `<table>
+        <thead><tr><th>Sumber</th>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+        <tbody>${filtered.map(r => `<tr>
+          <td><span class="badge ${r._source === 'LOKAL' ? 'badge-orange' : ''}">${r._source === 'LOKAL' ? 'Lokal' : 'GForm'}</span></td>
+          ${headers.map(h => `<td>${escapeHtml(r[h])}</td>`).join("")}
+        </tr>`).join("")}</tbody>
+      </table>`;
+    }
+
+    async function loadData() {
+      setStatus("loading", "Menyinkronkan data dari Google Sheets...");
+      try {
+        const res = await fetch(`${WEB_APP_URL}?action=all&t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.status !== "ok") throw new Error(json.message || "Respons tidak valid");
+
+        if (Array.isArray(json.masterUnit) && json.masterUnit.length) masterUnit = json.masterUnit;
+        if (Array.isArray(json.masterElemen) && json.masterElemen.length) masterElemen = json.masterElemen;
+        if (Array.isArray(json.referensi2025) && json.referensi2025.length) ref2025 = json.referensi2025;
+        serverResponses = Array.isArray(json.data) ? json.data : [];
+
+        renderMasterTables();
+        initForm();
+        updateDashboard();
+        setStatus("", `Terhubung ke Google Sheets (${masterUnit.length} unit, ${serverResponses.length} respons GForm, ${localResponses.length} lokal).`, json.updatedAt);
       } catch (err) {
-        setStatus("error", "Gagal memuat data: " + err.message);
+        renderMasterTables();
+        initForm();
+        updateDashboard();
+        setStatus("error", "Koneksi server gagal (" + err.message + ") — menampilkan data master & input lokal.");
       }
     }
 
-    function renderUnitFilter(units) {
-      const sel = document.getElementById("filterUnit");
-      const current = sel.value;
-      sel.innerHTML = `<option value="">Semua Ruangan (${units.length} Unit)</option>` +
-        units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join(""); sel.value = current; }  function renderUnits(units) { document.getElementById("badgeUnit").textContent = `${units.length} Unit`;
-      const grid = document.getElementById("unitGrid");
-      if (!units.length) {
-        grid.innerHTML = `<div class="empty-state">Tidak ada data unit.</div>`;
-        return;
-      }
-      grid.innerHTML = units.map(u => `<div class="unit-pill">${escapeHtml(u)}</div>`).join(""); }  function renderElemen(items) { document.getElementById("badgeElemen").textContent = `${items.length} Elemen`;
-      const tbody = document.querySelector("#tblElemen tbody");
-      if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="2" class="empty-state">Belum ada
+    // Langsung render tampilan awal supaya tidak kosong saat memuat
+    renderMasterTables();
+    initForm();
+    updateDashboard();
+    loadData();
+  </script>
+</body>
+</html>
