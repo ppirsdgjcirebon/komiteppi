@@ -59,7 +59,6 @@
     .btn:hover { opacity: 0.9; }
     .btn-orange { background: var(--orange-accent); color: #fff; }
     .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
-    .btn-outline { background: #fff; color: var(--teal-dark); border: 1px solid var(--border); }
 
     .container {
       max-width: 1200px;
@@ -335,8 +334,7 @@
     async function loadData() {
       setStatus("loading", "Memuat data dari Google Sheets...");
       try {
-        const res = await fetch(`${WEB_APP_URL}?action=all&t=${Date.now()}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const res = await fetch(`${WEB_APP_URL}?action=all&t=${Date.now()}`); if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
 
         if (json.status !== "ok") {
@@ -354,7 +352,7 @@
 
         setStatus(
           "",
-          `Terhubung ke Google Sheets (${allUnits.length} unit, ${allResponses.length} respons masuk).`,
+          `Terhubung ke Google Sheets (${allUnits.length} unit,${allResponses.length} respons masuk).`,
           json.updatedAt
         );
       } catch (err) {
@@ -366,89 +364,13 @@
       const sel = document.getElementById("filterUnit");
       const current = sel.value;
       sel.innerHTML = `<option value="">Semua Ruangan (${units.length} Unit)</option>` +
-        units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
-      sel.value = current;
-    }
-
-    function renderUnits(units) {
-      document.getElementById("badgeUnit").textContent = `${units.length} Unit`;
+        units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join(""); sel.value = current; }  function renderUnits(units) { document.getElementById("badgeUnit").textContent = `${units.length} Unit`;
       const grid = document.getElementById("unitGrid");
       if (!units.length) {
         grid.innerHTML = `<div class="empty-state">Tidak ada data unit.</div>`;
         return;
       }
-      grid.innerHTML = units.map(u => `<div class="unit-pill">${escapeHtml(u)}</div>`).join("");
-    }
-
-    function renderElemen(items) {
-      document.getElementById("badgeElemen").textContent = `${items.length} Elemen`;
+      grid.innerHTML = units.map(u => `<div class="unit-pill">${escapeHtml(u)}</div>`).join(""); }  function renderElemen(items) { document.getElementById("badgeElemen").textContent = `${items.length} Elemen`;
       const tbody = document.querySelector("#tblElemen tbody");
       if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="2" class="empty-state">Belum ada master elemen.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = items.map(item => `
-        <tr>
-          <td><strong>${escapeHtml(item["Kode"] || "-")}</strong></td>
-          <td>
-            <div style="font-weight:600;color:var(--teal-dark)">${escapeHtml(item["Elemen Penilaian"] || "-")}</div>
-            <div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${escapeHtml(item["Ruang Lingkup menurut laporan 2025"] || "")}</div>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function renderReferensi(items) {
-      const tbody = document.querySelector("#tblReferensi tbody");
-      if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="2" class="empty-state">Belum ada data referensi 2025.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = items.map(item => {
-        const val = parseFloat(item["Kepatuhan 2025 (%)"]) || 0;
-        const barClass = val >= 75 ? "high" : (val < 35 ? "low" : "");
-        return `
-          <tr>
-            <td>${escapeHtml(item["Elemen"] || "-")}</td>
-            <td>
-              <strong>${val.toFixed(2)}%</strong>
-              <div class="bar-bg"><div class="bar-fill ${barClass}" style="width:${Math.min(100, Math.max(0, val))}%"></div></div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function renderResponses() {
-      const unitFilter = document.getElementById("filterUnit").value.toLowerCase();
-      const query = document.getElementById("searchBox").value.trim().toLowerCase();
-
-      const filtered = allResponses.filter(row => {
-        const rowText = JSON.stringify(row).toLowerCase();
-        const matchUnit = !unitFilter || rowText.includes(unitFilter);
-        const matchQuery = !query || rowText.includes(query);
-        return matchUnit && matchQuery;
-      });
-
-      document.getElementById("badgeData").textContent = `${filtered.length} Respons`;
-      const wrap = document.getElementById("responsesWrap");
-
-      if (!filtered.length) {
-        wrap.innerHTML = `<div class="empty-state">
-          Belum ada data respons yang masuk di tab <strong>Jawaban Formulir 1</strong>${unitFilter || query ? " untuk filter yang dipilih" : ""}.
-        </div>`;
-        return;
-      }
-
-      const headers = Object.keys(filtered[0]);
-      const thead = `<thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
-      const tbody = `<tbody>${filtered.map(row =>
-        `<tr>${headers.map(h => `<td>${escapeHtml(row[h])}</td>`).join("")}</tr>`
-      ).join("")}</tbody>`;
-      wrap.innerHTML = `<table>${thead}${tbody}</table>`;
-    }
-
-    loadData();
-  </script>
-</body>
-</html>
+        tbody.innerHTML = `<tr><td colspan="2" class="empty-state">Belum ada
