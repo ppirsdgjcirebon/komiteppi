@@ -476,7 +476,7 @@
             <div id="formItemsContainer"></div>
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center;">
-              <button type="submit" class="btn btn-teal">&#128190; Simpan ke Dashboard Lokal</button>
+              <button type="submit" class="btn btn-teal">&#128190; Simpan ke Google Sheets</button>
               <button type="reset" class="btn btn-outline">Reset Form</button>
               <span id="formScorePreview" style="font-weight:700;color:var(--teal-dark);font-size:0.9rem;"></span>
             </div>
@@ -540,7 +540,7 @@
   </main>
 
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyVHoAUpVGICFP5gn2bLn483joyK9TmAXgcZbBdd5z_uvcoNVFPnwkIevMc3andNFMlKw/exec";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0JdL2HoGjo34hW_X1mzvNicHWQx2Sw0mq7vdqp_MRerGz8tgeKTZsBT3wIIfdVuW9HQ/exec";
     const TARGET_PCT = 85;
     const LOCAL_STORAGE_KEY = "sijati_isolasi_local_entries_v2";
 
@@ -670,11 +670,15 @@
       document.getElementById("formScorePreview").textContent = `Skor Sementara: ${ya}/${total} (${pct}%)`;
     }
 
-    function submitLocalAudit(e) {
+    async function submitLocalAudit(e) {
       e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Menyimpan ke Google Sheets...";
+
       const tgl = document.getElementById("inTanggal").value;
-      const entry = {
-        _source: "LOKAL",
+      const payload = {
         Timestamp: tgl,
         Tahun: String(new Date(tgl).getFullYear()),
         Quartal: document.getElementById("inQuartal").value,
@@ -683,14 +687,26 @@
       };
       masterElemen.forEach((el, idx) => {
         const checked = document.querySelector(`input[name="elemen_${idx}"]:checked`);
-        entry[el["Elemen Penilaian"]] = checked ? checked.value : "NA";
+        payload[el["Elemen Penilaian"]] = checked ? checked.value : "NA";
       });
-      localResponses.unshift(entry);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localResponses));
-      updateDashboard();
-      renderResponses();
-      alert("Audit berhasil disimpan ke dashboard lokal! (Data langsung masuk ke grafik & tabel.)");
-      document.querySelectorAll(".tab-btn")[0].click();
+
+      try {
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        alert("Berhasil dikirim ke Google Sheets! Data sedang disinkronkan...");
+        await loadData();
+        document.querySelectorAll(".tab-btn")[0].click();
+      } catch (err) {
+        alert("Gagal mengirim ke Google Sheets: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
     }
 
     function clearLocalData() {
