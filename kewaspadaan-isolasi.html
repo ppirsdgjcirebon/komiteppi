@@ -58,6 +58,7 @@
       border: none;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
     .btn:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn-orange { background: var(--orange); color: #fff; }
@@ -185,12 +186,12 @@
       gap: 8px;
     }
     .card-body { padding: 18px; }
-    .chart-box { position: relative; height: 360px; width: 100%; }
-    .chart-box-sm { position: relative; height: 280px; width: 100%; }
+    .chart-box { position: relative; height: 420px; width: 100%; }
+    .chart-box-sm { position: relative; height: 320px; width: 100%; }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
       gap: 18px;
     }
 
@@ -207,7 +208,7 @@
     /* Per-item Mini Cards */
     .item-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 14px;
     }
     .item-card {
@@ -219,17 +220,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .item-code {
-      background: var(--teal-dark);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      flex-shrink: 0;
-    }
-    .item-title { font-size: 0.88rem; font-weight: 700; color: var(--teal-dark); line-height: 1.3; }
+    .item-title { font-size: 0.92rem; font-weight: 700; color: var(--teal-dark); line-height: 1.3; }
     .item-stat { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; }
     .bar-bg { width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: var(--teal-main); transition: width 0.3s; }
@@ -377,7 +368,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Rata-rata Kepatuhan</div>
-          <div class="kpi-value" id="kpiAvg">0.00%</div>
+          <div class="kpi-value" id="kpiAvg">—</div>
           <div class="kpi-sub">Target Nasional / RS: 85%</div>
         </div>
         <div class="kpi-card orange">
@@ -388,14 +379,14 @@
         <div class="kpi-card success">
           <div class="kpi-label">Jumlah Elemen &amp; Unit</div>
           <div class="kpi-value" id="kpiMaster">11 / 34</div>
-          <div class="kpi-sub">Elemen (E01–E11) &amp; Ruangan</div>
+          <div class="kpi-sub">Elemen Penilaian &amp; Ruangan</div>
         </div>
       </div>
 
       <!-- Grafik Utama Perbandingan Masing-Masing Item -->
       <div class="card">
         <div class="card-header">
-          <span>Grafik Capaian Masing-Masing Item (E01–E11) vs Baseline 2025</span>
+          <span>Grafik Capaian Masing-Masing Elemen Penilaian vs Baseline 2025</span>
           <span class="badge badge-orange">Target: 85%</span>
         </div>
         <div class="card-body">
@@ -433,11 +424,11 @@
         </div>
       </div>
 
-      <!-- Kartu Detail Masing-Masing Item (E01–E11) -->
+      <!-- Kartu Detail Masing-Masing Item -->
       <div class="card">
         <div class="card-header">
-          <span>Rincian Hasil Masing-Masing Item Penilaian (E01–E11)</span>
-          <span class="badge" id="badgeItemCount">11 Item</span>
+          <span>Rincian Hasil Masing-Masing Elemen Penilaian</span>
+          <span class="badge" id="badgeItemCount">11 Elemen</span>
         </div>
         <div class="card-body">
           <div id="itemCardsGrid" class="item-grid"></div>
@@ -450,11 +441,11 @@
       <div class="card">
         <div class="card-header">
           <span>Form Input Supervisi Kewaspadaan Isolasi</span>
-          <span class="badge badge-orange">Simulasi / Input Cepat</span>
+          <span class="badge badge-orange">Input Cepat</span>
         </div>
         <div class="card-body">
           <div class="notice-box">
-            <strong>Info Penting:</strong> Anda tetap dapat memakai <strong>Google Form</strong> resmi Anda seperti biasa — untuk membuka link isi GForm dari Spreadsheet, klik <em>Buka Spreadsheet → Alat (Tools) → Kelola formulir → Buka formulir live</em>. Form di bawah ini juga bisa digunakan untuk mencatat input lokal langsung di dashboard &amp; melihat skor otomatisnya.
+            <strong>Info Penting:</strong> Anda tetap dapat memakai <strong>Google Form</strong> resmi Anda seperti biasa — untuk membuka link isi GForm dari Spreadsheet, klik <em>Buka Spreadsheet → Alat (Tools) → Kelola formulir → Buka formulir live</em>. Form di bawah ini juga bisa digunakan untuk mencatat input langsung di dashboard &amp; melihat grafik otomatisnya.
           </div>
 
           <form id="auditForm" onsubmit="submitLocalAudit(event)">
@@ -515,14 +506,14 @@
     <section id="tab-master" class="tab-panel">
       <div class="card">
         <div class="card-header">
-          <span>Master Elemen Penilaian (E01–E11)</span>
+          <span>Master Elemen Penilaian</span>
           <span class="badge" id="badgeElemen">11 Elemen</span>
         </div>
         <div class="table-wrap">
           <table id="tblElemen">
             <thead>
               <tr>
-                <th>Kode</th>
+                <th>No</th>
                 <th>Elemen Penilaian</th>
                 <th>Ruang Lingkup (Laporan 2025)</th>
               </tr>
@@ -549,11 +540,11 @@
   </main>
 
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxBh5QgCydQ1b3I_SKheCp2fX-aSUmF2u9JmPq46HIJ2mJU1SQmjCl78dwM5D0YbFdcpA/exec";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyVHoAUpVGICFP5gn2bLn483joyK9TmAXgcZbBdd5z_uvcoNVFPnwkIevMc3andNFMlKw/exec";
     const TARGET_PCT = 85;
-    const LOCAL_STORAGE_KEY = "sijati_isolasi_local_entries_v1";
+    const LOCAL_STORAGE_KEY = "sijati_isolasi_local_entries_v2";
 
-    // Data Fallback Default (sesuai data Spreadsheet RSD Gunung Jati)
+    // Data Fallback Default (sesuai nama di data Spreadsheet RSD Gunung Jati)
     const DEFAULT_UNITS = [
       "ARYA KEMUNING","ANSA","CAKRABUANA LT1","CAKRABUANA LT2","CATHLAB","ENDANG GEULIS",
       "HCU","HCU NEO","HD","ICCU","ICU 1","ICU 2","ICU 3","IGD","IGD PONEK LT. 3",
@@ -563,17 +554,17 @@
     ];
 
     const DEFAULT_ELEMEN = [
-      { Kode: "E01", "Elemen Penilaian": "Fasilitas Kebersihan Tangan", "Ruang Lingkup menurut laporan 2025": "Ketersediaan air mengalir, sabun cair, handrub berbasis alkohol, tisu sekali pakai, dan poster panduan." },
-      { Kode: "E02", "Elemen Penilaian": "Ketersediaan Alat Pelindung Diri (APD)", "Ruang Lingkup menurut laporan 2025": "Kelengkapan masker, sarung tangan, gaun/skort, kacamata pelindung (goggles), dan penutup kepala." },
-      { Kode: "E03", "Elemen Penilaian": "Penyuntikan yang Aman", "Ruang Lingkup menurut laporan 2025": "Penerapan teknik aseptik, penggunaan spuit sekali pakai, dan ketersediaan safety box." },
-      { Kode: "E04", "Elemen Penilaian": "Kesehatan Karyawan", "Ruang Lingkup menurut laporan 2025": "Skrining kesehatan berkala, imunisasi, dan penanganan pajanan okupasional." },
-      { Kode: "E05", "Elemen Penilaian": "Pengendalian Lingkungan", "Ruang Lingkup menurut laporan 2025": "Kebersihan permukaan, sirkulasi udara, pencahayaan, dan pembersihan rutin ruang perawatan." },
-      { Kode: "E06", "Elemen Penilaian": "Manajemen Limbah", "Ruang Lingkup menurut laporan 2025": "Pemisahan limbah medis/infeksius, non-infeksius, dan benda tajam sesuai kode warna kantong." },
-      { Kode: "E07", "Elemen Penilaian": "Manajemen Linen", "Ruang Lingkup menurut laporan 2025": "Pengelolaan linen kotor infeksius dan non-infeksius, transportasi, serta penyimpanan linen bersih." },
-      { Kode: "E08", "Elemen Penilaian": "Penempatan Pasien", "Ruang Lingkup menurut laporan 2025": "Kohorting pasien infeksius, kesiapan ruang isolasi tekanan negatif/alami, dan penandaan pintu isolasi." },
-      { Kode: "E09", "Elemen Penilaian": "Pengelolaan Alkes dan Instrumen", "Ruang Lingkup menurut laporan 2025": "Dekontaminasi, pembersihan, disinfeksi tingkat tinggi (DTT), dan sterilisasi alat medis." },
-      { Kode: "E10", "Elemen Penilaian": "Tindakan Lumbal Punctie", "Ruang Lingkup menurut laporan 2025": "Kepatuhan penggunaan masker bedah/N95 dan teknik steril saat prosedur Lumbal Punctie." },
-      { Kode: "E11", "Elemen Penilaian": "Edukasi Kebersihan Napas dan Etika Batuk", "Ruang Lingkup menurut laporan 2025": "Ketersediaan media edukasi (leaflet/banner) dan masker bagi pasien/pengunjung batuk." }
+      { "Elemen Penilaian": "Fasilitas Kebersihan Tangan", "Ruang Lingkup menurut laporan 2025": "Ketersediaan air mengalir, sabun cair, handrub berbasis alkohol, tisu sekali pakai, dan poster panduan." },
+      { "Elemen Penilaian": "Ketersediaan Alat Pelindung Diri (APD)", "Ruang Lingkup menurut laporan 2025": "Kelengkapan masker, sarung tangan, gaun/skort, kacamata pelindung (goggles), dan penutup kepala." },
+      { "Elemen Penilaian": "Penyuntikan yang Aman", "Ruang Lingkup menurut laporan 2025": "Penerapan teknik aseptik, penggunaan spuit sekali pakai, dan ketersediaan safety box." },
+      { "Elemen Penilaian": "Kesehatan Karyawan", "Ruang Lingkup menurut laporan 2025": "Skrining kesehatan berkala, imunisasi, dan penanganan pajanan okupasional." },
+      { "Elemen Penilaian": "Pengendalian Lingkungan", "Ruang Lingkup menurut laporan 2025": "Kebersihan permukaan, sirkulasi udara, pencahayaan, dan pembersihan rutin ruang perawatan." },
+      { "Elemen Penilaian": "Manajemen Limbah", "Ruang Lingkup menurut laporan 2025": "Pemisahan limbah medis/infeksius, non-infeksius, dan benda tajam sesuai kode warna kantong." },
+      { "Elemen Penilaian": "Manajemen Linen", "Ruang Lingkup menurut laporan 2025": "Pengelolaan linen kotor infeksius dan non-infeksius, transportasi, serta penyimpanan linen bersih." },
+      { "Elemen Penilaian": "Penempatan Pasien", "Ruang Lingkup menurut laporan 2025": "Kohorting pasien infeksius, kesiapan ruang isolasi tekanan negatif/alami, dan penandaan pintu isolasi." },
+      { "Elemen Penilaian": "Pengelolaan Alkes dan Instrumen", "Ruang Lingkup menurut laporan 2025": "Dekontaminasi, pembersihan, disinfeksi tingkat tinggi (DTT), dan sterilisasi alat medis." },
+      { "Elemen Penilaian": "Tindakan Lumbal Punctie", "Ruang Lingkup menurut laporan 2025": "Kepatuhan penggunaan masker bedah/N95 dan teknik steril saat prosedur Lumbal Punctie." },
+      { "Elemen Penilaian": "Edukasi Kebersihan Napas dan Etika Batuk", "Ruang Lingkup menurut laporan 2025": "Ketersediaan media edukasi (leaflet/banner) dan masker bagi pasien/pengunjung batuk." }
     ];
 
     const DEFAULT_REF_2025 = [
@@ -646,26 +637,30 @@
       inUnit.innerHTML = masterUnit.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
 
       const container = document.getElementById("formItemsContainer");
-      container.innerHTML = masterElemen.map(el => `
-        <div class="form-item">
-          <div class="form-item-info">
-            <div class="form-item-title">${escapeHtml(el.Kode)} — ${escapeHtml(el["Elemen Penilaian"])}</div>
-            <div class="form-item-desc">${escapeHtml(el["Ruang Lingkup menurut laporan 2025"] || "")}</div>
+      container.innerHTML = masterElemen.map((el, idx) => {
+        const name = el["Elemen Penilaian"];
+        const fieldName = "elemen_" + idx;
+        return `
+          <div class="form-item">
+            <div class="form-item-info">
+              <div class="form-item-title">${escapeHtml(name)}</div>
+              <div class="form-item-desc">${escapeHtml(el["Ruang Lingkup menurut laporan 2025"] || "")}</div>
+            </div>
+            <div class="radio-group">
+              <label class="radio-pill"><input type="radio" name="${fieldName}" value="YA" checked onchange="previewScore()"> Ya</label>
+              <label class="radio-pill"><input type="radio" name="${fieldName}" value="TIDAK" onchange="previewScore()"> Tidak</label>
+              <label class="radio-pill"><input type="radio" name="${fieldName}" value="NA" onchange="previewScore()"> N/A</label>
+            </div>
           </div>
-          <div class="radio-group">
-            <label class="radio-pill"><input type="radio" name="${el.Kode}" value="YA" checked onchange="previewScore()"> Ya</label>
-            <label class="radio-pill"><input type="radio" name="${el.Kode}" value="TIDAK" onchange="previewScore()"> Tidak</label>
-            <label class="radio-pill"><input type="radio" name="${el.Kode}" value="NA" onchange="previewScore()"> N/A</label>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
       previewScore();
     }
 
     function previewScore() {
       let ya = 0, total = 0;
-      masterElemen.forEach(el => {
-        const checked = document.querySelector(`input[name="${el.Kode}"]:checked`);
+      masterElemen.forEach((el, idx) => {
+        const checked = document.querySelector(`input[name="elemen_${idx}"]:checked`);
         if (checked && checked.value !== "NA") {
           total++;
           if (checked.value === "YA") ya++;
@@ -686,9 +681,9 @@
         Ruangan: document.getElementById("inUnit").value,
         Auditor: document.getElementById("inAuditor").value
       };
-      masterElemen.forEach(el => {
-        const checked = document.querySelector(`input[name="${el.Kode}"]:checked`);
-        entry[el.Kode] = checked ? checked.value : "NA";
+      masterElemen.forEach((el, idx) => {
+        const checked = document.querySelector(`input[name="elemen_${idx}"]:checked`);
+        entry[el["Elemen Penilaian"]] = checked ? checked.value : "NA";
       });
       localResponses.unshift(entry);
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localResponses));
@@ -731,15 +726,16 @@
 
     function calcElementStats(rows) {
       return masterElemen.map((el, idx) => {
+        const title = el["Elemen Penilaian"];
         const refVal = ref2025[idx] ? parseFloat(ref2025[idx]["Kepatuhan 2025 (%)"]) || 0 : 0;
         let ya = 0, total = 0;
         rows.forEach(r => {
-          const val = String(r[el.Kode] || r[el["Elemen Penilaian"]] || "").trim().toUpperCase();
+          const val = String(r[title] || (el.Kode ? r[el.Kode] : "") || "").trim().toUpperCase();
           if (val === "YA" || val === "YES" || val === "1" || val === "PATUH") { ya++; total++; }
           else if (val === "TIDAK" || val === "NO" || val === "0" || val === "TIDAK PATUH") { total++; }
         });
         const pct = total > 0 ? (ya / total) * 100 : null;
-        return { code: el.Kode, title: el["Elemen Penilaian"], desc: el["Ruang Lingkup menurut laporan 2025"] || "", ya, total, pct, ref2025: refVal };
+        return { title, desc: el["Ruang Lingkup menurut laporan 2025"] || "", ya, total, pct, ref2025: refVal };
       });
     }
 
@@ -772,17 +768,14 @@
     }
 
     function renderItemCards(stats) {
-      document.getElementById("badgeItemCount").textContent = `${stats.length} Item`;
+      document.getElementById("badgeItemCount").textContent = `${stats.length} Elemen`;
       const grid = document.getElementById("itemCardsGrid");
       grid.innerHTML = stats.map(s => {
         const displayPct = s.pct !== null ? s.pct : s.ref2025;
         const barClass = displayPct >= 85 ? "high" : (displayPct >= 50 ? "mid" : "low");
         return `
           <div class="item-card">
-            <div class="item-head">
-              <span class="item-title">${escapeHtml(s.title)}</span>
-              <span class="item-code">${escapeHtml(s.code)}</span>
-            </div>
+            <div class="item-title">${escapeHtml(s.title)}</div>
             <div class="item-stat">
               <span>${s.pct !== null ? `Aktual: ${s.pct.toFixed(1)}% (${s.ya}/${s.total})` : `Belum ada input (2025: ${s.ref2025.toFixed(2)}%)`}</span>
             </div>
@@ -796,7 +789,7 @@
     }
 
     function renderCharts(stats) {
-      const labels = stats.map(s => s.code);
+      const labels = stats.map(s => s.title);
       const dataAktual = stats.map(s => s.pct !== null ? Number(s.pct.toFixed(2)) : 0);
       const data2025 = stats.map(s => Number(s.ref2025.toFixed(2)));
       const dataTarget = stats.map(() => TARGET_PCT);
@@ -807,15 +800,16 @@
         data: {
           labels,
           datasets: [
-            { label: "Capaian Aktual (%)", data: dataAktual, backgroundColor: "#0f766e", borderRadius: 6 },
-            { label: "Baseline 2025 (%)", data: data2025, backgroundColor: "#ea580c", borderRadius: 6 },
+            { label: "Capaian Aktual (%)", data: dataAktual, backgroundColor: "#0f766e", borderRadius: 5 },
+            { label: "Baseline 2025 (%)", data: data2025, backgroundColor: "#ea580c", borderRadius: 5 },
             { label: "Target 85%", data: dataTarget, type: "line", borderColor: "#15803d", borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false }
           ]
         },
         options: {
+          indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } }
+          scales: { x: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } }
         }
       });
 
@@ -858,7 +852,7 @@
             label: "Kepatuhan 2025 (%)",
             data: data2025,
             backgroundColor: "#f97316",
-            borderRadius: 6
+            borderRadius: 5
           }]
         },
         options: {
@@ -878,9 +872,9 @@
       if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
 
       document.getElementById("badgeElemen").textContent = `${masterElemen.length} Elemen`;
-      document.querySelector("#tblElemen tbody").innerHTML = masterElemen.map(el => `
+      document.querySelector("#tblElemen tbody").innerHTML = masterElemen.map((el, i) => `
         <tr>
-          <td><strong>${escapeHtml(el.Kode)}</strong></td>
+          <td><strong>${i + 1}</strong></td>
           <td><strong>${escapeHtml(el["Elemen Penilaian"])}</strong></td>
           <td>${escapeHtml(el["Ruang Lingkup menurut laporan 2025"] || "")}</td>
         </tr>
@@ -937,7 +931,6 @@
       }
     }
 
-    // Langsung render tampilan awal supaya tidak kosong saat memuat
     renderMasterTables();
     initForm();
     updateDashboard();
