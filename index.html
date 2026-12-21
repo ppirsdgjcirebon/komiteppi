@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIJATI — Portal Komite PPI RSD Gunung Jati Kota Cirebon</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>SIJATI — Portal Dashboard Komite PPI RSD Gunung Jati</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
+      --teal-950: #06343a;
       --teal-900: #0a4c54;
-      --teal-800: #115e59;
+      --teal-800: #0f5f66;
       --teal-700: #0f766e;
-      --sijati-teal: #00727d;
+      --teal-600: #0d9488;
       --teal-500: #14b8a6;
       --teal-100: #ccfbf1;
       --teal-50: #f0fdfa;
       --orange-600: #ea580c;
-      --sijati-orange: #f7941d;
+      --orange-500: #f7941d;
       --orange-100: #ffedd5;
       --orange-50: #fff7ed;
-      --bg: #f4f7f8;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --border: #e2e8f0;
       --text: #0f172a;
@@ -33,178 +34,223 @@
       --red-bg: #fef2f2;
       --sidebar-w: 268px;
       --radius: 14px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 8px 24px -6px rgba(10, 76, 84, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 28px -8px rgba(10, 76, 84, 0.18);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
+      height: 100%;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; }
 
-    /* Layout */
-    .app-shell { display: flex; min-height: 100vh; }
+    /* Shell Portal (Sidebar + Main Panel + Iframe) */
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
 
     /* Sidebar */
     .sidebar {
       width: var(--sidebar-w);
-      background: linear-gradient(180deg, #0a4c54 0%, #0f5f66 60%, #0f766e 100%);
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--teal-900) 0%, var(--teal-800) 58%, var(--teal-700) 100%);
       color: #fff;
       display: flex;
       flex-direction: column;
-      position: fixed;
-      inset: 0 auto 0 0;
+      height: 100vh;
       z-index: 40;
+      box-shadow: 4px 0 20px rgba(6, 52, 58, 0.16);
       transition: transform 0.25s ease;
-      box-shadow: 4px 0 24px rgba(10, 76, 84, 0.16);
     }
+
     .sidebar-brand {
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-logos {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 20px 18px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 10px;
     }
-    .brand-logo { width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,0.08); }
-    .brand-logo img, .brand-logo svg { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .brand-text strong { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.03em; line-height: 1.1; }
-    .brand-text span { display: block; font-size: 0.72rem; color: rgba(255,255,255,0.78); margin-top: 2px; line-height: 1.25; }
+
+    .logo-slot {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    .logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .logo-slot svg {
+      width: 26px;
+      height: 26px;
+      color: var(--teal-800);
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
 
     .sidebar-nav {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 12px 18px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.25) transparent;
-    }
-    .nav-label {
-      font-size: 0.67rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: rgba(255,255,255,0.58);
-      padding: 12px 12px 6px;
-    }
-    .nav-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 10px 12px;
-      margin-bottom: 3px;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      color: rgba(255,255,255,0.88);
-      font-size: 0.875rem;
-      font-weight: 500;
-      text-align: left;
-      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
-    }
-    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.9; }
-    .nav-item:hover { background: rgba(255,255,255,0.12); color: #fff; }
-    .nav-item.active {
-      background: rgba(255,255,255,0.18);
-      color: #fff;
-      font-weight: 700;
-      box-shadow: inset 3px 0 0 var(--sijati-orange);
-    }
-    .nav-item.nav-exec {
-      background: rgba(247, 148, 29, 0.18);
-      border: 1px solid rgba(247, 148, 29, 0.45);
-      color: #fff;
-      font-weight: 600;
-      margin-top: 4px;
-    }
-    .nav-item.nav-exec:hover { background: rgba(247, 148, 29, 0.30); }
-    .nav-badge {
-      margin-left: auto;
-      font-size: 0.62rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-    }
-    .badge-live-nav { background: #22c55e; color: #052e16; }
-    .badge-lock-nav { background: var(--sijati-orange); color: #fff; }
-
-    .sidebar-footer {
-      padding: 14px 16px;
-      border-top: 1px solid rgba(255,255,255,0.12);
-      font-size: 0.75rem;
-      color: rgba(255,255,255,0.8);
+      padding: 12px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
     }
-    .admin-pill {
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: rgba(255, 255, 255, 0.56);
+      padding: 10px 10px 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.9);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: rgba(0,0,0,0.18);
-      font-size: 0.74rem;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
     }
-    .admin-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block; margin-right: 6px; }
-    .admin-dot.unlocked { background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,0.22); }
-    .btn-mini-lock {
-      background: rgba(255,255,255,0.14);
-      border: none;
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
       color: #fff;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
     }
-    .btn-mini-lock:hover { background: rgba(255,255,255,0.24); }
-    .repo-note { font-size: 0.69rem; color: rgba(255,255,255,0.62); }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--teal-900);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-btn.active svg {
+      color: var(--teal-700);
+      opacity: 1;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-live { background: #10b981; color: #fff; }
+    .badge-lock { background: var(--orange-500); color: #fff; }
+    .badge-open { background: #0ea5e9; color: #fff; }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.45;
+    }
+
+    .sidebar-footer strong { color: #fff; }
 
     .sidebar-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.48);
       z-index: 35;
-      backdrop-filter: blur(2px);
     }
 
-    /* Main Content */
-    .main-area {
+    /* Main Panel */
+    .main-panel {
       flex: 1;
-      margin-left: var(--sidebar-w);
+      min-width: 0;
+      height: 100vh;
       display: flex;
       flex-direction: column;
-      min-width: 0;
+      overflow: hidden;
+      background: var(--bg);
     }
 
     /* Topbar */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
+      z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
     .btn-hamburger {
       display: none;
-      width: 40px; height: 40px;
-      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--teal-900);
@@ -212,305 +258,239 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .topbar-title h1 { font-size: 1.05rem; font-weight: 800; color: var(--teal-900); line-height: 1.2; }
-    .topbar-title p { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .sync-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--teal-50);
-      border: 1px solid var(--teal-100);
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--teal-800);
-    }
-    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
-    .sync-dot.ok { background: var(--green); }
-    .sync-dot.err { background: var(--red); }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.8125rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-      transition: all 0.16s ease;
-    }
-    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
-    .btn-outline:hover { border-color: var(--sijati-teal); color: var(--sijati-teal); background: var(--teal-50); }
-    .btn-teal { background: var(--sijati-teal); color: #fff; }
-    .btn-teal:hover { background: var(--teal-900); }
-    .btn-orange { background: linear-gradient(135deg, var(--sijati-orange), var(--orange-600)); color: #fff; box-shadow: 0 4px 12px rgba(234,88,12,0.22); }
-    .btn-orange:hover { filter: brightness(1.04); transform: translateY(-1px); }
-    .btn-icon { padding: 8px; width: 38px; height: 38px; }
-
-    /* Content container */
-    .content { padding: 22px 24px 32px; max-width: 1360px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-
-    /* Hero Banner */
-    .hero {
-      position: relative;
+    .topbar-title-wrap { min-width: 0; }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teal-900);
+      white-space: nowrap;
       overflow: hidden;
-      background: linear-gradient(125deg, #0a4c54 0%, #00727d 56%, #0f766e 100%);
-      color: #fff;
-      border-radius: 18px;
-      padding: 24px 28px;
+      text-overflow: ellipsis;
+    }
+    .topbar-subtitle {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 20px;
+      gap: 6px;
       flex-wrap: wrap;
-      box-shadow: var(--shadow-md);
+      justify-content: flex-end;
+      flex-shrink: 0;
     }
-    .hero::after {
-      content: '';
-      position: absolute;
-      right: -50px; top: -60px;
-      width: 240px; height: 240px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(247,148,29,0.28) 0%, rgba(247,148,29,0) 70%);
-      pointer-events: none;
+
+    .clock-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
     }
-    .hero-eyebrow {
+
+    .tb-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.71rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .hero h2 { font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 800; line-height: 1.2; max-width: 680px; }
-    .hero p { font-size: 0.88rem; color: rgba(255,255,255,0.88); margin-top: 8px; max-width: 660px; line-height: 1.5; }
-    .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 2; }
-    .btn-hero-light { background: #fff; color: var(--teal-900); }
-    .btn-hero-light:hover { background: var(--teal-50); }
 
-    /* Notice strip */
-    .source-strip {
+    .tb-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .tb-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .tb-btn.primary {
+      background: var(--teal-700);
+      border-color: var(--teal-700);
+      color: #fff;
+    }
+    .tb-btn.primary:hover { background: var(--teal-800); }
+    .tb-btn.admin-on {
+      background: var(--green-bg);
+      border-color: #6ee7b7;
+      color: var(--green);
+    }
+    .tb-btn.admin-off {
+      background: var(--orange-50);
+      border-color: #fdba74;
+      color: var(--orange-600);
+    }
+    .tb-btn[hidden] { display: none !important; }
+
+    /* Marquee Header */
+    .marquee-bar {
+      background: linear-gradient(90deg, var(--teal-950), var(--teal-800));
+      color: #f0fdfa;
+      height: 30px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--sijati-teal);
-      border-radius: 10px;
-      font-size: 0.79rem;
-      color: var(--muted);
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 11.5px;
+      border-bottom: 2px solid var(--orange-500);
+    }
+
+    .marquee-tag {
+      background: var(--orange-500);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 0 12px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 2;
+      text-transform: uppercase;
+    }
+
+    .marquee-viewport {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: sijatiMarquee 32s linear infinite;
+      font-weight: 500;
+    }
+
+    .marquee-bar:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes sijatiMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Area Konten (Home View atau Iframe) */
+    .content-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    #homeView {
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .home-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-card {
+      background: linear-gradient(125deg, var(--teal-900) 0%, var(--teal-700) 65%, #0d9488 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow-md);
+      flex-wrap: wrap;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .hero-logos {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hero-logos .logo-slot {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+    }
+
+    .hero-text h2 {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hero-text p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 4px;
       line-height: 1.45;
     }
-    .source-strip strong { color: var(--text); }
 
-    /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 16px 18px;
       box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      position: relative;
-      overflow: hidden;
     }
-    .kpi-card::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 3.5px;
-      background: var(--sijati-teal);
-    }
-    .kpi-card.accent-orange::before { background: var(--sijati-orange); }
-    .kpi-card.accent-green::before { background: var(--green); }
-    .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .kpi-title { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-tag {
-      font-size: 0.65rem;
+
+    .kpi-label {
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--teal-50);
-      color: var(--teal-800);
-      white-space: nowrap;
-    }
-    .kpi-tag.tag-live { background: var(--green-bg); color: var(--green); }
-    .kpi-tag.tag-snap { background: var(--orange-50); color: var(--orange-600); }
-    .kpi-value { font-size: 1.85rem; font-weight: 800; color: var(--text); line-height: 1.05; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      width: fit-content;
-    }
-    .st-ok { background: var(--green-bg); color: var(--green); }
-    .st-warn { background: var(--amber-bg); color: var(--amber); }
-    .st-bad { background: var(--red-bg); color: var(--red); }
-    .st-muted { background: #f1f5f9; color: var(--muted); }
-
-    /* Two-column dashboard grid */
-    .analytics-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .panel-head h3 { font-size: 1rem; font-weight: 800; color: var(--teal-900); }
-    .panel-head p { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
-
-    /* Bars chart */
-    .chart-list { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
-    .bar-row { display: flex; flex-direction: column; gap: 5px; }
-    .bar-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 0.82rem; }
-    .bar-meta strong { font-weight: 700; color: var(--text); }
-    .bar-meta span { font-weight: 800; font-variant-numeric: tabular-nums; }
-    .bar-track {
-      position: relative;
-      height: 16px;
-      border-radius: 999px;
-      background: #edf2f7;
-      overflow: visible;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--sijati-teal), var(--teal-500));
-      transition: width 0.5s ease;
-    }
-    .bar-fill.fill-orange { background: linear-gradient(90deg, var(--sijati-orange), #fbbf24); }
-    .bar-fill.fill-green { background: linear-gradient(90deg, #059669, #34d399); }
-    .bar-fill.fill-red { background: linear-gradient(90deg, #dc2626, #f87171); }
-    .target-line {
-      position: absolute;
-      left: 85%;
-      top: -4px;
-      bottom: -4px;
-      width: 2px;
-      background: #ea580c;
-      border-radius: 2px;
-      z-index: 2;
-    }
-    .chart-legend {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      font-size: 0.74rem;
       color: var(--muted);
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-swatch { width: 12px; height: 4px; border-radius: 2px; background: var(--sijati-orange); }
-    .legend-swatch.teal { height: 10px; width: 10px; background: var(--sijati-teal); }
-    .legend-swatch.dark { height: 10px; width: 2px; background: #0f172a; }
-
-    /* Live isolation table */
-    .live-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .mini-stat {
-      background: var(--teal-50);
-      border: 1px solid var(--teal-100);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .mini-stat span { display: block; font-size: 0.69rem; color: var(--teal-800); font-weight: 600; }
-    .mini-stat strong { display: block; font-size: 1.25rem; font-weight: 800; color: var(--teal-900); margin-top: 2px; }
-
-    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
-    th {
-      text-align: left;
-      padding: 9px 10px;
-      background: #f8fafc;
-      color: var(--muted);
-      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
+      letter-spacing: 0.4px;
     }
-    td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; color: var(--text); vertical-align: top; }
-    tr:last-child td { border-bottom: none; }
-    .empty-state { padding: 18px; text-align: center; font-size: 0.8rem; color: var(--muted); background: #f8fafc; border-radius: 10px; border: 1px dashed var(--border); }
 
-    /* Modules grid */
-    .section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .section-header h3 { font-size: 1.05rem; font-weight: 800; color: var(--teal-900); }
-    .section-header span { font-size: 0.78rem; color: var(--muted); }
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--teal-900);
+      margin: 6px 0 4px;
+    }
 
-    .modules-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .mod-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-      text-align: left;
-      width: 100%;
-    }
-    .mod-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: #99f6e4; }
-    .mod-card.mod-exec {
-      background: linear-gradient(155deg, #0a4c54 0%, #0f766e 100%);
-      border-color: var(--sijati-orange);
-      color: #fff;
-    }
-    .mod-card.mod-exec p { color: rgba(255,255,255,0.82); }
-    .mod-card.mod-exec .mod-link { color: #fed7aa; }
-    .mod-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .mod-icon {
-      width: 40px; height: 40px;
-      border-radius: 11px;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--teal-50);
-      color: var(--sijati-teal);
-      flex-shrink: 0;
-    }
-    .mod-card.mod-exec .mod-icon { background: rgba(247,148,29,0.22); color: #fed7aa; }
-    .mod-icon svg { width: 20px; height: 20px; }
-    .mod-card h4 { font-size: 0.94rem; font-weight: 800; line-height: 1.25; }
-    .mod-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.45; flex: 1; }
-    .mod-link { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; color: var(--sijati-teal); margin-top: 4px; }
-
-    /* Footer */
-    .footer {
-      margin-top: auto;
-      padding: 16px 24px;
-      border-top: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.76rem;
+    .kpi-sub {
+      font-size: 12px;
       color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -518,793 +498,849 @@
       flex-wrap: wrap;
     }
 
-    /* Modals */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 35, 42, 0.58);
-      backdrop-filter: blur(4px);
-      z-index: 60;
-      display: none;
+    .section-head h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teal-900);
+    }
+
+    .sync-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    .sync-dot.ok { background: #10b981; }
+    .sync-dot.err { background: #ef4444; }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .mod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mod-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--teal-500);
+      box-shadow: var(--shadow-md);
+    }
+
+    .mod-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mod-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--teal-50);
+      color: var(--teal-700);
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
     }
-    .modal-overlay.open { display: flex; }
+    .mod-icon.orange { background: var(--orange-50); color: var(--orange-600); }
+    .mod-icon svg { width: 20px; height: 20px; }
+
+    .mod-card h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mod-card p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .api-bar {
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    /* Iframe Container */
+    #frameContainer {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #fff;
+    }
+
+    #moduleFrame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #fff;
+    }
+
+    #frameLoading {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.9);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+      color: var(--teal-800);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #ccfbf1;
+      border-top-color: var(--teal-700);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Modal Umum (Welcome, Admin, API) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 30, 36, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+
     .modal-box {
       width: 100%;
-      max-width: 430px;
+      max-width: 480px;
       background: #fff;
       border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-      border-top: 4px solid var(--sijati-orange);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      animation: modalIn 0.22s ease;
     }
-    .modal-box.teal-top { border-top-color: var(--sijati-teal); }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .modal-head h3 { font-size: 1.08rem; font-weight: 800; color: var(--teal-900); }
-    .btn-close {
-      width: 32px; height: 32px;
-      border-radius: 8px; border: none;
-      background: #f1f5f9; color: var(--muted);
-      font-size: 1.1rem; line-height: 1;
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .btn-close:hover { background: #e2e8f0; color: var(--text); }
-    .modal-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
-    .field-label { display: block; font-size: 0.77rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-    .input-group { position: relative; display: flex; align-items: center; }
-    .field-input {
-      width: 100%;
-      padding: 11px 42px 11px 13px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-    .field-input:focus { border-color: var(--sijati-teal); box-shadow: 0 0 0 3px rgba(0,114,125,0.14); }
-    .btn-toggle-pw {
-      position: absolute; right: 8px;
-      background: transparent; border: none;
-      color: var(--muted); padding: 6px;
-      display: flex; align-items: center;
-    }
-    .error-msg {
-      display: none;
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--red-bg);
-      color: var(--red);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .error-msg.show { display: block; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
-    .help-note { font-size: 0.72rem; color: var(--muted); margin-top: 12px; line-height: 1.45; background: #f8fafc; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); }
 
-    /* Responsive */
-    @media (max-width: 1200px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .modal-head-welcome {
+      background: linear-gradient(135deg, var(--teal-900), var(--teal-700));
+      color: #fff;
+      padding: 22px 24px 18px;
+      text-align: center;
+      position: relative;
     }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .welcome-logos {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .welcome-logos .logo-slot {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+    }
+
+    .modal-head-welcome h2 {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .modal-head-welcome p {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 5px;
+    }
+
+    .modal-head {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 15px; font-weight: 800; color: var(--teal-900); }
+    .modal-head button {
+      border: 0; background: transparent; font-size: 20px; color: var(--muted);
+    }
+
+    .modal-body {
+      padding: 18px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .welcome-features {
+      background: var(--teal-50);
+      border: 1px solid var(--teal-100);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--teal-900);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .input-wrap {
+      display: flex;
+      gap: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--teal-600);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+    }
+
+    .err-msg {
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .btn-block { width: 100%; justify-content: center; padding: 10px 16px; font-size: 13px; }
+
+    /* Responsif Mobile / Tablet */
     @media (max-width: 960px) {
-      .analytics-grid { grid-template-columns: 1fr; }
-      .sidebar { transform: translateX(-100%); }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
       .sidebar.open { transform: translateX(0); }
       .sidebar-backdrop.open { display: block; }
-      .main-area { margin-left: 0; }
       .btn-hamburger { display: inline-flex; }
+      .clock-pill { display: none; }
     }
     @media (max-width: 600px) {
-      .topbar { padding: 12px 14px; }
-      .content { padding: 14px; gap: 14px; }
-      .hero { padding: 18px; }
-      .kpi-grid, .modules-grid { grid-template-columns: 1fr; }
-      .live-stats-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-      .mini-stat { padding: 8px; }
-      .mini-stat strong { font-size: 1.05rem; }
+      .tb-label { display: none; }
+      #homeView { padding: 14px; }
+      .hero-card { padding: 18px; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <!-- Backdrop Mobile -->
-    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar" aria-label="Navigasi Portal SIJATI">
+    <!-- Sidebar Navigasi (Semua modul dimuat di dalam iframe) -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Portal SIJATI">
       <div class="sidebar-brand">
-        <div class="brand-logo" id="sidebarLogo"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <rect width="48" height="48" rx="12" fill="url(#sijatiGrad)"/>
-  <path d="M24 8L37 13.5V23.2C37 31.4 31.5 38.2 24 40.5C16.5 38.2 11 31.4 11 23.2V13.5L24 8Z" fill="white" fill-opacity="0.95"/>
-  <path d="M24 12.2L33.2 16.1V23C33.2 29.1 29.2 34.4 24 36.2C18.8 34.4 14.8 29.1 14.8 23V16.1L24 12.2Z" fill="#0f766e" fill-opacity="0.12"/>
-  <rect x="21.2" y="16.5" width="5.6" height="14.5" rx="1.6" fill="#00727d"/>
-  <rect x="16.75" y="21" width="14.5" height="5.6" rx="1.6" fill="#00727d"/>
-  <circle cx="35.5" cy="12.5" r="4.5" fill="#f7941d" stroke="white" stroke-width="1.8"/>
-  <defs>
-    <linearGradient id="sijatiGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#00727d"/>
-      <stop offset="1" stop-color="#0a4c54"/>
-    </linearGradient>
-  </defs>
-</svg></div>
-        <div class="brand-text">
-          <strong>SIJATI</strong>
-          <span>Sistem Informasi PPI<br>RSD Gunung Jati Kota Cirebon</span>
+        <div class="brand-logos">
+          <div class="logo-slot" data-logo="rs" title="Logo RSD Gunung Jati"></div>
+          <div class="logo-slot" data-logo="ppi" title="Logo Komite PPI"></div>
+          <div class="brand-text">
+            <h1>SIJATI</h1>
+            <p>Komite PPI<br />RSD Gunung Jati</p>
+          </div>
         </div>
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-label">Utama</div>
-        <a href="index.html" class="nav-item active">
+        <div class="nav-section-label">Utama</div>
+        <button type="button" class="nav-btn active" data-view="home" data-title="Ringkasan Portal SIJATI" data-subtitle="Sistem Informasi PPI RSD Gunung Jati Kota Cirebon" onclick="loadHome(this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          Dashboard Utama
-        </a>
+          Beranda Portal
+        </button>
 
-        <div class="nav-label">Audit &amp; Kepatuhan</div>
-        <a href="hand-hygiene.html" class="nav-item">
+        <div class="nav-section-label">Modul Audit &amp; Surveilans</div>
+        <button type="button" class="nav-btn" data-src="hand-hygiene.html" data-title="Audit Hand Hygiene" data-subtitle="WHO 5 Moments — RSD Gunung Jati" onclick="loadModule(this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
           Audit Hand Hygiene
-        </a>
-        <a href="apd.html" class="nav-item">
+        </button>
+
+        <button type="button" class="nav-btn" data-src="apd.html" data-title="Audit Kepatuhan APD" data-subtitle="Monitoring Alat Pelindung Diri per Unit" onclick="loadModule(this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
           Audit Kepatuhan APD
-        </a>
-        <a href="kewaspadaan-isolasi.html" class="nav-item">
+        </button>
+
+        <button type="button" class="nav-btn" data-src="kewaspadaan-isolasi.html" data-title="Kewaspadaan Isolasi" data-subtitle="Supervisi Ruang &amp; Kepatuhan Isolasi" onclick="loadModule(this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
           Kewaspadaan Isolasi
-          <span class="nav-badge badge-live-nav">LIVE</span>
-        </a>
-        <a href="bundles-hais.html" class="nav-item">
+          <span class="nav-badge badge-live">LIVE</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-src="bundles-hais.html" data-title="Audit Bundles HAIs" data-subtitle="Bundle ISK, VAP, IADP, &amp; Phlebitis" onclick="loadModule(this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           Audit Bundles HAIs
-        </a>
+        </button>
 
-        <div class="nav-label">Surveilans &amp; Insiden</div>
-        <a href="surveilans.html" class="nav-item">
+        <button type="button" class="nav-btn" data-src="surveilans.html" data-title="Surveilans HAIs" data-subtitle="IADP, ISK, VAP, IDO, HAP, Plebitis, Dekubitus" onclick="loadModule(this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           Surveilans HAIs
-        </a>
-        <a href="mdro.html" class="nav-item">
+        </button>
+
+        <button type="button" class="nav-btn" data-src="mdro.html" data-title="Surveilans MDRO" data-subtitle="ESBL, MRSA, CRE, CRAB, CRPA, VRE" onclick="loadModule(this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
           Surveilans MDRO
-        </a>
-        <a href="investigasi-pajanan.html" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
-          Investigasi Pajanan
-        </a>
+        </button>
 
-        <div class="nav-label">Eksekutif &amp; Laporan</div>
-        <button type="button" class="nav-item nav-exec" onclick="openScorecardAccess()">
+        <div class="nav-section-label">Laporan Pimpinan (Admin)</div>
+        <button type="button" class="nav-btn" data-src="scorecard-eksekutif.html" data-admin="true" data-title="Executive Scorecard PPI" data-subtitle="Ringkasan Eksekutif &amp; Cetak PDF (Mode Admin)" onclick="loadModule(this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           Executive Scorecard
-          <span class="nav-badge badge-lock-nav" id="sidebarLockBadge">ADMIN</span>
+          <span class="nav-badge badge-lock" id="badgeExec">ADMIN</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-src="scorecard.html" data-admin="true" data-title="One-Page Scorecard" data-subtitle="Dokumen Ringkasan A4 Siap Cetak (Mode Admin)" onclick="loadModule(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          One-Page Scorecard
+          <span class="nav-badge badge-lock" id="badgeOnePage">ADMIN</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="admin-pill">
-          <span><i class="admin-dot" id="adminDot"></i><span id="adminStatusLabel">Sesi: Publik</span></span>
-          <button type="button" class="btn-mini-lock" id="btnLockSession" style="display:none;" onclick="lockAdminSession()">Kunci</button>
-        </div>
-        <div class="repo-note">Komite PPI · ppirsdgjcirebon/komiteppi</div>
+        <strong>RSD Gunung Jati Kota Cirebon</strong><br />
+        Komite Pencegahan &amp; Pengendalian Infeksi
       </div>
     </aside>
 
-    <!-- Main Area -->
-    <div class="main-area">
+    <!-- Panel Kanan -->
+    <div class="main-panel">
       <!-- Topbar -->
       <header class="topbar">
         <div class="topbar-left">
-          <button type="button" class="btn-hamburger" onclick="toggleSidebar(true)" aria-label="Buka menu navigasi">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <button type="button" class="btn-hamburger" onclick="toggleSidebar(true)" aria-label="Buka Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <div class="topbar-title">
-            <h1>Ringkasan Audit, Surveilans &amp; Kepatuhan</h1>
-            <p id="liveClock">RSD Gunung Jati Kota Cirebon · Komite PPI</p>
+          <div class="topbar-title-wrap">
+            <div id="topbarTitle" class="topbar-title">Ringkasan Portal SIJATI</div>
+            <div id="topbarSubtitle" class="topbar-subtitle">Sistem Informasi PPI RSD Gunung Jati Kota Cirebon</div>
           </div>
         </div>
 
         <div class="topbar-actions">
-          <span class="sync-chip" id="syncChip">
-            <span class="sync-dot" id="syncDot"></span>
-            <span id="syncText">Isolasi: Memuat API...</span>
-          </span>
-          <button type="button" class="btn btn-outline" onclick="loadIsolationData(true)" title="Segarkan data Kewaspadaan Isolasi">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-            Segarkan
+          <span id="liveClock" class="clock-pill">—</span>
+          <button type="button" class="tb-btn" onclick="openWelcomeModal()" title="Tampilkan Info Portal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span class="tb-label">Info</span>
           </button>
-          <button type="button" class="btn btn-outline btn-icon" onclick="openApiModal()" title="Pengaturan URL API Kewaspadaan Isolasi" aria-label="Pengaturan API">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <button type="button" id="reloadBtn" class="tb-btn" onclick="reloadActiveView()" title="Muat ulang modul aktif">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span class="tb-label">Muat Ulang</span>
           </button>
-          <button type="button" class="btn btn-orange" onclick="openScorecardAccess()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Executive Scorecard
+          <button type="button" id="openTabBtn" class="tb-btn" onclick="openCurrentInNewTab()" hidden title="Buka modul ini di tab browser baru">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span class="tb-label">Tab Baru</span>
+          </button>
+          <button type="button" id="btnAdminToggle" class="tb-btn admin-off" onclick="handleAdminToggle()" title="Kelola akses Admin Scorecard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="adminToggleText" class="tb-label">Mode Admin</span>
           </button>
         </div>
       </header>
 
-      <!-- Content -->
-      <main class="content">
-        <!-- Welcome Banner -->
-        <section class="hero">
-          <div>
-            <span class="hero-eyebrow">Komite PPI · Acuan PMK No. 27 Tahun 2017 &amp; KARS</span>
-            <h2>Selamat Datang di SIJATI (Sistem Informasi PPI Gunung Jati)</h2>
-            <p>Portal terpadu pemantauan audit kepatuhan, surveilans HAIs &amp; MDRO, investigasi pajanan benda tajam, serta supervisi Kewaspadaan Isolasi secara real-time di RSD Gunung Jati Kota Cirebon.</p>
-          </div>
-          <div class="hero-cta">
-            <a href="kewaspadaan-isolasi.html" class="btn btn-hero-light">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
-              Supervisi Isolasi (Live)
-            </a>
-            <button type="button" class="btn btn-orange" onclick="openScorecardAccess()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              Buka Scorecard A4 PDF
-            </button>
-          </div>
-        </section>
-
-        <!-- Data Source Info -->
-        <div class="source-strip">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00727d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          <div>
-            <strong>Transparansi Sumber Data:</strong> Modul <strong>Kewaspadaan Isolasi</strong> menarik JSON <em>live</em> langsung dari Google Sheets melalui Google Apps Script. Nilai <strong>Hand Hygiene &amp; APD (96,5%)</strong>, <strong>MDRO (85,0%)</strong>, dan <strong>Rata-rata Gabungan (90,8% dari 236 observasi)</strong> menampilkan <em>Snapshot Laporan 17 Des 2026 pukul 16:31 WIB</em> hingga API modul lainnya dihubungkan.
+      <!-- Header Teks Berjalan (Marquee) -->
+      <div class="marquee-bar" title="Arahkan kursor untuk menghentikan teks berjalan">
+        <div class="marquee-tag">INFO PPI</div>
+        <div class="marquee-viewport">
+          <div class="marquee-track">
+            Selamat Datang di SIJATI (Sistem Informasi PPI Gunung Jati) — Portal Dashboard Terpadu Komite PPI RSD Gunung Jati Kota Cirebon &nbsp;•&nbsp; Pilih modul pada sidebar kiri untuk membuka tampilan langsung di dalam portal &nbsp;•&nbsp; Gunakan tombol "Muat Ulang" untuk menyegarkan data Google Sheets terbaru &nbsp;•&nbsp; Arahkan kursor ke teks ini untuk menjeda.
           </div>
         </div>
+      </div>
 
-        <!-- 4 KPI Cards -->
-        <section class="kpi-grid" aria-label="Ringkasan KPI Utama">
-          <article class="kpi-card accent-green">
-            <div class="kpi-head">
-              <span class="kpi-title">Rata-rata Gabungan</span>
-              <span class="kpi-tag tag-snap">17 Des 2026</span>
-            </div>
-            <div class="kpi-value">90,8%</div>
-            <div class="kpi-sub">236 total observasi (HH, APD, MDRO, Bundles HAIs)</div>
-            <span class="status-badge st-ok">✓ Di Atas Target (≥85%)</span>
-          </article>
-
-          <article class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-title">Hand Hygiene &amp; APD</span>
-              <span class="kpi-tag tag-snap">17 Des 2026</span>
-            </div>
-            <div class="kpi-value">96,5%</div>
-            <div class="kpi-sub">Kepatuhan gabungan kebersihan tangan &amp; penggunaan APD</div>
-            <span class="status-badge st-ok">✓ Tercapai (Target ≥85%)</span>
-          </article>
-
-          <article class="kpi-card accent-orange">
-            <div class="kpi-head">
-              <span class="kpi-title">Surveilans MDRO</span>
-              <span class="kpi-tag tag-snap">17 Des 2026</span>
-            </div>
-            <div class="kpi-value">85,0%</div>
-            <div class="kpi-sub">Pemantauan &amp; kepatuhan isolasi kasus MDRO</div>
-            <span class="status-badge st-warn">! Tepat di Batas Target</span>
-          </article>
-
-          <article class="kpi-card" id="kpiIsoCard">
-            <div class="kpi-head">
-              <span class="kpi-title">Kewaspadaan Isolasi</span>
-              <span class="kpi-tag tag-live" id="kpiIsoTag">LIVE API</span>
-            </div>
-            <div class="kpi-value" id="kpiIsoValue">…</div>
-            <div class="kpi-sub" id="kpiIsoSub">Menghubungkan ke Apps Script Google Sheets…</div>
-            <span class="status-badge st-muted" id="kpiIsoBadge">Memuat data…</span>
-          </article>
-        </section>
-
-        <!-- Analytics + Live Preview -->
-        <section class="analytics-grid">
-          <!-- Bar Chart -->
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h3>Capaian Indikator vs Standar Target</h3>
-                <p>Garis vertikal oranye menunjukkan target standar audit 85% (standar SPM tim PPI terlatih: 100%)</p>
-              </div>
-            </div>
-
-            <div class="chart-list" id="indicatorChart">
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <strong>Hand Hygiene &amp; APD <small style="font-weight:500;color:var(--muted);">(Snapshot 17 Des 2026)</small></strong>
-                  <span style="color:var(--green);">96,5%</span>
+      <!-- Area Utama: Beranda atau Iframe Modul -->
+      <main class="content-area">
+        <!-- Beranda Portal (tampil awal) -->
+        <section id="homeView">
+          <div class="home-wrap">
+            <div class="hero-card">
+              <div class="hero-left">
+                <div class="hero-logos">
+                  <div class="logo-slot" data-logo="rs" title="Logo RSD Gunung Jati"></div>
+                  <div class="logo-slot" data-logo="ppi" title="Logo Komite PPI"></div>
                 </div>
-                <div class="bar-track">
-                  <div class="bar-fill fill-green" style="width:96.5%;"></div>
-                  <div class="target-line" title="Target 85%"></div>
+                <div class="hero-text">
+                  <h2>Selamat Datang di SIJATI (Sistem Informasi PPI Gunung Jati)</h2>
+                  <p>Portal Dashboard Komite PPI RSD Gunung Jati Kota Cirebon. Semua tab modul terbuka langsung di dalam portal tanpa berpindah tab browser.</p>
                 </div>
               </div>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <strong>Rata-rata Kepatuhan Gabungan <small style="font-weight:500;color:var(--muted);">(236 obs)</small></strong>
-                  <span style="color:var(--sijati-teal);">90,8%</span>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="width:90.8%;"></div>
-                  <div class="target-line" title="Target 85%"></div>
-                </div>
-              </div>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <strong>Surveilans MDRO <small style="font-weight:500;color:var(--muted);">(Snapshot 17 Des 2026)</small></strong>
-                  <span style="color:var(--amber);">85,0%</span>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill fill-orange" style="width:85%;"></div>
-                  <div class="target-line" title="Target 85%"></div>
-                </div>
-              </div>
-
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <strong>Kewaspadaan Isolasi <small style="font-weight:500;color:var(--muted);">(Live API Google Sheets)</small></strong>
-                  <span id="chartIsoVal" style="color:var(--muted);">—</span>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" id="chartIsoBar" style="width:0%;"></div>
-                  <div class="target-line" title="Target 85%"></div>
-                </div>
+              <div class="hero-actions">
+                <button type="button" class="tb-btn" style="background:#fff;color:#0a4c54;border:0;" onclick="openModuleBySrc('kewaspadaan-isolasi.html')">Buka Kewaspadaan Isolasi</button>
+                <button type="button" class="tb-btn" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="openModuleBySrc('hand-hygiene.html')">Audit Hand Hygiene</button>
               </div>
             </div>
 
-            <div class="chart-legend">
-              <span class="legend-item"><span class="legend-swatch teal"></span>Capaian Aktual</span>
-              <span class="legend-item"><span class="legend-swatch"></span>Target Audit (≥85%)</span>
-              <span class="legend-item"><span class="legend-swatch dark"></span>Acuan SPM Tim PPI Terlatih: <strong>100%</strong></span>
-            </div>
-          </div>
-
-          <!-- Live Isolation Feed -->
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h3>Pratinjau Live: Kewaspadaan Isolasi</h3>
-                <p id="isoUpdatedLabel">Terakhir disinkronkan: menunggu respons API</p>
-              </div>
-              <a href="kewaspadaan-isolasi.html" class="btn btn-outline" style="padding:6px 10px;font-size:0.74rem;">Buka Modul →</a>
+            <div class="section-head">
+              <h3>Ringkasan Data Live Kewaspadaan Isolasi</h3>
+              <span class="sync-chip">
+                <span id="syncDot" class="sync-dot"></span>
+                <span id="syncText">Menghubungkan ke Google Sheets...</span>
+              </span>
             </div>
 
-            <div class="live-stats-row">
-              <div class="mini-stat">
-                <span>Total Supervisi</span>
-                <strong id="isoRespCount">—</strong>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Respons Supervisi</div>
+                <div id="kpiIsoResp" class="kpi-val">—</div>
+                <div id="kpiIsoUpdated" class="kpi-sub">Menunggu sinkronisasi</div>
               </div>
-              <div class="mini-stat">
-                <span>Master Unit</span>
-                <strong id="isoUnitCount">—</strong>
+              <div class="kpi-card">
+                <div class="kpi-label">Master Unit / Ruangan</div>
+                <div id="kpiIsoUnits" class="kpi-val">—</div>
+                <div class="kpi-sub">Cakupan unit rumah sakit</div>
               </div>
-              <div class="mini-stat">
-                <span>Master Elemen</span>
-                <strong id="isoElemCount">—</strong>
+              <div class="kpi-card">
+                <div class="kpi-label">Elemen Penilaian</div>
+                <div id="kpiIsoElems" class="kpi-val">—</div>
+                <div class="kpi-sub">Checklist kewaspadaan isolasi</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Baseline Kepatuhan 2025</div>
+                <div id="kpiIsoBase" class="kpi-val">—</div>
+                <div class="kpi-sub">Referensi data sheet <code>referensi2025</code></div>
               </div>
             </div>
 
-            <div id="isoTableContainer">
-              <div class="empty-state">Menghubungkan ke endpoint Google Apps Script Kewaspadaan Isolasi…</div>
+            <div class="section-head">
+              <h3>Akses Cepat Modul</h3>
+            </div>
+            <div class="module-grid">
+              <button type="button" class="mod-card" onclick="openModuleBySrc('hand-hygiene.html')">
+                <div class="mod-card-top">
+                  <div class="mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></div>
+                </div>
+                <h4>Audit Hand Hygiene</h4>
+                <p>Observasi WHO 5 Moments dan rekap kepatuhan per profesi serta unit.</p>
+              </button>
+
+              <button type="button" class="mod-card" onclick="openModuleBySrc('apd.html')">
+                <div class="mod-card-top">
+                  <div class="mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+                </div>
+                <h4>Audit Kepatuhan APD</h4>
+                <p>Pencatatan kepatuhan alat pelindung diri sesuai kewaspadaan transmisi.</p>
+              </button>
+
+              <button type="button" class="mod-card" onclick="openModuleBySrc('kewaspadaan-isolasi.html')">
+                <div class="mod-card-top">
+                  <div class="mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></div>
+                  <span class="nav-badge badge-live">LIVE</span>
+                </div>
+                <h4>Kewaspadaan Isolasi</h4>
+                <p>Audit elemen standar &amp; transmisi per ruangan terhubung Google Sheets.</p>
+              </button>
+
+              <button type="button" class="mod-card" onclick="openModuleBySrc('bundles-hais.html')">
+                <div class="mod-card-top">
+                  <div class="mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                </div>
+                <h4>Audit Bundles HAIs</h4>
+                <p>Kepatuhan bundle ISK, VAP, IADP, dan Phlebitis per unit pelayanan.</p>
+              </button>
+
+              <button type="button" class="mod-card" onclick="openModuleBySrc('surveilans.html')">
+                <div class="mod-card-top">
+                  <div class="mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                </div>
+                <h4>Surveilans HAIs</h4>
+                <p>Input dan pemantauan angka kejadian IADP, ISK, VAP, IDO, HAP, Plebitis, Dekubitus.</p>
+              </button>
+
+              <button type="button" class="mod-card" onclick="openModuleBySrc('mdro.html')">
+                <div class="mod-card-top">
+                  <div class="mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+                </div>
+                <h4>Surveilans MDRO</h4>
+                <p>Pelacakan organisme multiresisten (ESBL, MRSA, CRE, CRAB, CRPA, VRE).</p>
+              </button>
+
+              <button type="button" class="mod-card" onclick="openModuleBySrc('scorecard-eksekutif.html')">
+                <div class="mod-card-top">
+                  <div class="mod-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+                  <span class="nav-badge badge-lock">ADMIN</span>
+                </div>
+                <h4>Executive Scorecard</h4>
+                <p>Ringkasan eksekutif PPI terproteksi kata sandi admin, siap dicetak PDF.</p>
+              </button>
+
+              <button type="button" class="mod-card" onclick="openModuleBySrc('scorecard.html')">
+                <div class="mod-card-top">
+                  <div class="mod-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                  <span class="nav-badge badge-lock">ADMIN</span>
+                </div>
+                <h4>One-Page Scorecard</h4>
+                <p>Laporan satu halaman format A4 untuk bahan rapat pimpinan.</p>
+              </button>
+            </div>
+
+            <div class="api-bar">
+              <span>Endpoint Kewaspadaan Isolasi: <strong id="apiEndpointPreview">Default Web App</strong></span>
+              <button type="button" class="tb-btn" onclick="openApiModal()">Ubah URL API</button>
             </div>
           </div>
         </section>
 
-        <!-- Modules Grid -->
-        <section>
-          <div class="section-header" style="margin-bottom:12px;">
-            <h3>Modul Portal SIJATI</h3>
-            <span>7 modul operasional audit/surveilans + 1 scorecard eksekutif terkunci admin</span>
+        <!-- Container Iframe untuk Semua Modul -->
+        <section id="frameContainer">
+          <div id="frameLoading">
+            <div class="spinner"></div>
+            <span id="frameLoadingText">Memuat modul...</span>
           </div>
-
-          <div class="modules-grid">
-            <a href="hand-hygiene.html" class="mod-card">
-              <div class="mod-top">
-                <div class="mod-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
-                </div>
-                <span class="status-badge st-ok">Snapshot 96,5%*</span>
-              </div>
-              <h4>Audit Hand Hygiene</h4>
-              <p>Pemantauan 5 momen kebersihan tangan WHO lintas unit pelayanan dan 6 kelompok profesi nakes.</p>
-              <span class="mod-link">Buka hand-hygiene.html →</span>
-            </a>
-
-            <a href="apd.html" class="mod-card">
-              <div class="mod-top">
-                <div class="mod-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                </div>
-                <span class="status-badge st-ok">Snapshot 96,5%*</span>
-              </div>
-              <h4>Audit Kepatuhan APD</h4>
-              <p>Evaluasi ketepatan pemakaian, jenis, serta prosedur pelepasan Alat Pelindung Diri sesuai indikasi risiko.</p>
-              <span class="mod-link">Buka apd.html →</span>
-            </a>
-
-            <a href="kewaspadaan-isolasi.html" class="mod-card" style="border-color:#99f6e4;">
-              <div class="mod-top">
-                <div class="mod-icon" style="background:#ccfbf1;color:#0f766e;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
-                </div>
-                <span class="status-badge st-ok">LIVE API</span>
-              </div>
-              <h4>Kewaspadaan Isolasi</h4>
-              <p>Supervisi kewaspadaan standar &amp; transmisi (kontak, droplet, airborne) terintegrasi langsung Google Sheets.</p>
-              <span class="mod-link">Buka kewaspadaan-isolasi.html →</span>
-            </a>
-
-            <a href="bundles-hais.html" class="mod-card">
-              <div class="mod-top">
-                <div class="mod-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                </div>
-                <span class="status-badge st-muted">Modul Audit</span>
-              </div>
-              <h4>Audit Bundles HAIs</h4>
-              <p>Evaluasi kepatuhan paket pencegahan infeksi VAP, IAD/CLABSI, ISK/CAUTI, dan IDO sesuai PMK 27/2017.</p>
-              <span class="mod-link">Buka bundles-hais.html →</span>
-            </a>
-
-            <a href="surveilans.html" class="mod-card">
-              <div class="mod-top">
-                <div class="mod-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                </div>
-                <span class="status-badge st-muted">Surveilans</span>
-              </div>
-              <h4>Surveilans HAIs</h4>
-              <p>Pencatatan insiden HAIs bulanan, denominator hari rawat/pemakaian alat, serta tren insiden per ruangan.</p>
-              <span class="mod-link">Buka surveilans.html →</span>
-            </a>
-
-            <a href="mdro.html" class="mod-card">
-              <div class="mod-top">
-                <div class="mod-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                </div>
-                <span class="status-badge st-warn">Snapshot 85,0%</span>
-              </div>
-              <h4>Surveilans MDRO</h4>
-              <p>Monitoring organisme resisten multi-obat (MRSA, ESBL, CRPA, dll.) dan kepatuhan bundle isolasi kontak.</p>
-              <span class="mod-link">Buka mdro.html →</span>
-            </a>
-
-            <a href="investigasi-pajanan.html" class="mod-card">
-              <div class="mod-top">
-                <div class="mod-icon" style="background:var(--orange-50);color:var(--orange-600);">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
-                </div>
-                <span class="status-badge st-muted">Formulir &amp; Data</span>
-              </div>
-              <h4>Investigasi Pajanan</h4>
-              <p>Pelaporan dan investigasi insiden tertusuk jarum/benda tajam serta pajanan cairan tubuh petugas.</p>
-              <span class="mod-link">Buka investigasi-pajanan.html →</span>
-            </a>
-
-            <button type="button" class="mod-card mod-exec" onclick="openScorecardAccess()">
-              <div class="mod-top">
-                <div class="mod-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                </div>
-                <span class="status-badge" style="background:#f7941d;color:#fff;">ADMIN ONLY</span>
-              </div>
-              <h4>Executive Scorecard</h4>
-              <p>Ringkasan Eksekutif 1 halaman A4 siap cetak PDF untuk rapat bulanan &amp; akreditasi. Dilengkapi edit catatan, RTL, dan tanda tangan pengesahan.</p>
-              <span class="mod-link">Buka scorecard-eksekutif.html →</span>
-            </button>
-          </div>
-          <p style="font-size:0.72rem;color:var(--muted);margin-top:8px;">*Nilai 96,5% merupakan angka gabungan Hand Hygiene &amp; APD pada snapshot laporan 17 Desember 2026.</p>
+          <iframe id="moduleFrame" title="Modul SIJATI" loading="eager"></iframe>
         </section>
       </main>
-
-      <footer class="footer">
-        <span>© 2026 <strong>Komite PPI — RSD Gunung Jati Kota Cirebon</strong> · Portal SIJATI</span>
-        <span>Acuan PMK No. 27/2017 · Host: GitHub Pages (ppirsdgjcirebon/komiteppi)</span>
-      </footer>
     </div>
   </div>
 
-  <!-- Modal Login Admin -->
-  <div class="modal-overlay" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+  <!-- POP-UP WELCOME MODAL -->
+  <div id="welcomeModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="adminModalTitle">Akses Admin — Executive Scorecard</h3>
-        <button type="button" class="btn-close" onclick="closeModal('adminModal')" aria-label="Tutup">&times;</button>
+      <div class="modal-head-welcome">
+        <button type="button" class="modal-close" onclick="closeWelcomeModal()" aria-label="Tutup">&times;</button>
+        <div class="welcome-logos">
+          <div class="logo-slot" data-logo="rs" title="Logo RSD Gunung Jati"></div>
+          <div class="logo-slot" data-logo="ppi" title="Logo Komite PPI"></div>
+        </div>
+        <h2 id="welcomeTitle">Selamat Datang di SIJATI (Sistem Informasi PPI Gunung Jati)</h2>
+        <p>Portal Dashboard Komite PPI RSD Gunung Jati</p>
       </div>
-      <p class="modal-desc">Halaman <strong>scorecard-eksekutif.html</strong> berisi ringkasan rapat eksekutif dan pengesahan Komite PPI. Masukkan kata sandi admin untuk membuka sesi.</p>
-      <form onsubmit="handleAdminLogin(event)">
-        <label class="field-label" for="adminPwInput">Kata Sandi Admin</label>
-        <div class="input-group">
-          <input type="password" id="adminPwInput" class="field-input" autocomplete="current-password" placeholder="Masukkan kata sandi admin…" required />
-          <button type="button" class="btn-toggle-pw" onclick="togglePwVisibility('adminPwInput')" aria-label="Tampilkan kata sandi">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
+      <div class="modal-body">
+        <p>Portal ini menyatukan seluruh modul audit dan surveilans PPI RSD Gunung Jati Kota Cirebon dalam satu layar kerja terpadu.</p>
+        <div class="welcome-features">
+          <div>&bull; Klik tab pada <strong>sidebar kiri</strong> untuk membuka modul langsung di dalam portal.</div>
+          <div>&bull; Klik <strong>Muat Ulang</strong> untuk menyegarkan modul/data Google Sheets aktif.</div>
+          <div>&bull; Menu <strong>Executive &amp; One-Page Scorecard</strong> dilindungi verifikasi Mode Admin.</div>
         </div>
-        <div class="error-msg" id="adminPwError">Kata sandi admin tidak sesuai. Silakan coba kembali.</div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-outline" onclick="closeModal('adminModal')">Batal</button>
-          <button type="submit" class="btn btn-orange" id="btnVerifyAdmin">Verifikasi &amp; Buka Scorecard</button>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkHideWelcome" />
+          Jangan tampilkan lagi pop-up ini selama sesi browser ini
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="tb-btn primary btn-block" onclick="closeWelcomeModal()">Mulai Menggunakan SIJATI</button>
         </div>
-      </form>
-      <div class="help-note">Verifikasi dilakukan dengan hash <strong>SHA-256</strong> di sisi browser menggunakan sesi sementara (<code>sessionStorage</code>). Tutup tab atau klik <em>Kunci</em> setelah rapat selesai.</div>
+      </div>
     </div>
   </div>
 
-  <!-- Modal Pengaturan Endpoint API -->
-  <div class="modal-overlay" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
-    <div class="modal-box teal-top">
+  <!-- MODAL LOGIN ADMIN (SHA-256) -->
+  <div id="adminModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-box" style="max-width:400px;">
       <div class="modal-head">
-        <h3 id="apiModalTitle">Pengaturan Endpoint API</h3>
-        <button type="button" class="btn-close" onclick="closeModal('apiModal')" aria-label="Tutup">&times;</button>
+        <h3 id="adminModalTitle">Verifikasi Mode Admin</h3>
+        <button type="button" onclick="closeModal('adminModal')" aria-label="Tutup">&times;</button>
       </div>
-      <p class="modal-desc">Atur URL Web App Google Apps Script (<code>doGet</code>) untuk modul <strong>Kewaspadaan Isolasi</strong>. Perubahan disimpan lokal pada browser ini.</p>
-      <form onsubmit="saveCustomApiUrl(event)">
-        <label class="field-label" for="apiUrlInput">URL API Kewaspadaan Isolasi</label>
-        <input type="url" id="apiUrlInput" class="field-input" style="padding-right:13px;" required />
-        <div class="modal-actions">
-          <button type="button" class="btn btn-outline" onclick="resetDefaultApiUrl()">Reset Default</button>
-          <button type="submit" class="btn btn-teal">Simpan &amp; Muat Ulang</button>
+      <form class="modal-body" onsubmit="handleAdminLogin(event)">
+        <p style="color:var(--muted);font-size:12.5px;">Masukkan kata sandi admin Komite PPI untuk membuka Executive Scorecard dan One-Page Scorecard di dalam portal.</p>
+        <div>
+          <label class="field-label" for="adminPwInput">Kata Sandi Admin</label>
+          <div class="input-wrap">
+            <input id="adminPwInput" class="text-input" type="password" placeholder="Masukkan kata sandi..." autocomplete="current-password" required />
+            <button type="button" class="tb-btn" onclick="togglePwVisibility('adminPwInput')">Lihat</button>
+          </div>
+          <div id="adminPwError" class="err-msg" style="margin-top:6px;">Kata sandi tidak sesuai.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="tb-btn" onclick="closeModal('adminModal')">Batal</button>
+          <button type="submit" class="tb-btn primary">Buka Akses Admin</button>
         </div>
       </form>
-      <div class="help-note">Pastikan deployment Google Apps Script diatur ke akses <em>Siapa saja</em> agar tidak terkena pemblokiran CORS di GitHub Pages.</div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN URL API KEWASPADAAN ISOLASI -->
+  <div id="apiModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 id="apiModalTitle">Pengaturan URL API Kewaspadaan Isolasi</h3>
+        <button type="button" onclick="closeModal('apiModal')" aria-label="Tutup">&times;</button>
+      </div>
+      <form class="modal-body" onsubmit="saveApiUrl(event)">
+        <p style="color:var(--muted);font-size:12.5px;">Dipakai untuk menampilkan ringkasan live Kewaspadaan Isolasi di Beranda Portal.</p>
+        <div>
+          <label class="field-label" for="apiUrlInput">URL Web App Google Apps Script</label>
+          <input id="apiUrlInput" class="text-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="tb-btn" onclick="resetApiUrl()">Reset Default</button>
+          <button type="button" class="tb-btn" onclick="closeModal('apiModal')">Batal</button>
+          <button type="submit" class="tb-btn primary">Simpan &amp; Sinkronkan</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
-    // ====== KONFIGURASI PORTAL SIJATI ======
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyVHoAUpVGICFP5gn2bLn483joyK9TmAXgcZbBdd5z_uvcoNVFPnwkIevMc3andNFMlKw/exec';
-    const ADMIN_HASH_SHA256 = '5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e';
-    const SESSION_KEY = 'sijati_admin_auth';
+    // =========================================================================
+    // 1. KONFIGURASI LOGO (TEMPEL BASE64 ATAU PATH FILE PNG DI SINI)
+    // Contoh base64: 'data:image/png;base64,iVBORw0KGgo...'
+    // Contoh file lokal: 'logo-rsdgj.png' dan 'logo-kppi.png'
+    // =========================================================================
+    const LOGO_RSDGJ_SRC = '';
+    const LOGO_KPPI_SRC = '';
+
+    // =========================================================================
+    // 2. KONFIGURASI API & AUTENTIKASI ADMIN
+    // URL default diambil langsung dari file kewaspadaan-isolasi.html saat ini
+    // =========================================================================
+    const DEFAULT_ISO_API_URL = 'https://script.google.com/macros/s/AKfycbw0JdL2HoGjo34hW_X1mzvNicHWQx2Sw0mq7vdqp_MRerGz8tgeKTZsBT3wIIfdVuW9HQ/exec';
     const API_STORAGE_KEY = 'sijati_iso_api_url';
+    const ADMIN_HASH_SHA256 = '5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e';
+    // Sesuaikan nama SESSION_KEY di bawah jika scorecard-eksekutif.html memakai nama kunci lain
+    const ADMIN_SESSION_KEY = 'sijati_admin_unlocked';
+    const WELCOME_HIDE_KEY = 'sijati_hide_welcome_session';
 
-    // Opsional: tempel URL atau data:image/png;base64,... logo resmi RSD Gunung Jati di sini
-    const LOGO_RS_SRC = '';
+    let currentModuleSrc = '';
+    let pendingAdminBtn = null;
 
-    function getActiveApiUrl() {
-      try {
-        const custom = localStorage.getItem(API_STORAGE_KEY);
-        return (custom && custom.startsWith('https://')) ? custom : DEFAULT_API_URL;
-      } catch (e) { return DEFAULT_API_URL; }
+    // Fallback SVG sementara selama LOGO_RSDGJ_SRC / LOGO_KPPI_SRC masih kosong
+    const FALLBACK_SVG_RS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 11h6"/><path d="M12 8v6"/></svg>';
+    const FALLBACK_SVG_PPI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>';
+
+    function mountLogos() {
+      document.querySelectorAll('.logo-slot').forEach(slot => {
+        const type = slot.getAttribute('data-logo');
+        const src = type === 'rs' ? LOGO_RSDGJ_SRC : LOGO_KPPI_SRC;
+        const alt = type === 'rs' ? 'Logo RSD Gunung Jati' : 'Logo Komite PPI';
+        const fallback = type === 'rs' ? FALLBACK_SVG_RS : FALLBACK_SVG_PPI;
+        if (src) {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = alt;
+          img.onerror = () => { slot.innerHTML = fallback; };
+          slot.innerHTML = '';
+          slot.appendChild(img);
+        } else {
+          slot.innerHTML = fallback;
+        }
+      });
     }
 
-    if (LOGO_RS_SRC) {
-      const slot = document.getElementById('sidebarLogo');
-      if (slot) slot.innerHTML = '<img src="' + LOGO_RS_SRC + '" alt="Logo RSD Gunung Jati" />';
-    }
-
-    // ====== JAM REAL-TIME ======
+    // Jam WIB di topbar
     function updateClock() {
+      const el = document.getElementById('liveClock');
+      if (!el) return;
       const now = new Date();
-      const str = now.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) +
-        ' · ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
-      document.getElementById('liveClock').textContent = 'RSD Gunung Jati Kota Cirebon · ' + str;
+      el.textContent = now.toLocaleString('id-ID', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      }) + ' WIB';
     }
-    updateClock();
-    setInterval(updateClock, 30000);
 
-    // ====== SIDEBAR RESPONSIVE ======
+    // Sidebar Mobile
     function toggleSidebar(open) {
-      document.getElementById('sidebar').classList.toggle('open', open);
-      document.getElementById('sidebarBackdrop').classList.toggle('open', open);
+      document.getElementById('sidebar').classList.toggle('open', !!open);
+      document.getElementById('sidebarBackdrop').classList.toggle('open', !!open);
     }
 
-    // ====== SHA-256 & PARSER BERSAMA ======
-    async function sha256Hex(str) {
-  if (window.crypto && window.crypto.subtle && window.isSecureContext) {
-    const buf = new TextEncoder().encode(str);
-    const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
-    return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  // Pure-JS SHA-256 fallback (untuk uji lokal file:// di browser lama)
-  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
-  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-  const bytes = Array.from(new TextEncoder().encode(str));
-  const bitLen = bytes.length * 8;
-  bytes.push(0x80);
-  while (bytes.length % 64 !== 56) bytes.push(0);
-  const hi = Math.floor(bitLen / 0x100000000);
-  const lo = bitLen >>> 0;
-  for (let i = 3; i >= 0; i--) bytes.push((hi >>> (i * 8)) & 0xff);
-  for (let i = 3; i >= 0; i--) bytes.push((lo >>> (i * 8)) & 0xff);
-  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
-  for (let i = 0; i < bytes.length; i += 64) {
-    const w = new Array(64);
-    for (let j = 0; j < 16; j++) {
-      w[j] = ((bytes[i+j*4] << 24) | (bytes[i+j*4+1] << 16) | (bytes[i+j*4+2] << 8) | bytes[i+j*4+3]) >>> 0;
-    }
-    for (let j = 16; j < 64; j++) {
-      const s0 = (rotr(w[j-15], 7) ^ rotr(w[j-15], 18) ^ (w[j-15] >>> 3)) >>> 0;
-      const s1 = (rotr(w[j-2], 17) ^ rotr(w[j-2], 19) ^ (w[j-2] >>> 10)) >>> 0;
-      w[j] = (w[j-16] + s0 + w[j-7] + s1) >>> 0;
-    }
-    let [a, b, c, d, e, f, g, hh] = H;
-    for (let j = 0; j < 64; j++) {
-      const S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
-      const ch = ((e & f) ^ ((~e) & g)) >>> 0;
-      const t1 = (hh + S1 + ch + K[j] + w[j]) >>> 0;
-      const S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
-      const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
-      const t2 = (S0 + maj) >>> 0;
-      hh = g; g = f; f = e; e = (d + t1) >>> 0;
-      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
-    }
-    H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
-    H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+hh)>>>0;
-  }
-  return H.map(v => v.toString(16).padStart(8, '0')).join('');
-}
-
-    function parseIsolationApiPayload(payload) {
-  const result = {
-    ok: false,
-    updatedAt: null,
-    responses: [],
-    units: [],
-    elements: [],
-    compliancePct: null,
-    complianceMethod: '',
-    sampleCount: 0
-  };
-  if (!payload) return result;
-  if (Array.isArray(payload)) {
-    result.responses = payload;
-  } else if (typeof payload === 'object') {
-    const keys = Object.keys(payload);
-    const findKey = (regexList) => {
-      for (const re of regexList) {
-        const hit = keys.find(k => re.test(k) && Array.isArray(payload[k]));
-        if (hit) return payload[hit];
-      }
-      return null;
-    };
-    const resp = findKey([
-      /^(form_?responses?|responses?|respon|supervisi|audit|data_?audit|records?|rows?)$/i,
-      /^data$/i,
-      /(respon|supervisi|audit|input|hasil)/i
-    ]);
-    const units = findKey([/master[_\s-]*unit/i, /^(units?|ruangan|daftar[_\s-]*unit)$/i]);
-    const elems = findKey([/master[_\s-]*elemen/i, /^(elements?|elemen|indikator|checklist)$/i]);
-
-    result.responses = resp || [];
-    result.units = units || [];
-    result.elements = elems || [];
-
-    if (!result.responses.length) {
-      const fallbackArrKey = keys.find(k =>
-        Array.isArray(payload[k]) &&
-        !/unit|elemen|referensi|ref|master/i.test(k) &&
-        payload[k].length > 0 &&
-        typeof payload[k][0] === 'object'
-      );
-      if (fallbackArrKey) result.responses = payload[fallbackArrKey];
+    // Modal Utility
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
     }
 
-    const tsKey = keys.find(k => /update|timestamp|waktu|generated|sync|last/i.test(k) && (typeof payload[k] === 'string' || typeof payload[k] === 'number'));
-    if (tsKey) result.updatedAt = payload[tsKey];
-  }
-
-  result.sampleCount = result.responses.length;
-  result.ok = true;
-
-  // Hitung % kepatuhan secara defensif tanpa mengarang angka
-  if (result.responses.length > 0) {
-    // 1) Cek apakah ada kolom persentase/skor numerik eksplisit per baris
-    const sampleKeys = Object.keys(result.responses[0] || {});
-    const pctKey = sampleKeys.find(k => /persen|kepatuhan|capaian|compliance|skor\s*%|nilai\s*%/i.test(k));
-    if (pctKey) {
-      const nums = result.responses.map(r => {
-        const raw = r[pctKey];
-        if (raw === null || raw === undefined || raw === '') return NaN;
-        const cleaned = String(raw).replace('%', '').replace(',', '.').trim();
-        let n = parseFloat(cleaned);
-        if (!Number.isFinite(n)) return NaN;
-        if (n > 0 && n <= 1 && !String(raw).includes('%')) n *= 100;
-        return (n >= 0 && n <= 100) ? n : NaN;
-      }).filter(n => Number.isFinite(n));
-      if (nums.length > 0) {
-        result.compliancePct = nums.reduce((a, b) => a + b, 0) / nums.length;
-        result.complianceMethod = 'Rata-rata kolom ' + pctKey;
-        return result;
-      }
+    function openWelcomeModal() {
+      document.getElementById('welcomeModal').classList.add('show');
     }
-    // 2) Hitung dari rasio nilai Ya/Patuh/Sesuai vs Tidak/Tidak Patuh/Tidak Sesuai
-    let yes = 0, no = 0;
-    result.responses.forEach(row => {
-      Object.entries(row || {}).forEach(([k, v]) => {
-        if (/timestamp|waktu|tanggal|unit|ruang|petugas|observer|nama|catatan|rekomendasi|email|id/i.test(k)) return;
-        const val = String(v ?? '').trim().toLowerCase();
-        if (['ya', 'yes', 'patuh', 'sesuai', 'done', 'ok', '1', 'true', 'terpenuhi', 'lengkap'].includes(val)) yes++;
-        else if (['tidak', 'no', 'tidak patuh', 'tidak sesuai', 'belum', '0', 'false', 'tidak terpenuhi'].includes(val)) no++;
+
+    function closeWelcomeModal() {
+      const chk = document.getElementById('chkHideWelcome');
+      try {
+        if (chk && chk.checked) sessionStorage.setItem(WELCOME_HIDE_KEY, '1');
+      } catch (e) {}
+      closeModal('welcomeModal');
+    }
+
+    // Klik backdrop luar modal untuk menutup
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          if (overlay.id === 'welcomeModal') closeWelcomeModal();
+          else closeModal(overlay.id);
+        }
       });
     });
-    if (yes + no > 0) {
-      result.compliancePct = (yes / (yes + no)) * 100;
-      result.complianceMethod = yes + '/' + (yes + no) + ' item patuh';
-    }
-  }
-  return result;
-}
 
-function fmtPct(v) {
-  if (v === null || v === undefined || !Number.isFinite(Number(v))) return '—';
-  return Number(v).toFixed(1).replace('.', ',') + '%';
-}
+    // Tutup modal dengan tombol Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.show').forEach(m => {
+          if (m.id === 'welcomeModal') closeWelcomeModal();
+          else m.classList.remove('show');
+        });
+      }
+    });
 
-function fmtDateTime(val) {
-  if (!val) return '—';
-  const d = new Date(val);
-  if (isNaN(d.getTime())) return String(val);
-  return d.toLocaleString('id-ID', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit'
-  }) + ' WIB';
-}
-
-function escHtml(str) {
-  return String(str ?? '').replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[m]));
-}
-
-    // ====== STATUS & AUTH ADMIN ======
+    // Status Admin
     function isAdminUnlocked() {
-      try { return sessionStorage.getItem(SESSION_KEY) === ADMIN_HASH_SHA256; }
+      try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === ADMIN_HASH_SHA256; }
       catch (e) { return false; }
     }
 
     function refreshAdminUI() {
       const unlocked = isAdminUnlocked();
-      document.getElementById('adminDot').classList.toggle('unlocked', unlocked);
-      document.getElementById('adminStatusLabel').textContent = unlocked ? 'Sesi: Admin Aktif' : 'Sesi: Publik';
-      document.getElementById('btnLockSession').style.display = unlocked ? 'inline-block' : 'none';
-      const badge = document.getElementById('sidebarLockBadge');
-      badge.textContent = unlocked ? 'AKTIF' : 'ADMIN';
-      badge.style.background = unlocked ? '#22c55e' : '#f7941d';
-      badge.style.color = unlocked ? '#052e16' : '#fff';
-    }
-    refreshAdminUI();
+      const btn = document.getElementById('btnAdminToggle');
+      const txt = document.getElementById('adminToggleText');
+      const badges = [document.getElementById('badgeExec'), document.getElementById('badgeOnePage')];
 
-    function openScorecardAccess() {
-      toggleSidebar(false);
-      if (isAdminUnlocked()) {
-        window.location.href = 'scorecard-eksekutif.html';
-        return;
+      if (unlocked) {
+        btn.classList.remove('admin-off');
+        btn.classList.add('admin-on');
+        txt.textContent = 'Admin Aktif';
+        badges.forEach(b => { if (b) { b.textContent = 'BUKA'; b.className = 'nav-badge badge-open'; } });
+      } else {
+        btn.classList.remove('admin-on');
+        btn.classList.add('admin-off');
+        txt.textContent = 'Mode Admin';
+        badges.forEach(b => { if (b) { b.textContent = 'ADMIN'; b.className = 'nav-badge badge-lock'; } });
       }
-      document.getElementById('adminPwError').classList.remove('show');
-      document.getElementById('adminPwInput').value = '';
-      document.getElementById('adminModal').classList.add('open');
-      setTimeout(() => document.getElementById('adminPwInput').focus(), 80);
+    }
+
+    function handleAdminToggle() {
+      if (isAdminUnlocked()) {
+        try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
+        refreshAdminUI();
+        const activeBtn = document.querySelector('.nav-btn.active');
+        if (activeBtn && activeBtn.dataset.admin === 'true') {
+          loadHome(document.querySelector('.nav-btn[data-view="home"]'));
+        }
+      } else {
+        pendingAdminBtn = null;
+        document.getElementById('adminPwError').style.display = 'none';
+        document.getElementById('adminPwInput').value = '';
+        document.getElementById('adminModal').classList.add('show');
+        setTimeout(() => document.getElementById('adminPwInput').focus(), 80);
+      }
+    }
+
+    async function sha256Hex(str) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('Browser memerlukan HTTPS atau localhost untuk verifikasi SHA-256.');
+      }
+      const enc = new TextEncoder().encode(str);
+      const buf = await window.crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
     async function handleAdminLogin(e) {
       e.preventDefault();
       const pw = document.getElementById('adminPwInput').value;
       const errEl = document.getElementById('adminPwError');
-      const btn = document.getElementById('btnVerifyAdmin');
-      btn.disabled = true;
+      errEl.style.display = 'none';
       try {
         const hash = await sha256Hex(pw);
         if (hash === ADMIN_HASH_SHA256) {
-          sessionStorage.setItem(SESSION_KEY, hash);
-          errEl.classList.remove('show');
+          try { sessionStorage.setItem(ADMIN_SESSION_KEY, ADMIN_HASH_SHA256); } catch (err) {}
           refreshAdminUI();
           closeModal('adminModal');
-          window.location.href = 'scorecard-eksekutif.html';
+          if (pendingAdminBtn) {
+            const target = pendingAdminBtn;
+            pendingAdminBtn = null;
+            loadModule(target);
+          }
         } else {
-          errEl.classList.add('show');
+          errEl.textContent = 'Kata sandi tidak sesuai.';
+          errEl.style.display = 'block';
         }
-      } finally {
-        btn.disabled = false;
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
       }
-    }
-
-    function lockAdminSession() {
-      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-      refreshAdminUI();
     }
 
     function togglePwVisibility(id) {
@@ -1312,146 +1348,176 @@ function escHtml(str) {
       inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+    // Navigasi Portal (Beranda & Iframe)
+    function setActiveNavButton(btn) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
     }
 
-    document.querySelectorAll('.modal-overlay').forEach(ov => {
-      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(ov => ov.classList.remove('open'));
-    });
-
-    // ====== PENGATURAN API ======
-    function openApiModal() {
-      document.getElementById('apiUrlInput').value = getActiveApiUrl();
-      document.getElementById('apiModal').classList.add('open');
-    }
-    function saveCustomApiUrl(e) {
-      e.preventDefault();
-      const val = document.getElementById('apiUrlInput').value.trim();
-      try { localStorage.setItem(API_STORAGE_KEY, val); } catch (err) {}
-      closeModal('apiModal');
-      loadIsolationData(true);
-    }
-    function resetDefaultApiUrl() {
-      try { localStorage.removeItem(API_STORAGE_KEY); } catch (err) {}
-      document.getElementById('apiUrlInput').value = DEFAULT_API_URL;
-      closeModal('apiModal');
-      loadIsolationData(true);
+    function loadHome(btn) {
+      currentModuleSrc = '';
+      setActiveNavButton(btn || document.querySelector('.nav-btn[data-view="home"]'));
+      document.getElementById('topbarTitle').textContent = (btn && btn.dataset.title) || 'Ringkasan Portal SIJATI';
+      document.getElementById('topbarSubtitle').textContent = (btn && btn.dataset.subtitle) || 'Sistem Informasi PPI RSD Gunung Jati Kota Cirebon';
+      document.getElementById('openTabBtn').hidden = true;
+      document.getElementById('frameContainer').style.display = 'none';
+      document.getElementById('homeView').style.display = 'block';
+      toggleSidebar(false);
     }
 
-    // ====== LIVE FETCH KEWASPADAAN ISOLASI ======
-    async function loadIsolationData(manualRefresh) {
-      const dot = document.getElementById('syncDot');
-      const syncText = document.getElementById('syncText');
-      const kpiVal = document.getElementById('kpiIsoValue');
-      const kpiSub = document.getElementById('kpiIsoSub');
-      const kpiBadge = document.getElementById('kpiIsoBadge');
-      const tableWrap = document.getElementById('isoTableContainer');
+    function loadModule(btn) {
+      if (!btn) return;
+      const src = btn.dataset.src;
+      if (!src) return;
 
-      dot.className = 'sync-dot';
-      syncText.textContent = manualRefresh ? 'Isolasi: Menyegarkan…' : 'Isolasi: Memuat API…';
+      // Proteksi admin untuk Scorecard
+      if (btn.dataset.admin === 'true' && !isAdminUnlocked()) {
+        pendingAdminBtn = btn;
+        document.getElementById('adminPwError').style.display = 'none';
+        document.getElementById('adminPwInput').value = '';
+        document.getElementById('adminModal').classList.add('show');
+        setTimeout(() => document.getElementById('adminPwInput').focus(), 80);
+        toggleSidebar(false);
+        return;
+      }
 
-      try {
-        const url = getActiveApiUrl();
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 14000);
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + '_ts=' + Date.now(), {
-          method: 'GET',
-          signal: controller.signal,
-          redirect: 'follow'
-        });
-        clearTimeout(timer);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-        const parsed = parseIsolationApiPayload(json);
+      currentModuleSrc = src;
+      setActiveNavButton(btn);
+      document.getElementById('topbarTitle').textContent = btn.dataset.title || src;
+      document.getElementById('topbarSubtitle').textContent = btn.dataset.subtitle || 'Modul SIJATI';
+      document.getElementById('openTabBtn').hidden = false;
 
-        // Update counts
-        document.getElementById('isoRespCount').textContent = parsed.sampleCount;
-        document.getElementById('isoUnitCount').textContent = parsed.units.length || '—';
-        document.getElementById('isoElemCount').textContent = parsed.elements.length || '—';
-        document.getElementById('isoUpdatedLabel').textContent =
-          'Sinkronisasi: ' + (parsed.updatedAt ? fmtDateTime(parsed.updatedAt) : fmtDateTime(new Date()));
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('frameContainer').style.display = 'block';
 
-        // Update KPI + Chart
-        const chartBar = document.getElementById('chartIsoBar');
-        const chartVal = document.getElementById('chartIsoVal');
-        if (parsed.compliancePct !== null) {
-          const pct = Math.max(0, Math.min(100, parsed.compliancePct));
-          kpiVal.textContent = fmtPct(pct);
-          kpiSub.textContent = parsed.sampleCount + ' supervisi · ' + parsed.complianceMethod;
-          chartVal.textContent = fmtPct(pct);
-          chartBar.style.width = pct.toFixed(1) + '%';
-          if (pct >= 85) {
-            kpiBadge.className = 'status-badge st-ok';
-            kpiBadge.textContent = '✓ Tercapai (≥85%)';
-            chartBar.className = 'bar-fill fill-green';
-            chartVal.style.color = 'var(--green)';
-          } else if (pct >= 75) {
-            kpiBadge.className = 'status-badge st-warn';
-            kpiBadge.textContent = '! Perlu Perhatian (75–84,9%)';
-            chartBar.className = 'bar-fill fill-orange';
-            chartVal.style.color = 'var(--amber)';
-          } else {
-            kpiBadge.className = 'status-badge st-bad';
-            kpiBadge.textContent = '× Di Bawah Target (<75%)';
-            chartBar.className = 'bar-fill fill-red';
-            chartVal.style.color = 'var(--red)';
-          }
-        } else {
-          kpiVal.textContent = parsed.sampleCount > 0 ? parsed.sampleCount + ' Data' : '0 Data';
-          kpiSub.textContent = 'Terhubung ke Google Sheets (' + (parsed.units.length || 0) + ' unit terdaftar)';
-          kpiBadge.className = 'status-badge st-ok';
-          kpiBadge.textContent = '● Live Terhubung';
-          chartVal.textContent = parsed.sampleCount > 0 ? parsed.sampleCount + ' entri' : 'Belum ada data';
-          chartBar.style.width = '0%';
-        }
+      const loader = document.getElementById('frameLoading');
+      const loaderText = document.getElementById('frameLoadingText');
+      const frame = document.getElementById('moduleFrame');
 
-        // Render 5 terbaru secara defensif
-        if (parsed.responses.length > 0) {
-          const rows = parsed.responses.slice(-5).reverse();
-          const allKeys = Object.keys(rows[0] || {});
-          const findCol = (re) => allKeys.find(k => re.test(k));
-          const colDate = findCol(/timestamp|tanggal|waktu|tgl/i) || allKeys[0];
-          const colUnit = findCol(/unit|ruang|ruangan|lokasi/i) || allKeys[1];
-          const colObs = findCol(/observer|auditor|petugas|ipcn|nama|pengisi/i) || allKeys[2];
-          const colScore = findCol(/persen|kepatuhan|skor|nilai|status|hasil|kategori/i);
+      loaderText.textContent = 'Memuat ' + (btn.dataset.title || src) + '...';
+      loader.style.display = 'flex';
 
-          let html = '<div class="table-wrap"><table><thead><tr>' +
-            '<th>Waktu</th><th>Unit</th><th>' + escHtml(colObs || 'Petugas') + '</th>' +
-            (colScore ? '<th>' + escHtml(colScore) + '</th>' : '') +
-            '</tr></thead><tbody>';
-          rows.forEach(r => {
-            html += '<tr>' +
-              '<td>' + escHtml(colDate ? fmtDateTime(r[colDate]) : '—') + '</td>' +
-              '<td><strong>' + escHtml(colUnit ? r[colUnit] : '—') + '</strong></td>' +
-              '<td>' + escHtml(colObs ? r[colObs] : '—') + '</td>' +
-              (colScore ? '<td>' + escHtml(r[colScore]) + '</td>' : '') +
-              '</tr>';
-          });
-          html += '</tbody></table></div>';
-          tableWrap.innerHTML = html;
-        } else {
-          tableWrap.innerHTML = '<div class="empty-state">Koneksi API berhasil, namun belum ada baris supervisi tercatat di spreadsheet.</div>';
-        }
+      frame.onload = () => {
+        loader.style.display = 'none';
+      };
+      frame.src = src;
+      toggleSidebar(false);
+    }
 
-        dot.className = 'sync-dot ok';
-        syncText.textContent = 'Isolasi: Live (' + parsed.sampleCount + ' data)';
-      } catch (err) {
-        dot.className = 'sync-dot err';
-        syncText.textContent = 'Isolasi: Offline / CORS';
-        kpiVal.textContent = '—';
-        kpiSub.textContent = 'API tidak terjangkau saat ini (periksa koneksi atau akses Web App)';
-        kpiBadge.className = 'status-badge st-muted';
-        kpiBadge.textContent = 'Offline / Menunggu API';
-        document.getElementById('isoUpdatedLabel').textContent = 'Gagal memuat: ' + (err.name === 'AbortError' ? 'Timeout' : err.message);
-        tableWrap.innerHTML = '<div class="empty-state">Tidak dapat terhubung ke endpoint Google Apps Script saat ini. Pastikan perangkat terhubung internet dan Web App aktif, lalu klik <strong>Segarkan</strong>.</div>';
+    function openModuleBySrc(src) {
+      const btn = document.querySelector(`.nav-btn[data-src="${src}"]`);
+      if (btn) loadModule(btn);
+    }
+
+    // Muat Ulang stabil lintas domain (frame.src = frame.src)
+    function reloadActiveView() {
+      if (currentModuleSrc) {
+        const frame = document.getElementById('moduleFrame');
+        const loader = document.getElementById('frameLoading');
+        document.getElementById('frameLoadingText').textContent = 'Memuat ulang modul...';
+        loader.style.display = 'flex';
+        frame.src = frame.src;
+      } else {
+        loadIsolationSummary();
       }
     }
 
-    loadIsolationData(false);
+    // Buka modul aktif di tab baru (opsional, bukan perilaku default klik sidebar)
+    function openCurrentInNewTab() {
+      if (currentModuleSrc) {
+        window.open(currentModuleSrc, '_blank', 'noopener');
+      }
+    }
+
+    // Sinkronisasi Live Ringkasan Kewaspadaan Isolasi di Beranda
+    function getActiveApiUrl() {
+      try {
+        const custom = localStorage.getItem(API_STORAGE_KEY);
+        return (custom && custom.startsWith('https://')) ? custom : DEFAULT_ISO_API_URL;
+      } catch (e) {
+        return DEFAULT_ISO_API_URL;
+      }
+    }
+
+    function openApiModal() {
+      document.getElementById('apiUrlInput').value = getActiveApiUrl();
+      document.getElementById('apiModal').classList.add('show');
+    }
+
+    function saveApiUrl(e) {
+      e.preventDefault();
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (!val.startsWith('https://')) return;
+      try { localStorage.setItem(API_STORAGE_KEY, val); } catch (err) {}
+      closeModal('apiModal');
+      loadIsolationSummary();
+    }
+
+    function resetApiUrl() {
+      try { localStorage.removeItem(API_STORAGE_KEY); } catch (err) {}
+      document.getElementById('apiUrlInput').value = DEFAULT_ISO_API_URL;
+    }
+
+    async function loadIsolationSummary() {
+      const apiUrl = getActiveApiUrl();
+      const dot = document.getElementById('syncDot');
+      const syncText = document.getElementById('syncText');
+      const preview = document.getElementById('apiEndpointPreview');
+
+      preview.textContent = apiUrl === DEFAULT_ISO_API_URL ? 'Default Web App (kewaspadaan-isolasi.html)' : 'URL Kustom';
+      dot.className = 'sync-dot';
+      syncText.textContent = 'Menyinkronkan...';
+
+      try {
+        const sep = apiUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${apiUrl}${sep}action=all&t=${Date.now()}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message || 'Respons tidak valid');
+
+        const units = Array.isArray(json.masterUnit) ? json.masterUnit : [];
+        const elems = Array.isArray(json.masterElemen) ? json.masterElemen : [];
+        const rows = Array.isArray(json.data) ? json.data : [];
+        const ref2025 = Array.isArray(json.referensi2025) ? json.referensi2025 : [];
+
+        document.getElementById('kpiIsoResp').textContent = rows.length;
+        document.getElementById('kpiIsoUnits').textContent = units.length;
+        document.getElementById('kpiIsoElems').textContent = elems.length;
+
+        const baseRow = ref2025.find(r => String(r.Elemen || '').toLowerCase().includes('rata-rata'));
+        document.getElementById('kpiIsoBase').textContent =
+          baseRow && baseRow['Kepatuhan 2025 (%)'] !== undefined
+            ? parseFloat(baseRow['Kepatuhan 2025 (%)']).toFixed(2) + '%'
+            : '—';
+
+        document.getElementById('kpiIsoUpdated').textContent = json.updatedAt
+          ? 'Update: ' + json.updatedAt
+          : 'Tersinkron dari Google Sheets';
+
+        dot.className = 'sync-dot ok';
+        syncText.textContent = 'Terhubung Google Sheets';
+      } catch (err) {
+        dot.className = 'sync-dot err';
+        syncText.textContent = 'Offline / gagal sinkron';
+        document.getElementById('kpiIsoUpdated').textContent = 'Cek koneksi atau URL API';
+      }
+    }
+
+    // Inisialisasi
+    mountLogos();
+    updateClock();
+    setInterval(updateClock, 30000);
+    refreshAdminUI();
+    loadIsolationSummary();
+
+    // Tampilkan pop-up selamat datang otomatis (kecuali ditutup untuk sesi ini)
+    try {
+      if (sessionStorage.getItem(WELCOME_HIDE_KEY) !== '1') {
+        openWelcomeModal();
+      }
+    } catch (e) {
+      openWelcomeModal();
+    }
   </script>
 </body>
 </html>
