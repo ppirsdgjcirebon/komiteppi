@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Cetak Semua Data PPI</title>
+  <style>
+    :root { --green:#007f86; --green-dark:#00545e; --teal:#08a7ad; --orange:#f7941d; --ink:#16464c; --muted:#63777b; --page:#f5fafb; --line:#d6e8e9; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--page); color:var(--ink); font-family:Inter,Segoe UI,Arial,sans-serif; }
+    .top { background:linear-gradient(135deg,#00727d,#08a7ad); color:#fff; padding:24px 30px 26px; border-bottom:4px solid var(--orange); }
+    .top-row { display:flex; justify-content:space-between; gap:18px; align-items:flex-start; }
+    .eyebrow { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#fff4d8; }
+    h1 { margin:7px 0 5px; font-size:clamp(1.35rem,2.6vw,2.1rem); letter-spacing:-.03em; }
+    .sub { color:#e4ffff; font-size:.86rem; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { border:1px solid rgba(255,255,255,.28); border-radius:9px; background:rgba(255,255,255,.13); color:#fff; padding:9px 12px; font-weight:700; cursor:pointer; text-decoration:none; font-size:.78rem; }
+    .btn-primary { background:var(--orange); border-color:var(--orange); }
+    .btn:hover { filter:brightness(1.06); }
+    main { max-width:1700px; margin:0 auto; padding:18px 24px 34px; }
+    .status { display:flex; align-items:center; gap:8px; margin-bottom:14px; color:var(--muted); font-size:.78rem; }
+    .dot { width:9px; height:9px; border-radius:50%; background:#f59e0b; display:inline-block; }
+    .dot.ok { background:#10b981; }
+    .dot.error { background:#ef4444; }
+    .filters,.card,.summary-card { background:#fff; border:1px solid var(--line); border-radius:13px; box-shadow:0 5px 18px rgba(15,70,50,.05); }
+    .filters { display:flex; align-items:end; gap:10px; flex-wrap:wrap; padding:14px 15px; margin-bottom:16px; border-left:4px solid var(--orange); }
+    .filters label { display:flex; flex-direction:column; gap:5px; color:var(--muted); font-size:.72rem; font-weight:800; }
+    .filters select { min-width:145px; padding:8px 10px; color:var(--ink); background:#fff; border:1px solid #b9d7da; border-radius:8px; font:inherit; font-size:.78rem; }
+    .filter-note { color:var(--muted); font-size:.72rem; padding-bottom:9px; }
+    .summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+    .summary-card { padding:14px 16px; }
+    .summary-label { color:var(--muted); font-size:.75rem; font-weight:700; }
+    .summary-value { color:var(--green); font-size:1.55rem; font-weight:850; margin-top:4px; }
+    .summary-note { color:var(--muted); font-size:.7rem; margin-top:3px; }
+    #reportRoot { display:flex; flex-direction:column; gap:16px; }
+    .card { overflow:hidden; }
+    .card-head { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:15px 17px; border-bottom:1px solid var(--line); background:#fbffff; }
+    .card-head h2 { margin:0; font-size:1rem; }
+    .badge { color:var(--green); background:#e4ffff; border:1px solid #b9e6e8; border-radius:999px; padding:4px 9px; font-size:.7rem; font-weight:800; white-space:nowrap; }
+    .table-wrap { overflow:auto; max-height:560px; }
+    table { width:100%; border-collapse:collapse; font-size:.7rem; min-width:760px; }
+    th { position:sticky; top:0; z-index:1; background:var(--green-dark); color:#fff; text-align:left; white-space:nowrap; }
+    th,td { padding:7px 8px; border:1px solid #dcebec; vertical-align:top; }
+    tbody tr:nth-child(even) { background:#f8fcfc; }
+    td { color:#263d40; max-width:280px; white-space:pre-wrap; word-break:break-word; }
+    .empty { padding:28px 18px; color:var(--muted); font-size:.8rem; text-align:center; }
+    .loading { color:var(--muted); padding:28px 18px; text-align:center; }
+    .footnote { margin-top:15px; color:var(--muted); font-size:.72rem; line-height:1.5; }
+    @media(max-width:800px) { .top{padding:20px 16px}.top-row{display:block}.actions{margin-top:14px}main{padding:14px 12px 26px}.summary{grid-template-columns:repeat(2,1fr)} }
+    @media print {
+      @page { size:A4 landscape; margin:10mm; }
+      body { background:#fff; color:#000; font-size:9px; }
+      .no-print, .filters, .status, .footnote { display:none !important; }
+      .top { background:#fff; color:#000; padding:0 0 8px; border-bottom:2px solid #000; }
+      .eyebrow,.sub { color:#000; }
+      h1 { font-size:16px; margin:0 0 2px; }
+      main { max-width:none; padding:0; }
+      .summary { grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0; }
+      .summary-card { box-shadow:none; border:1px solid #999; padding:6px; }
+      .summary-value { color:#000; font-size:12px; }
+      .summary-label,.summary-note { color:#000; font-size:8px; }
+      #reportRoot { gap:10px; }
+      .card { box-shadow:none; border:1px solid #888; break-inside:auto; }
+      .card-head { padding:6px 8px; background:#eee; border-bottom:1px solid #888; }
+      .card-head h2 { font-size:10px; }
+      .badge { color:#000; background:#fff; border-color:#888; font-size:8px; padding:2px 5px; }
+      .table-wrap { overflow:visible; max-height:none; }
+      table { min-width:0; width:100%; font-size:7px; table-layout:auto; }
+      th { position:static; background:#ddd; color:#000; }
+      th,td { padding:3px 4px; border:1px solid #999; }
+      td { max-width:none; }
+      thead { display:table-header-group; }
+      tr { break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <div class="eyebrow">Komite Pencegahan dan Pengendalian Infeksi</div>
+        <h1>Admin - Cetak Semua Data PPI</h1>
+        <div class="sub">RSD Gunung Jati Kota Cirebon • Rekap data lintas modul</div>
+      </div>
+      <div class="actions no-print">
+        <button id="btnRefresh" class="btn" type="button">↻ Segarkan Data</button>
+        <button id="btnPrint" class="btn btn-primary" type="button">🖨 Cetak Semua Data</button>
+        <a class="btn" href="index.html" target="_top">← Kembali ke Portal</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="status no-print"><span id="statusDot" class="dot"></span><span id="statusText">Menyiapkan data...</span><span id="updatedText"></span></div>
+
+    <section class="filters no-print" aria-label="Filter cetak data">
+      <label>Tahun
+        <select id="filterYear"><option value="ALL">Semua Tahun</option></select>
+      </label>
+      <label>Bulan
+        <select id="filterMonth">
+          <option value="ALL">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+        </select>
+      </label>
+      <label>Modul
+        <select id="filterModule"><option value="ALL">Semua Modul</option></select>
+      </label>
+      <span id="filterNote" class="filter-note">Menampilkan seluruh data</span>
+    </section>
+
+    <section class="summary">
+      <div class="summary-card"><div class="summary-label">Modul Terbaca</div><div id="summaryModules" class="summary-value">0</div><div class="summary-note">Sumber data berhasil dimuat</div></div>
+      <div class="summary-card"><div class="summary-label">Total Baris Data</div><div id="summaryRows" class="summary-value">0</div><div class="summary-note">Setelah filter aktif</div></div>
+      <div class="summary-card"><div class="summary-label">Periode Cetak</div><div id="summaryPeriod" class="summary-value" style="font-size:1.05rem;">Semua</div><div class="summary-note">Sesuai pilihan filter</div></div>
+      <div class="summary-card"><div class="summary-label">Tanggal Cetak</div><div id="summaryPrinted" class="summary-value" style="font-size:1.05rem;"></div><div class="summary-note">Otomatis saat laporan dibuka</div></div>
+    </section>
+
+    <div id="reportRoot"><div class="loading">Mengambil data dari seluruh modul...</div></div>
+    <p class="footnote no-print">Catatan: halaman ini menggabungkan data dari sumber Google Apps Script/Google Sheet yang dipakai aplikasi. Jika suatu sumber sedang tidak tersedia, bagian tersebut ditandai gagal dan data lokal browser digunakan bila tersedia.</p>
+  </main>
+
+  <script>
+    const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const SOURCES = [
+      { key:'surveilans', label:'Surveilans HAIs', url:'https://script.google.com/macros/s/AKfycbyR6xeTcqROb9CZ6aWulx46B_zTH3exilFJ9nHprXlFjcmbs2nUqbGW2-Y808lyj4Ex/exec', local:'rsdgj_surv_records_v1' },
+      { key:'hh', label:'Audit Hand Hygiene', url:'https://script.google.com/macros/s/AKfycbx2YiWA0DkKT17qyQnXxB0zwpVYGmAiZBQeMaBe4RPCgYGGUk78xYoU3BETKwd19uvxnA/exec', local:'rsdgj_hh_observations_v2' },
+      { key:'apd', label:'Kepatuhan APD', url:'https://script.google.com/macros/s/AKfycbw7jgJpeY9nng6bAKRMsdAVawpNnRU61hXRF_saZJfODs7QFsSYsGpuLcLizCYI1uRexQ/exec', local:'rsdgj_apd_records_v1' },
+      { key:'isolasi', label:'Kewaspadaan Isolasi', url:'https://script.google.com/macros/s/AKfycbw0JdL2HoGjo34hW_X1mzvNicHWQx2Sw0mq7vdqp_MRerGz8tgeKTZsBT3wIIfdVuW9HQ/exec', local:'sijati_isolasi_local_entries_v2' },
+      { key:'mdro', label:'Surveilans MDRO', url:'https://script.google.com/macros/s/AKfycbw1Zt1L4jSWXWyXELfSIYkFGk2stoebYrXJfwwdG-_QQBS3A1XNsVP-ikdhK6APj1q_8A/exec', local:'rsdgj_mdro_cases_v2' },
+      { key:'bundles', label:'Bundles HAIs', url:null, local:'rsdgj_bundles_hais_cache_v1' },
+      { key:'pajanan', label:'Investigasi Pajanan', url:'https://script.google.com/macros/s/AKfycbw-5jgR4YDTB1EjYV_oyKOOGWpGnIEnDpscqbs1nXXjNwiNSgsYRHp6uMPRNCs8zESS3A/exec', local:null }
+    ];
+    const BUNDLE_SHEET = '1-yvz76Pydtr2YOcmRFRW8G1wgXJQ_e-N7agrFvTORXs';
+    const BUNDLE_GVIZ = 'https://docs.google.com/spreadsheets/d/' + BUNDLE_SHEET + '/gviz/tq?tqx=out:json&sheet=';
+    let sourceRows = {};
+    let sourceErrors = {};
+
+    function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function readLocal(key) { try { const val = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(val) ? val : []; } catch (_) { return []; } }
+    function cellValue(cell) { return cell ? (cell.f ?? cell.v ?? '') : ''; }
+    function parseGviz(text) { const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/); if (!match) throw new Error('Respons Google Sheet tidak dikenali'); const json = JSON.parse(match[1]); if (json.status === 'error') throw new Error('Google Sheet error'); return json.table; }
+    function normalisePayload(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (!payload || typeof payload !== 'object') return [];
+      for (const key of ['data','rows','records','items','responses']) if (Array.isArray(payload[key])) return payload[key];
+      return [];
+    }
+    async function fetchJson(url) {
+      const response = await fetch(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), { cache:'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return normalisePayload(await response.json());
+    }
+    async function fetchBundles() {
+      const response = await fetch(BUNDLE_GVIZ + 'DATA_NORMALISASI&_=' + Date.now(), { cache:'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const table = parseGviz(await response.text());
+      const headers = (table.cols || []).map((col, i) => String(col.label || col.id || ('Kolom ' + (i + 1))));
+      return (table.rows || []).map(row => { const obj = {}; headers.forEach((header, i) => { obj[header] = cellValue((row.c || [])[i]); }); return obj; }).filter(row => Object.values(row).some(value => String(value).trim()));
+    }
+    function parseDate(value) {
+      const text = String(value == null ? '' : value).trim();
+      if (!text) return null;
+      let match = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (match) return { year:match[1], month:String(match[2]).padStart(2,'0') };
+      match = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+      if (match) return { year:match[3], month:String(match[2]).padStart(2,'0') };
+      const parsed = new Date(text);
+      if (!isNaN(parsed.getTime())) return { year:String(parsed.getFullYear()), month:String(parsed.getMonth()+1).padStart(2,'0') };
+      return null;
+    }
+    function rowPeriod(row) {
+      const keys = Object.keys(row || {});
+      const dateKey = keys.find(key => /tanggal|tgl|date|timestamp|time|masuk|kejadian/i.test(key));
+      const parsed = dateKey ? parseDate(row[dateKey]) : null;
+      const yearKey = keys.find(key => /tahun|year/i.test(key));
+      const monthKey = keys.find(key => /bulan|month/i.test(key));
+      let year = parsed ? parsed.year : (yearKey ? String(row[yearKey] || '').slice(0,4) : '');
+      let month = parsed ? parsed.month : '';
+      if (!month && monthKey) { const value = String(row[monthKey] || '').trim().toLowerCase(); const index = MONTHS.findIndex(item => item.toLowerCase() === value); month = index >= 0 ? String(index+1).padStart(2,'0') : (/^\d{1,2}$/.test(value) ? String(Number(value)).padStart(2,'0') : ''); }
+      return { year, month };
+    }
+    function filteredRows(key) {
+      const year = document.getElementById('filterYear').value;
+      const month = document.getElementById('filterMonth').value;
+      return (sourceRows[key] || []).filter(row => { const p = rowPeriod(row); return (year === 'ALL' || p.year === year) && (month === 'ALL' || p.month === month); });
+    }
+    function columns(rows) { const set = new Set(); rows.forEach(row => Object.keys(row || {}).forEach(key => { if (!key.startsWith('_')) set.add(key); })); return Array.from(set); }
+    function renderTable(rows) {
+      if (!rows.length) return '<div class="empty">Tidak ada data pada periode/filter yang dipilih.</div>';
+      const cols = columns(rows);
+      return '<div class="table-wrap"><table><thead><tr><th>No.</th>' + cols.map(key => '<th>' + esc(key) + '</th>').join('') + '</tr></thead><tbody>' + rows.map((row, index) => '<tr><td>' + (index + 1) + '</td>' + cols.map(key => '<td>' + esc(row[key]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    }
+    function render() {
+      const selectedModule = document.getElementById('filterModule').value;
+      const entries = SOURCES.filter(source => selectedModule === 'ALL' || source.key === selectedModule).map(source => ({ source, rows:filteredRows(source.key) }));
+      const totalRows = entries.reduce((sum, entry) => sum + entry.rows.length, 0);
+      document.getElementById('summaryModules').textContent = entries.filter(entry => entry.rows.length || sourceErrors[entry.source.key] === undefined).length;
+      document.getElementById('summaryRows').textContent = totalRows.toLocaleString('id-ID');
+      const year = document.getElementById('filterYear').value; const month = document.getElementById('filterMonth').value;
+      document.getElementById('summaryPeriod').textContent = (month === 'ALL' ? 'Semua Bulan' : MONTHS[Number(month)-1]) + (year === 'ALL' ? '' : ' ' + year);
+      document.getElementById('summaryPrinted').textContent = new Date().toLocaleDateString('id-ID');
+      document.getElementById('filterNote').textContent = totalRows.toLocaleString('id-ID') + ' baris siap ditampilkan/cetak';
+      document.getElementById('reportRoot').innerHTML = entries.map(entry => { const error = sourceErrors[entry.source.key]; return '<section class="card"><div class="card-head"><h2>' + esc(entry.source.label) + '</h2><span class="badge">' + (error ? 'Gagal: ' + esc(error) : entry.rows.length.toLocaleString('id-ID') + ' baris') + '</span></div>' + (error ? '<div class="empty">Sumber data tidak dapat dibaca: ' + esc(error) + '</div>' : renderTable(entry.rows)) + '</section>'; }).join('');
+    }
+    async function loadAll() {
+      const statusText = document.getElementById('statusText'); const dot = document.getElementById('statusDot');
+      statusText.textContent = 'Mengambil data lintas modul...'; dot.className = 'dot'; sourceRows = {}; sourceErrors = {};
+      await Promise.all(SOURCES.map(async source => { try { sourceRows[source.key] = source.key === 'bundles' ? await fetchBundles() : await fetchJson(source.url); } catch (error) { const local = source.local ? readLocal(source.local) : []; if (local.length) sourceRows[source.key] = local; else { sourceRows[source.key] = []; sourceErrors[source.key] = error.message || 'Tidak tersedia'; } } }));
+      const yearSet = new Set(['2026','2027','2028','2029','2030']); Object.values(sourceRows).flat().forEach(row => { const p = rowPeriod(row); if (/^\d{4}$/.test(p.year)) yearSet.add(p.year); });
+      const yearSelect = document.getElementById('filterYear'); const currentYear = yearSelect.value; yearSelect.innerHTML = '<option value="ALL">Semua Tahun</option>' + Array.from(yearSet).sort().map(year => '<option value="' + year + '">' + year + '</option>').join(''); if (yearSet.has(currentYear)) yearSelect.value = currentYear;
+      const moduleSelect = document.getElementById('filterModule'); moduleSelect.innerHTML = '<option value="ALL">Semua Modul</option>' + SOURCES.map(source => '<option value="' + source.key + '">' + esc(source.label) + '</option>').join('');
+      const failed = Object.keys(sourceErrors).length; statusText.textContent = failed ? 'Data dimuat; ' + failed + ' sumber perlu diperiksa.' : 'Semua sumber data berhasil dimuat.'; dot.className = failed ? 'dot error' : 'dot ok'; document.getElementById('updatedText').textContent = new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' }) + ' WIB'; render();
+    }
+    document.getElementById('filterYear').addEventListener('change', render); document.getElementById('filterMonth').addEventListener('change', render); document.getElementById('filterModule').addEventListener('change', render); document.getElementById('btnRefresh').addEventListener('click', loadAll); document.getElementById('btnPrint').addEventListener('click', () => window.print());
+    loadAll();
+  </script>
+</body>
+</html>
