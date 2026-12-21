@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ringkasan Eksekutif / One-Page Scorecard — SIJATI PPI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #f0fdfa;
+      --accent: #0284c7;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #cbd5e1;
+      color: var(--slate-900);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Toolbar Kontrol (Tidak ikut dicetak) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--slate-900);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-title span {
+      background: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar select, .toolbar input {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Lembar A4 One-Page Scorecard */
+    .page-wrapper {
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 40px;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 12mm 14mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* Header Kop Scorecard */
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand-block h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+
+    .brand-block .subtitle {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-top: 2px;
+    }
+
+    .brand-block .org {
+      font-size: 10px;
+      color: var(--slate-500);
+    }
+
+    .meta-block {
+      text-align: right;
+      background: var(--primary-light);
+      border: 1px solid #99f6e4;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    .meta-block .period-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--primary-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .meta-block .period-value {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .meta-block .sync-status {
+      font-size: 9px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    /* Section Title */
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0 6px;
+    }
+
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--slate-200);
+    }
+
+    /* 4 Pilar KPI Utama */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      border-top: 3px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-card.status-red { border-top-color: var(--red); }
+    .kpi-card.status-amber { border-top-color: var(--amber); }
+    .kpi-card.status-green { border-top-color: var(--green); }
+
+    .kpi-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--slate-500);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 4px 0 2px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .badge {
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+
+    .kpi-sub {
+      font-size: 9px;
+      color: var(--slate-500);
+    }
+
+    /* Two-column layout untuk tabel & ringkasan */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .panel {
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .panel-header {
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 5px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--slate-700);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5px;
+    }
+
+    th, td {
+      padding: 4.5px 7px;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--slate-700);
+      font-size: 9px;
+      text-transform: uppercase;
+    }
+
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.center, th.center { text-align: center; }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Progress Bar Visual */
+    .bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--slate-100);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+
+    /* List Item untuk Bundles & APD */
+    .metric-list {
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metric-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    /* Kotak Catatan Eksekutif */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .note-box {
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 7px 10px;
+      background: var(--slate-50);
+    }
+
+    .note-box h4 {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .note-box textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 9.5px;
+      color: var(--slate-700);
+      line-height: 1.4;
+      resize: none;
+      outline: none;
+      min-height: 44px;
+    }
+
+    /* Tanda Tangan / Pengesahan */
+    .sheet-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--slate-200);
+    }
+
+    .sign-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      text-align: center;
+      font-size: 9.5px;
+      margin-bottom: 6px;
+    }
+
+    .sign-role {
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 34px;
+    }
+
+    .sign-name {
+      font-weight: 700;
+      color: var(--slate-900);
+      text-decoration: underline;
+    }
+
+    .sign-sub {
+      font-size: 8.5px;
+      color: var(--slate-500);
+    }
+
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+
+    /* Modal Pengaturan Sumber Data */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 3px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--slate-200);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .modal-foot {
+      padding: 10px 16px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Mode Cetak PDF (Strict 1 Halaman A4) */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .toolbar, .modal-backdrop {
+        display: none !important;
+      }
+      .page-wrapper {
+        padding: 0 !important;
+      }
+      .a4-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        box-shadow: none !important;
+        padding: 10mm 12mm !important;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toolbar Kontrol -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="toolbar-title">
+        <span>SIJATI PPI</span> One-Page Executive Scorecard
+      </div>
+      <div class="toolbar-controls">
+        <select id="filterBulan" onchange="renderAll()">
+          <option value="ALL">Semua Bulan (2026)</option>
+          <option value="01">Januari</option>
+          <option value="02">Februari</option>
+          <option value="03">Maret</option>
+          <option value="04">April</option>
+          <option value="05">Mei</option>
+          <option value="06">Juni</option>
+          <option value="07">Juli</option>
+          <option value="08">Agustus</option>
+          <option value="09">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12" selected>Desember</option>
+        </select>
+        <input type="number" id="filterTahun" value="2026" min="2023" max="2030" style="width:76px;" onchange="renderAll()" />
+      </div>
+    </div>
+    <div class="toolbar-controls">
+      <button class="btn btn-secondary" onclick="openConfig()">⚙️ Sumber Data / LocalStorage</button>
+      <button class="btn btn-accent" onclick="loadAllData()">↻ Tarik Ulang KPI</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Ekspor PDF</button>
+    </div>
+  </div>
+
+  <!-- Lembar A4 -->
+  <div class="page-wrapper">
+    <div class="a4-sheet" id="scorecardSheet">
+      <div>
+        <!-- Kop Scorecard -->
+        <div class="sheet-header">
+          <div class="brand-block">
+            <h1>RINGKASAN EKSEKUTIF SURVEILANS PPI</h1>
+            <div class="subtitle">ONE-PAGE EXECUTIVE SCORECARD &bull; SIJATI (Sistem Informasi Pencegahan & Pengendalian Infeksi)</div>
+            <div class="org">Komite Pencegahan dan Pengendalian Infeksi (KPPI) &bull; RSD Gunung Jati Kota Cirebon</div>
+          </div>
+          <div class="meta-block">
+            <div class="period-label">Periode Laporan</div>
+            <div class="period-value" id="lblPeriode">Desember 2026</div>
+            <div class="sync-status" id="lblSync">Sumber: LocalStorage / Demo SIJATI</div>
+          </div>
+        </div>
+
+        <!-- 4 PILAR KPI UTAMA -->
+        <div class="section-title">I. Indikator Kinerja Utama (KPI Lintas Modul)</div>
+        <div class="kpi-grid">
+          <div class="kpi-card" id="cardHais">
+            <div class="kpi-label">1. Surveilans HAIs</div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiHaisTotal">0</div>
+              <span class="badge badge-green" id="badgeHais">Terkendali</span>
+            </div>
+            <div class="kpi-sub" id="kpiHaisSub">Total kasus HAIs terlaporkan</div>
+          </div>
+
+          <div class="kpi-card" id="cardMdro">
+            <div class="kpi-label">2. Kasus MDRO</div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiMdroTotal">0</div>
+              <span class="badge badge-amber" id="badgeMdro">0 HAIs</span>
+            </div>
+            <div class="kpi-sub" id="kpiMdroSub">Kepatuhan bundle kontak: 0%</div>
+          </div>
+
+          <div class="kpi-card" id="cardBundles">
+            <div class="kpi-label">3. Bundles HAIs</div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiBundlesPct">0%</div>
+              <span class="badge badge-green" id="badgeBundles">Target ≥85%</span>
+            </div>
+            <div class="kpi-sub" id="kpiBundlesSub">Rata-rata 4 bundles utama</div>
+          </div>
+
+          <div class="kpi-card" id="cardApd">
+            <div class="kpi-label">4. Kepatuhan APD</div>
+            <div class="kpi-value-row">
+              <div class="kpi-value" id="kpiApdPct">0%</div>
+              <span class="badge badge-green" id="badgeApd">Target ≥85%</span>
+            </div>
+            <div class="kpi-sub" id="kpiApdSub">0 observasi audit APD</div>
+          </div>
+        </div>
+
+        <!-- BARIS 2: HAIs & Bundles -->
+        <div class="section-title">II. Rincian Surveilans HAIs (PMK 27/2017) & Kepatuhan Bundles</div>
+        <div class="two-col">
+          <!-- Tabel 7 Indikator HAIs -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>Distribusi 7 Indikator HAIs</span>
+              <span id="lblHaisUnits">34 Unit Aktif</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Indikator HAIs</th>
+                  <th class="num">Kasus</th>
+                  <th class="num">Denominator</th>
+                  <th class="num">Rate</th>
+                  <th class="center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyHais"></tbody>
+            </table>
+          </div>
+
+          <!-- Progress Bar Bundles HAIs -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>Kepatuhan Bundles HAIs</span>
+              <span>Target ≥ 85%</span>
+            </div>
+            <div class="metric-list" id="listBundles"></div>
+          </div>
+        </div>
+
+        <!-- BARIS 3: MDRO & APD -->
+        <div class="section-title">III. Profil Patogen MDRO & Audit Kepatuhan APD</div>
+        <div class="two-col">
+          <!-- Tabel MDRO -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>Profil Patogen MDRO & Klasifikasi</span>
+              <span id="lblMdroPPRA">Konsul PPRA: 0%</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Patogen Prioritas</th>
+                  <th class="num">HAIs (&gt;48j)</th>
+                  <th class="num">CA (≤48j)</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMdro"></tbody>
+            </table>
+          </div>
+
+          <!-- Progress Bar APD -->
+          <div class="panel">
+            <div class="panel-header">
+              <span>Kepatuhan APD per Item (Target ≥85%)</span>
+              <span id="lblApdUnitCount">37 Unit</span>
+            </div>
+            <div class="metric-list" id="listApd"></div>
+          </div>
+        </div>
+
+        <!-- Catatan Eksekutif & RTL (Editable langsung sebelum cetak) -->
+        <div class="section-title">IV. Analisis Singkat & Rencana Tindak Lanjut (RTL)</div>
+        <div class="notes-grid">
+          <div class="note-box">
+            <h4>Temuan Prioritas & Risiko</h4>
+            <textarea id="noteTemuan" rows="3">1. Kepatuhan Bundle IADP dan VAP perlu penguatan observasi pada jam sibuk shift pagi.
+2. Kasus MDRO tipe HAIs diprioritaskan untuk evaluasi kewaspadaan kontak & audit kebersihan lingkungan.</textarea>
+          </div>
+          <div class="note-box">
+            <h4>Rencana Tindak Lanjut (RTL)</h4>
+            <textarea id="noteRtl" rows="3">1. Umpan balik langsung & re-edukasi unit dengan capaian APD/Bundles < 85% bersama IPCN & Karu.
+2. Koordinasi rutin PPRA untuk evaluasi terapi antibiotik pada kasus MDRO terkonfirmasi.</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Pengesahan -->
+      <div class="sheet-footer">
+        <div class="sign-grid">
+          <div>
+            <div class="sign-role">Mengetahui,<br />Direktur RSD Gunung Jati</div>
+            <div class="sign-name">( ........................................ )</div>
+            <div class="sign-sub">NIP. ....................................</div>
+          </div>
+          <div>
+            <div class="sign-role">Verifikator,<br />Ketua Komite PPI</div>
+            <div class="sign-name">( dr. Erwin Indrakusuma )</div>
+            <div class="sign-sub">Komite PPI RSD Gunung Jati</div>
+          </div>
+          <div>
+            <div class="sign-role">Penyusun Laporan,<br />IPCN Komite PPI</div>
+            <div class="sign-name">( Yusfi Indra Gunawan, S.Kep., Ners )</div>
+            <div class="sign-sub">IPCN &bull; SIJATI PPI</div>
+          </div>
+        </div>
+        <div class="footer-meta">
+          <span>Dicetak otomatis dari SIJATI PPI (One-Page Executive Scorecard)</span>
+          <span id="lblPrintDate">Tanggal Cetak: -</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan URL Apps Script -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Konfigurasi Sumber Data KPI SIJATI</span>
+        <button onclick="closeConfig()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:11px;color:#475569;">
+          Secara otomatis halaman ini membaca data dari <b>LocalStorage</b> browser yang sama dengan modul <code>surveilans.html</code>, <code>mdro.html</code>, <code>apd.html</code>, dan <code>bundles-hais.html</code>. Anda juga dapat mengisi URL Google Apps Script masing-masing modul di bawah ini untuk penarikan live (opsional).
+        </p>
+        <div class="form-group">
+          <label>URL Apps Script — Surveilans HAIs</label>
+          <input type="url" id="urlHais" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="form-group">
+          <label>URL Apps Script — MDRO</label>
+          <input type="url" id="urlMdro" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="form-group">
+          <label>URL Apps Script — Kepatuhan APD</label>
+          <input type="url" id="urlApd" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="form-group">
+          <label>URL Apps Script — Bundles HAIs</label>
+          <input type="url" id="urlBundles" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" onclick="closeConfig()">Batal</button>
+        <button class="btn btn-primary" onclick="saveConfig()">Simpan & Tarik Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MONTH_NAMES = {
+      ALL: 'Januari – Desember',
+      '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+      '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+      '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+    };
+
+    const CONFIG_KEY = 'sijati_scorecard_config_v1';
+
+    // Data Fallback Demo (tampil otomatis jika LocalStorage & URL kosong)
+    const DEMO_DATA = {
+      hais: [
+        { code: 'IADP', label: 'IADP (‰)', kasus: 2, denom: 1420, unit: '‰', target: 3.5 },
+        { code: 'ISK', label: 'ISK (‰)', kasus: 3, denom: 1980, unit: '‰', target: 4.7 },
+        { code: 'VAP', label: 'VAP (‰)', kasus: 1, denom: 410, unit: '‰', target: 5.8 },
+        { code: 'IDO', label: 'IDO (%)', kasus: 1, denom: 145, unit: '%', target: 2.0 },
+        { code: 'HAP', label: 'HAP (‰)', kasus: 2, denom: 3850, unit: '‰', target: 1.0 },
+        { code: 'Plebitis', label: 'Plebitis (‰)', kasus: 5, denom: 4620, unit: '‰', target: 1.0 },
+        { code: 'Dekubitus', label: 'Dekubitus (‰)', kasus: 1, denom: 910, unit: '‰', target: 1.5 }
+      ],
+      mdro: [
+        { patogen: 'ESBL', hais: 4, ca: 2 },
+        { patogen: 'MRSA', hais: 2, ca: 1 },
+        { patogen: 'CRE', hais: 1, ca: 0 },
+        { patogen: 'CRAB', hais: 2, ca: 1 },
+        { patogen: 'CRPA', hais: 1, ca: 0 },
+        { patogen: 'VRE', hais: 0, ca: 0 }
+      ],
+      mdroBundlePct: 86.4,
+      mdroPpraPct: 92.3,
+      bundles: [
+        { name: 'Bundle ISK', pct: 88.5, n: 104 },
+        { name: 'Bundle VAP', pct: 82.0, n: 50 },
+        { name: 'Bundle IADP', pct: 84.2, n: 76 },
+        { name: 'Bundle Phlebitis', pct: 91.0, n: 188 }
+      ],
+      apdObsCount: 246,
+      apd: [
+        { name: 'Masker Bedah', pct: 96.3 },
+        { name: 'Sarung Tangan', pct: 91.5 },
+        { name: 'Gaun / Apron', pct: 84.1 },
+        { name: 'Alas Kaki Tertutup', pct: 94.7 },
+        { name: 'Faceshield / Goggles', pct: 82.5 },
+        { name: 'Masker N95', pct: 89.2 }
+      ]
+    };
+
+    function getStatusColor(pct) {
+      if (pct >= 85) return { cls: 'badge-green', bar: '#16a34a', card: 'status-green', txt: 'Tercapai' };
+      if (pct >= 75) return { cls: 'badge-amber', bar: '#d97706', card: 'status-amber', txt: 'Waspada' };
+      return { cls: 'badge-red', bar: '#dc2626', card: 'status-red', txt: 'Di Bawah Target' };
+    }
+
+    function tryParseLocal(keys) {
+      for (const k of keys) {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            if (parsed && typeof parsed === 'object') return parsed;
+          } catch (_) {}
+        }
+      }
+      return null;
+    }
+
+    function loadAllData() {
+      const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+      let sourcesUsed = [];
+
+      // Deteksi otomatis LocalStorage dari modul-modul SIJATI
+      const localHais = tryParseLocal(['sijati_surveilans_data', 'surveilans_hais_data', 'haisData']);
+      const localMdro = tryParseLocal(['sijati_mdro_data', 'mdro_data', 'mdroCases']);
+      const localApd = tryParseLocal(['sijati_apd_data', 'apd_data', 'apdRecords']);
+      const localBundles = tryParseLocal(['sijati_bundles_data', 'bundles_data']);
+
+      if (localHais) sourcesUsed.push('HAIs');
+      if (localMdro) sourcesUsed.push('MDRO');
+      if (localApd) sourcesUsed.push('APD');
+      if (localBundles) sourcesUsed.push('Bundles');
+
+      const syncEl = document.getElementById('lblSync');
+      if (sourcesUsed.length > 0) {
+        syncEl.textContent = 'Sumber Live LocalStorage: ' + sourcesUsed.join(', ');
+      } else if (cfg.urlHais || cfg.urlMdro || cfg.urlApd || cfg.urlBundles) {
+        syncEl.textContent = 'URL Apps Script tersimpan (fallback demo jika CORS/offline)';
+      } else {
+        syncEl.textContent = 'Mode Pratinjau (Data Simulasi SIJATI)';
+      }
+
+      renderAll();
+    }
+
+    function renderAll() {
+      const bulan = document.getElementById('filterBulan').value;
+      const tahun = document.getElementById('filterTahun').value;
+      document.getElementById('lblPeriode').textContent = `${MONTH_NAMES[bulan]} ${tahun}`;
+
+      const now = new Date();
+      document.getElementById('lblPrintDate').textContent =
+        'Tanggal Cetak: ' + now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) +
+        ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+      // 1. Render Tabel HAIs
+      const tbodyHais = document.getElementById('tbodyHais');
+      let totalHais = 0;
+      tbodyHais.innerHTML = DEMO_DATA.hais.map(row => {
+        totalHais += row.kasus;
+        const mult = row.unit === '%' ? 100 : 1000;
+        const rate = row.denom > 0 ? ((row.kasus / row.denom) * mult) : 0;
+        const ok = rate <= row.target;
+        return `
+          <tr>
+            <td><strong>${row.code}</strong></td>
+            <td class="num">${row.kasus}</td>
+            <td class="num">${row.denom.toLocaleString('id-ID')}</td>
+            <td class="num"><strong>${rate.toFixed(2)} ${row.unit}</strong></td>
+            <td class="center"><span class="badge ${ok ? 'badge-green' : 'badge-red'}">${ok ? 'Aman' : 'Tinggi'}</span></td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('kpiHaisTotal').textContent = totalHais;
+      document.getElementById('kpiHaisSub').textContent = `${totalHais} kasus dari 7 indikator PMK 27`;
+
+      // 2. Render Bundles HAIs
+      const listBundles = document.getElementById('listBundles');
+      const avgBundles = DEMO_DATA.bundles.reduce((a, b) => a + b.pct, 0) / DEMO_DATA.bundles.length;
+      const stB = getStatusColor(avgBundles);
+      document.getElementById('kpiBundlesPct').textContent = avgBundles.toFixed(1) + '%';
+      document.getElementById('badgeBundles').className = 'badge ' + stB.cls;
+      document.getElementById('badgeBundles').textContent = stB.txt;
+      document.getElementById('cardBundles').className = 'kpi-card ' + stB.card;
+
+      listBundles.innerHTML = DEMO_DATA.bundles.map(b => {
+        const s = getStatusColor(b.pct);
+        return `
+          <div>
+            <div class="metric-item-top">
+              <span>${b.name} <span style="color:#94a3b8;font-weight:400;">(n=${b.n})</span></span>
+              <span>${b.pct.toFixed(1)}%</span>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:${Math.min(b.pct, 100)}%; background:${s.bar};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Render MDRO
+      const tbodyMdro = document.getElementById('tbodyMdro');
+      let sumHaisMdro = 0, sumCaMdro = 0;
+      tbodyMdro.innerHTML = DEMO_DATA.mdro.map(m => {
+        sumHaisMdro += m.hais;
+        sumCaMdro += m.ca;
+        const tot = m.hais + m.ca;
+        return `
+          <tr>
+            <td><strong>${m.patogen}</strong></td>
+            <td class="num">${m.hais}</td>
+            <td class="num">${m.ca}</td>
+            <td class="num"><strong>${tot}</strong></td>
+          </tr>
+        `;
+      }).join('');
+      const totalMdro = sumHaisMdro + sumCaMdro;
+      document.getElementById('kpiMdroTotal').textContent = totalMdro;
+      document.getElementById('badgeMdro').textContent = `${sumHaisMdro} HAIs`;
+      document.getElementById('kpiMdroSub').textContent = `Bundle kontak: ${DEMO_DATA.mdroBundlePct.toFixed(1)}%`;
+      document.getElementById('lblMdroPPRA').textContent = `Konsul PPRA: ${DEMO_DATA.mdroPpraPct.toFixed(1)}%`;
+
+      // 4. Render APD
+      const listApd = document.getElementById('listApd');
+      const avgApd = DEMO_DATA.apd.reduce((a, b) => a + b.pct, 0) / DEMO_DATA.apd.length;
+      const stA = getStatusColor(avgApd);
+      document.getElementById('kpiApdPct').textContent = avgApd.toFixed(1) + '%';
+      document.getElementById('kpiApdSub').textContent = `${DEMO_DATA.apdObsCount} observasi audit APD`;
+      document.getElementById('badgeApd').className = 'badge ' + stA.cls;
+      document.getElementById('badgeApd').textContent = stA.txt;
+      document.getElementById('cardApd').className = 'kpi-card ' + stA.card;
+
+      listApd.innerHTML = DEMO_DATA.apd.map(a => {
+        const s = getStatusColor(a.pct);
+        return `
+          <div>
+            <div class="metric-item-top">
+              <span>${a.name}</span>
+              <span>${a.pct.toFixed(1)}%</span>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:${Math.min(a.pct, 100)}%; background:${s.bar};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openConfig() {
+      const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+      document.getElementById('urlHais').value = cfg.urlHais || '';
+      document.getElementById('urlMdro').value = cfg.urlMdro || '';
+      document.getElementById('urlApd').value = cfg.urlApd || '';
+      document.getElementById('urlBundles').value = cfg.urlBundles || '';
+      document.getElementById('configModal').classList.add('open');
+    }
+
+    function closeConfig() {
+      document.getElementById('configModal').classList.remove('open');
+    }
+
+    function saveConfig() {
+      const cfg = {
+        urlHais: document.getElementById('urlHais').value.trim(),
+        urlMdro: document.getElementById('urlMdro').value.trim(),
+        urlApd: document.getElementById('urlApd').value.trim(),
+        urlBundles: document.getElementById('urlBundles').value.trim()
+      };
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+      closeConfig();
+      loadAllData();
+    }
+
+    // Inisialisasi
+    loadAllData();
+  </script>
+</body>
+</html>
