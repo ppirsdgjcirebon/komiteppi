@@ -451,7 +451,7 @@
         </div>
         <div class="lock-err" id="directPwErr">Kata sandi tidak sesuai. Akses ditolak.</div>
         <div class="lock-actions">
-          <a href="index.html" class="lock-btn lock-btn-back">← Portal</a>
+          <a href="index.html" target="_top" class="lock-btn lock-btn-back">← Portal</a>
           <button type="submit" class="lock-btn lock-btn-primary">Buka Scorecard</button>
         </div>
       </form>
@@ -462,7 +462,7 @@
   <!-- Non-Print Toolbar -->
   <div class="toolbar no-print">
     <div class="tb-group">
-      <a href="index.html" class="tb-btn">← Portal SIJATI</a>
+      <a href="index.html" target="_top" class="tb-btn">← Portal SIJATI</a>
       <select class="tb-select" id="periodSelect" onchange="changePeriod(this.value)" aria-label="Pilih Periode Laporan">
         <option value="Desember 2026" selected>Desember 2026</option>
         <option value="Januari 2027">Januari 2027</option>
@@ -728,6 +728,7 @@
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyVHoAUpVGICFP5gn2bLn483joyK9TmAXgcZbBdd5z_uvcoNVFPnwkIevMc3andNFMlKw/exec';
     const ADMIN_HASH_SHA256 = '5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e';
     const SESSION_KEY = 'sijati_admin_auth';
+    const LEGACY_SESSION_KEY = 'sijati_admin_ok';
     const API_STORAGE_KEY = 'sijati_iso_api_url';
     const DRAFT_KEY_PREFIX = 'sijati_scorecard_draft_';
     const LOGO_RS_SRC = '';
@@ -919,7 +920,10 @@ function escHtml(str) {
       const err = document.getElementById('directPwErr');
       const h = await sha256Hex(pw);
       if (h === ADMIN_HASH_SHA256) {
-        try { sessionStorage.setItem(SESSION_KEY, h); } catch (ex) {}
+        try {
+          sessionStorage.setItem(SESSION_KEY, h);
+          sessionStorage.setItem(LEGACY_SESSION_KEY, '1');
+        } catch (ex) {}
         err.classList.remove('show');
         unlockUI();
       } else {
@@ -933,7 +937,10 @@ function escHtml(str) {
     }
 
     function lockAndExit() {
-      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(LEGACY_SESSION_KEY);
+      } catch (e) {}
       document.getElementById('pageStage').classList.add('locked');
       document.getElementById('lockScreen').classList.remove('unlocked');
       document.getElementById('directPwInput').value = '';
