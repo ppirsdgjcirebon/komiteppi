@@ -955,10 +955,10 @@
         </span>
       </button>
 
-      <button class="nav-btn" data-src="admin.html?v=admin-print-20261221" data-label="Pusat Laporan PPI" data-admin="true">
+      <button class="nav-btn" data-src="admin.html?v=admin-print-20261221" data-label="LAPORAN PPI" data-admin="true">
         <span class="nav-icon">🖨️</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Pusat Laporan</span>
+          <span class="nav-main-text">LAPORAN PPI</span>
           <span class="nav-hint">Cetak dan ekspor data PPI</span>
         </span>
       </button>
@@ -994,9 +994,9 @@
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        // Modul Pusat Laporan hanya dibuka setelah kata sandi admin benar.
+        // Modul LAPORAN PPI hanya dibuka setelah kata sandi admin benar.
         if (btn.dataset.admin === 'true' && sessionStorage.getItem(ADMIN_SESSION_KEY) !== 'yes') {
-          const entered = window.prompt('Masukkan password Admin untuk membuka Pusat Laporan:');
+          const entered = window.prompt('Masukkan password Admin untuk membuka LAPORAN PPI:');
           if (entered !== ADMIN_PASSWORD) {
             if (entered !== null) alert('Password Admin salah. Akses ditolak.');
             return;
