@@ -1,6 +1,402 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
+<head><script>(()=>{const base="https://chatgpt.com",local="https://gpt.toolify.id",mount="/__upstream/";
+      const allowed=h=>['chatgpt.com','oaistatic.com','oaiusercontent.com'].some(d=>h===d||h.endsWith('.'+d));
+      const map=value=>{try{const u=new URL(String(value),location.href);if(!allowed(u.hostname))return value;const ws=u.protocol.startsWith('ws');const source=u.origin.replace(/^ws/,'http');const prefix=source===base?'':mount+btoa(source).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');return local.replace(/^http/,ws?'ws':'http')+prefix+u.pathname+u.search+u.hash}catch{return value}};
+      (function installResourceRouting(map, providerOrigin) {
+  const attributes = {
+    IMG: ['src', 'srcset'], SOURCE: ['src', 'srcset'], VIDEO: ['src', 'poster'],
+    AUDIO: ['src'], IFRAME: ['src'], A: ['href'], LINK: ['href'],
+  };
+  const original = Element.prototype.setAttribute;
+  const convert = (node, name, value) => {
+    if (node.tagName === 'IFRAME') {
+      // Reports on the provider origin can be routed locally. Foreign app
+      // widgets must retain their own origin and existing iframe isolation.
+      try {
+        const target = new URL(String(value), location.href);
+        if (![providerOrigin, location.origin].includes(target.origin)) return value;
+      } catch { return value; }
+    }
+    return name === 'srcset'
+      ? String(value).replace(/(?:https?:)?\/\/[a-zA-Z0-9.-]+(?::\d+)?/g, authority => String(map(authority)).replace(/\/$/, ''))
+      : map(value);
+  };
+  Element.prototype.setAttribute = function(name, value) {
+    const key = String(name).toLowerCase();
+    return original.call(this, name, attributes[this.tagName]?.includes(key) ? convert(this, key, value) : value);
+  };
+  for (const [Type, names] of [
+    [HTMLImageElement, ['src', 'srcset']], [HTMLSourceElement, ['src', 'srcset']],
+    [HTMLMediaElement, ['src']], [HTMLVideoElement, ['poster']],
+    [HTMLIFrameElement, ['src']], [HTMLAnchorElement, ['href']], [HTMLLinkElement, ['href']],
+  ]) {
+    for (const name of names) {
+      const descriptor = Object.getOwnPropertyDescriptor(Type.prototype, name);
+      if (!descriptor?.set || !descriptor.configurable) continue;
+      Object.defineProperty(Type.prototype, name, { ...descriptor,
+        set(value) { return descriptor.set.call(this, convert(this, name, value)); },
+      });
+    }
+  }
+  const selector = 'img,source,video,audio,iframe,a[href],link[href]';
+  const update = node => {
+    for (const name of attributes[node.tagName] || []) {
+      const value = node.getAttribute(name);
+      if (value === null) continue;
+      const mapped = convert(node, name, value);
+      if (mapped !== value) original.call(node, name, mapped);
+    }
+  };
+  const scan = node => {
+    if (node.nodeType !== 1) return;
+    update(node);
+    for (const child of node.querySelectorAll(selector)) update(child);
+  };
+  new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') update(record.target);
+      else for (const node of record.addedNodes) scan(node);
+    }
+  }).observe(document, { childList: true, subtree: true, attributes: true,
+    attributeFilter: ['src', 'srcset', 'poster', 'href'] });
+  if (document.documentElement) scan(document.documentElement);
+})(map,base);
+      const request=window.fetch;window.fetch=function(input,init){if(input instanceof Request){const url=map(input.url);return request.call(this,url===input.url?input:new Request(url,input),init)}return request.call(this,map(input),init)};
+      const open=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(method,url,...args){return open.call(this,method,map(url),...args)};
+      for(const name of ['WebSocket','EventSource','Worker','SharedWorker']){const Original=window[name];if(Original)window[name]=new Proxy(Original,{construct(Type,args){args[0]=map(args[0]);return Reflect.construct(Type,args)}})}
+      if(navigator.sendBeacon){const send=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=(url,data)=>send(map(url),data)}
+      (function installTelemetryFilter(select, map) {
+  const original = window.fetch;
+  window.fetch = function (input, init) {
+    const request = input instanceof Request ? input : null;
+    const reply = select(String(init?.method || request?.method || 'GET').toUpperCase(), map(request?.url || input), location.origin);
+    if (!reply) return original.call(this, input, init);
+    const signal = init?.signal || request?.signal;
+    if (signal?.aborted) return Promise.reject(signal.reason || new DOMException('Aborted', 'AbortError'));
+    return Promise.resolve(new Response(reply.body, { status: reply.status,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } }));
+  };
+  if (navigator.sendBeacon) {
+    const send = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = (url, data) => select('POST', map(url), location.origin) ? true : send(url, data);
+  }
+})(function telemetryReply(method, value, origin) {
+  if (method !== 'POST') return null;
+  let target;
+  try { target = new URL(value, origin); } catch { return null; }
+  if (target.origin !== origin) return null;
+  switch (target.pathname) {
+    case '/ces/v1/rgstr':
+    case '/ces/v1/%72gstr':
+    case '/ces/v1/log_event':
+      return { status: 202, body: '{"success":true}' };
+    case '/ces/v1/telemetry/intake':
+      return { status: 202, body: '{"ok":true,"error":null}' };
+    case '/ces/statsc/flush':
+    case '/ces/v1/track':
+      return { status: 200, body: '{"success":true}' };
+    default:
+      return null;
+  }
+},map);
+      if(navigator.serviceWorker){navigator.serviceWorker.register=()=>Promise.reject(new Error('Service worker disabled in local gateway'));navigator.serviceWorker.getRegistrations().then(items=>items.forEach(item=>item.unregister())).catch(()=>{})}
+      
+      
+    })();</script><style>[data-toolify-hidden]{display:none!important}</style><script>{const toolifyIdentity={"label":"Toolify ID 74","avatar":"/__toolify/avatar.png","names":["Hoàng Chiêu Vân"],"usernames":["vu.johagfuwe23671tok"]};const restrictedRoute=function restrictedRoute(value) {
+  let u;
+  try { u = new URL(String(value), 'http://local'); } catch { return null; }
+  let path = u.pathname;
+  try { path = decodeURIComponent(path); } catch { return 'invalid'; }
+  path = path.toLowerCase().replace(/\/+/g, '/');
+  if (/^\/(?:api\/auth\/(?:signin|signup|login|register|callback|add[-_]account|switch[-_]account)|auth\/(?:login|signup|register|switch)|(?:(?:backend-api|api)\/)?accounts?\/(?:add|add[-_]account|create|switch|login)|add[-_]account)(?:\/|$)/.test(path)) return 'account';
+  if (/^(?:login|select_account)$/i.test(u.searchParams.get('prompt') || '')) return 'account';
+  if (/(?:^|\/)(?:logout(?:_all)?|signout|sign-out|log-out)(?:\/|$)/.test(path)) return 'logout';
+  if (/(?:^|\/)(?:billing(?:[-_]portal)?|checkout|payments?|payment[-_]methods?|invoices?|subscriptions?|subscribe|upgrade|purchase|pricing|plans|customer[-_]portal)(?:\/|$)/.test(path)) return 'billing';
+  if (/(?:^|\.)stripe\.com$/i.test(u.hostname)) return 'billing';
+  for (const key of ['settings', 'tab', 'modal', 'view', 'mode', 'workspace']) {
+    const val = u.searchParams.get(key) || '';
+    if (/^(?:billing|subscription|payments?|upgrade|pricing|plans?)(?:\/|$)/i.test(val)) return 'billing';
+  }
+  if (/^#(?:settings[\/=:])?(?:billing|subscription|payments?|upgrade|pricing|plans?)(?:[\/?=&]|$)/i.test(u.hash)) return 'billing';
+  return null;
+};const protectedHistoryMutation=function protectedHistoryMutation(method, value, payload) {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase())) return false;
+  let path;
+  try { path = decodeURIComponent(new URL(String(value), 'http://local').pathname).replace(/^\/__codex-api(?=\/|$)/, '/backend-api').replace(/\/+/g, '/'); } catch { return true; }
+  const verb = String(method).toUpperCase();
+  if (!/^\/backend-api\/(?:conversations?|projects?|gizmos|spaces)(?:\/|$)/.test(path)) return false;
+  // Current ChatGPT uses /conversation/id/{id}; older clients omit /id/.
+  const singleChat = path.match(/^\/backend-api\/conversation\/(?:id\/)?([a-zA-Z0-9-]+)\/?$/);
+  if (singleChat && !/^(?:all|delete|clear|archive|remove|rename|update|batch)$/i.test(singleChat[1])) {
+    if (verb === 'DELETE') return false;
+    if (verb === 'PATCH') {
+      // Browser guards may defer Request/XHR bodies to the HTTP gateway.
+      // The server always supplies the body before permitting this mutation.
+      if (payload === undefined) return false;
+      try {
+        const data = typeof payload === 'string' ? JSON.parse(payload) : payload;
+        return !(data && !Array.isArray(data) && Object.keys(data).length === 1 && data.is_visible === false);
+      } catch { return true; }
+    }
+  }
+  if (verb === 'DELETE') return true;
+  if (['PATCH', 'PUT'].includes(verb)) return true;
+  return /(?:^|\/)(?:delete|delete[-_](?:all|forever)|batch[-_]delete|remove|rename|clear|archive|update)(?:\/|$)/.test(path);
+};// restrictedRoute is supplied by the gateway before this script runs.
+(() => {
+  const controls = 'button,a,[role="menuitem"],[role="tab"],[role="menuitemradio"]';
+  const forbiddenLabel = /^(?:log\s*out(?:\s+of\s+all\s+devices)?|sign\s*out|keluar(?:\s+dari\s+semua\s+perangkat)?|upgrade(?:\s+plan)?|upgrade\s+to\s+.+|tingkatkan(?:\s+paket)?|billing|penagihan|payments?|payment\s+methods?|manage\s+(?:my\s+)?subscription|cancel\s+subscription|subscription|langganan|my\s+plan|view\s+plans|buy\s+credits|add\s+credits)$/i;
+  const label = el => {
+    if (el.getAttribute('aria-label')) return el.getAttribute('aria-label').trim().replace(/\s+/g, ' ');
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('[aria-hidden="true"],kbd,[data-shortcut]').forEach(node => node.remove());
+    return (copy.textContent || '').trim().replace(/\s+/g, ' ');
+  };
+  const blocked = el => forbiddenLabel.test(label(el)) || (el.hasAttribute('href') && restrictedRoute(el.href));
+  const accountControl = /^(?:add\s+(?:(?:another|an?|new|a\s+new)\s+)?account|create\s+(?:an?\s+)?account|use\s+another\s+account|switch\s+accounts?|sign\s+in(?:\s+to\s+another\s+account)?|log\s+in|sign\s+up|tambah(?:kan)?\s+akun|ganti\s+akun|masuk|daftar)$/i;
+  const identity = typeof toolifyIdentity === 'object' ? toolifyIdentity : { label: 'Toolify', names: [] };
+  const handle = identity.label.toLowerCase().replaceAll(' ', '-');
+  const usernames = identity.usernames || [];
+  const publicPath = path => {
+    for (const name of usernames) if (path === '/u/' + name || path.startsWith('/u/' + name + '/')) return '/u/' + handle + path.slice(name.length + 3);
+    return path;
+  };
+  const originalBlocked = blocked;
+  const historyControl = /^(?:(?:rename|archive|remove|clear)(?:\s+(?:(?:all|this|the)\s+)?(?:chats?|conversations?|projects?|history|all\s+chats))?|edit\s+(?:project|proyek)|project\s+settings|(?:ganti nama|ubah nama|arsipkan)(?:\s+(?:semua\s+)?(?:chat|percakapan|proyek|project|riwayat))?)(?:\.{3}|…)?$/i;
+  const projectDelete = /^(?:delete|hapus)(?:\s+(?:this|the))?\s+(?:projects?|folders?|proyek)(?:\.{3}|…)?$/i;
+  const bulkDelete = /^(?:delete\s+all(?:\s+(?:chats?|conversations?|history))?|hapus\s+semua(?:\s+(?:chat|percakapan|riwayat))?)(?:\.{3}|…)?$/i;
+  const chatDelete = /^(?:delete|hapus)(?:\s+(?:this|the))?(?:\s+(?:chat|conversation|obrolan|percakapan))?(?:\.{3}|…)?$/i;
+  const projectChatPath = path => /^\/g\/g-p-[^/]+\/c\/[^/]+\/?$/.test(path);
+  let projectChatMenu = false;
+  function projectChatContext(trigger) {
+    // Native chat rows link to /c/:id or /g/g-p-:project/c/:id. Inspect the
+    // selected row, so an outside chat stays deletable even on a project page.
+    for (let node = trigger; node && node !== document.body; node = node.parentElement) {
+      const links = [...(node.matches('a[href]') ? [node] : node.querySelectorAll('a[href]'))]
+        .map(link => new URL(link.href, location.href).pathname)
+        .filter(path => /^\/(?:g\/[^/]+\/)?c\/[^/]+\/?$/.test(path));
+      if (links.length === 1) return projectChatPath(links[0]);
+      if (links.length > 1) break;
+    }
+    // The current chat's header menu has no row link.
+    return projectChatPath(location.pathname) && !trigger.closest('nav,aside,[data-testid*="history"]');
+  }
+  const projectChatDelete = el => {
+    if (!chatDelete.test(label(el))) return false;
+    const menu = el.closest('[role="menu"],[role="dialog"]');
+    if (!menu) return false;
+    const trigger = document.getElementById(menu.getAttribute('aria-labelledby') || '');
+    return trigger?.getAttribute('aria-haspopup') === 'menu' ? projectChatContext(trigger) : projectChatMenu;
+  };
+  // A separate reversible marker handles native menus that reuse their nodes.
+  const projectDeleteStyle = document.createElement('style');
+  projectDeleteStyle.textContent = '[data-toolify-project-chat-delete]{display:none!important}';
+  (document.head || document.documentElement).append(projectDeleteStyle);
+  const deleteControl = el => {
+    const text = label(el);
+    if (projectDelete.test(text) || bulkDelete.test(text)) return true;
+    if (!/^(?:delete|hapus)(?:\.{3}|…)?$/i.test(text)) return false;
+    const scope = el.closest('[role="menu"],[role="dialog"]');
+    return !!scope && [...scope.querySelectorAll('button,[role="menuitem"],h1,h2,[role="heading"]')].some(item =>
+      projectDelete.test(label(item)) || bulkDelete.test(label(item)) || /^(?:edit\s+project|project\s+settings|delete\s+project|hapus\s+(?:proyek|folder))$/i.test(label(item)));
+  };
+  const isBlocked = el => originalBlocked(el) || accountControl.test(label(el)) || historyControl.test(label(el)) || deleteControl(el);
+  const accountScope = '[role="menu"],[role="dialog"],[aria-label="Open profile menu"],[data-testid*="profile"],[data-testid*="account"],[data-testid*="settings"],[id*="settings"],[data-settings-panel]';
+  const messageScope = '[data-message-id],article[data-testid^="conversation-turn"],[data-dil-response],[data-dil-message-id],[data-dil-source-message-id],[data-chatgpt-selection-message-id],[data-markdown-text-style="assistant-message"],.ProseMirror,[contenteditable="true"]';
+  // Reject message subtrees before walking their text: long histories must not
+  // be traversed for every profile/menu update.
+  const textWalker = root => document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode: node => node.nodeType === Node.ELEMENT_NODE
+      ? (node.matches(`script,style,${messageScope}`) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP)
+      : NodeFilter.FILTER_ACCEPT,
+  });
+  const hide = el => {
+    if (!el.hasAttribute('data-toolify-hidden')) el.setAttribute('data-toolify-hidden', '');
+    if (el.style.getPropertyValue('display') !== 'none' || el.style.getPropertyPriority('display') !== 'important') el.style.setProperty('display', 'none', 'important');
+  };
+  let queued = false;
+  const initialURL = new URL(location.href);
+  let chooseDefaultChat = initialURL.pathname === '/' && !initialURL.searchParams.has('mode');
+  function modeGroups() {
+    const groups = new Set(document.querySelectorAll('[role="group"][aria-label="Composer mode"]'));
+    // Some client versions/locales render a tab list or omit Composer mode.
+    for (const chat of document.querySelectorAll('button,[role="tab"]')) {
+      if (!/^(?:chat|obrolan)$/i.test(label(chat)) || chat.closest(messageScope)) continue;
+      let parent = chat.parentElement;
+      for (let depth = 0; parent && depth < 3; depth++, parent = parent.parentElement) {
+        const items = [...parent.querySelectorAll('button,[role="tab"]')];
+        if (items.length > 4) break;
+        if (items.some(el => /^(?:work|kerja)$/i.test(label(el)))) { groups.add(parent); break; }
+      }
+    }
+    return groups;
+  }
+  function update() {
+    queued = false;
+    // Apply the account identity across route layouts, not selected menu roots.
+    const ownProfile = location.pathname === '/u/' + handle || usernames.some(name => location.pathname === '/u/' + name);
+    const walker = textWalker(document.body || document.documentElement);
+    let textNode;
+    while ((textNode = walker.nextNode())) {
+      if (textNode.parentElement.closest(`script,style,${messageScope}`)) continue;
+      const value = textNode.nodeValue.trim();
+      if (identity.names.includes(value) && value !== identity.label) textNode.nodeValue = identity.label;
+      else if (usernames.some(name => value === name || value === '@' + name)) textNode.nodeValue = (value.startsWith('@') ? '@' : '') + handle;
+    }
+    for (const input of document.querySelectorAll('input')) {
+      if (input.closest(messageScope)) continue;
+      if (identity.names.includes(input.value.trim()) || /^(?:name|display[-_ ]?name|full[-_ ]?name)$/i.test(input.name || input.getAttribute('aria-label') || '')) {
+        if (input.value !== identity.label) input.value = identity.label;
+        if (input.defaultValue !== identity.label) input.defaultValue = identity.label;
+        input.readOnly = true;
+      }
+    }
+    for (const anchor of document.querySelectorAll('a[href]')) {
+      try { const url = new URL(anchor.href); const path = publicPath(url.pathname); if (path !== url.pathname) { url.pathname = path; anchor.href = url.href; } } catch { /* Not a navigable URL. */ }
+    }
+    const canonical = publicPath(location.pathname);
+    if (canonical !== location.pathname) history.replaceState(history.state, '', canonical + location.search + location.hash);
+    if (ownProfile) {
+      for (const el of document.querySelectorAll('[aria-label="Edit profile"],[aria-label="Change profile picture"]')) hide(el);
+      for (const el of document.querySelectorAll('[aria-label="Edit username"]')) {
+        if (el.textContent !== '@' + handle) el.textContent = '@' + handle;
+        el.disabled = true; el.setAttribute('data-toolify-identity-control', ''); el.setAttribute('aria-disabled', 'true');
+      }
+    }
+    if (chooseDefaultChat && location.pathname === '/' && !new URL(location.href).searchParams.has('mode')) {
+      for (const group of modeGroups()) {
+        const chat = [...group.querySelectorAll('button,[role="tab"]')].find(el => /^(?:chat|obrolan)$/i.test(label(el)));
+        if (!chat || chat.disabled) continue;
+        const selected = chat.getAttribute('aria-pressed') ?? chat.getAttribute('aria-selected');
+        if (selected !== 'true' && selected !== 'false') continue;
+        chooseDefaultChat = false;
+        if (selected === 'false') chat.click();
+        break;
+      }
+    }
+    for (const el of document.querySelectorAll(controls)) {
+      if (el.closest(messageScope)) continue;
+      el.toggleAttribute('data-toolify-project-chat-delete', projectChatDelete(el));
+      if (isBlocked(el)) {
+        hide(el); el.setAttribute('aria-disabled', 'true');
+        if (el.tagName === 'BUTTON') el.disabled = true;
+        if (el.hasAttribute('aria-keyshortcuts')) el.removeAttribute('aria-keyshortcuts');
+      }
+    }
+    // Limit identity changes to account controls and settings, never messages.
+    for (const trigger of document.querySelectorAll('[data-testid="workspace-switcher-trigger"]')) {
+      const name = trigger.querySelector('span.truncate');
+      if (name && name.textContent !== identity.label) name.textContent = identity.label;
+    }
+    // Exact identity values may also appear in a full-page Settings/Profile view.
+    // Endpoint responses supply the same identity before the UI renders them.
+    for (const root of document.querySelectorAll(ownProfile ? accountScope + ',main' : accountScope)) {
+      const walker = textWalker(root);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement.closest(`script,style,${messageScope}`)) continue;
+        let text = node.nodeValue.replace(/[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '');
+        if (identity.names.includes(text.trim())) text = identity.label;
+        if (text !== node.nodeValue) node.nodeValue = text;
+      }
+      for (const input of root.querySelectorAll('input[type="email"]')) hide(input.closest('label') || input);
+      for (const input of root.querySelectorAll('input:not([type="email"])')) {
+        if (input.closest(messageScope)) continue;
+        if (identity.names.includes(input.value.trim()) || /^(?:name|display[-_ ]?name|full[-_ ]?name)$/i.test(input.name || input.getAttribute('aria-label') || '')) {
+          if (input.value !== identity.label) input.value = identity.label;
+          input.readOnly = true;
+        }
+      }
+    }
+    for (const image of document.querySelectorAll('img')) {
+      if (image.closest(messageScope)) continue;
+      const accountImage = image.closest('[aria-label="Open profile menu"]') || image.closest('[role="menuitem"]')?.querySelector('[data-testid="workspace-switcher-trigger"]');
+      if (!accountImage && !/cdn\.auth0\.com\/avatars\//i.test(image.src) && !image.src.endsWith('/__toolify/avatar.png')) continue;
+      const src = identity.avatar || '/__toolify/avatar.png';
+      if (image.getAttribute('src') !== src) image.setAttribute('src', src);
+      if (image.hasAttribute('srcset')) image.removeAttribute('srcset');
+      if (image.alt !== identity.label) image.alt = identity.label;
+    }
+    if (/^\/settings(?:\/|$)/.test(location.pathname)) {
+      for (const title of document.querySelectorAll('main div,main span,[data-settings-panel] div,[data-settings-panel] span')) {
+        if (title.children.length || !/^(?:email|e-mail|alamat email|name|nama|username|nama pengguna)$/i.test(title.textContent.trim())) continue;
+        let row = title.parentElement;
+        for (let depth = 0; row && depth < 5; depth++, row = row.parentElement) {
+          if (row.matches('main,[data-settings-panel]') || row.textContent.length > 600) break;
+          const fieldTitles = [...row.querySelectorAll('div,span')].filter(el => !el.children.length && /^(?:email|e-mail|alamat email|name|nama|username|nama pengguna)$/i.test(el.textContent.trim()));
+          if (fieldTitles.length > 1) break;
+          const actions = row.querySelectorAll('button,input,a');
+          if (!actions.length) continue;
+          if (/^(?:email|e-mail|alamat email)$/i.test(title.textContent.trim())) hide(row);
+          else for (const action of actions) {
+            if (action.tagName === 'INPUT') { action.value = identity.label; action.readOnly = true; }
+            else if (action.textContent.includes(identity.label) || action.textContent.includes(identity.label.toLowerCase().replaceAll(' ', '-'))) {
+              action.setAttribute('data-toolify-identity-control', '');
+              action.setAttribute('aria-disabled', 'true');
+              if (action.tagName === 'BUTTON') action.disabled = true;
+              action.querySelectorAll('svg').forEach(hide);
+            } else hide(action);
+          }
+          break;
+        }
+      }
+    }
+    if (restrictedRoute(location.href)) location.replace('/');
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  // Token streaming and typing mutate the DOM continuously. Those regions do
+  // not contain account controls and must not trigger a full identity scan.
+  const liveContent = `${messageScope},textarea,[data-message-author-role]`;
+  new MutationObserver(records => {
+    if (records.some(record => {
+      const element = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+      return !element?.closest(liveContent);
+    })) queue();
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected', 'href', 'aria-label', 'style', 'data-toolify-hidden', 'src', 'srcset', 'value'] });
+  const rememberChatMenu = event => {
+    const trigger = event.type === 'contextmenu' ? event.target : event.target.closest?.('[aria-haspopup="menu"]');
+    if (!trigger || trigger.closest?.(messageScope)) return;
+    projectChatMenu = projectChatContext(trigger);
+    queue();
+  };
+  document.addEventListener('click', rememberChatMenu, true);
+  document.addEventListener('contextmenu', rememberChatMenu, true);
+  document.addEventListener('click', event => {
+    const el = event.target.closest?.(controls);
+    if (chooseDefaultChat && el && /^(?:chat|obrolan|work|kerja)$/i.test(label(el)) &&
+        [...modeGroups()].some(group => group.contains(el))) chooseDefaultChat = false;
+    if (el && (el.hasAttribute('data-toolify-hidden') || el.hasAttribute('data-toolify-project-chat-delete') || el.hasAttribute('data-toolify-identity-control') || isBlocked(el))) { event.preventDefault(); event.stopImmediatePropagation(); }
+  }, true);
+  document.addEventListener('submit', event => {
+    if (restrictedRoute(event.target.action)) { event.preventDefault(); event.stopImmediatePropagation(); }
+  }, true);
+  const fetchOriginal = window.fetch;
+  window.fetch = function(input, init) {
+    const url = input instanceof Request ? input.url : input;
+    const method = init?.method || (input instanceof Request ? input.method : 'GET');
+    if (restrictedRoute(url) || protectedHistoryMutation(method, url, typeof init?.body === 'string' ? init.body : undefined)) return Promise.resolve(new Response(JSON.stringify({ error: 'Disabled by Toolify gateway' }), { status: 403, headers: { 'content-type': 'application/json' } }));
+    return fetchOriginal.call(this, input, init);
+  };
+  const xhrOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url, ...args) {
+    if (restrictedRoute(url) || protectedHistoryMutation(method, url)) throw new DOMException('Disabled by Toolify gateway', 'SecurityError');
+    return xhrOpen.call(this, method, url, ...args);
+  };
+  const openOriginal = window.open;
+  window.open = function(url, ...args) { return restrictedRoute(url) ? null : openOriginal.call(this, url, ...args); };
+  for (const name of ['pushState', 'replaceState']) {
+    const original = history[name];
+    history[name] = function(state, title, url) {
+      if (url) { const target = new URL(url, location.href); target.pathname = publicPath(target.pathname); url = restrictedRoute(target) ? '/' : target.href; }
+      const result = original.call(this, state, title, url); queue(); return result;
+    };
+  }
+  addEventListener('hashchange', queue);
+  addEventListener('popstate', queue);
+  queue();
+})();
+}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Dashboard Komite PPI — RSD Gunung Jati</title>
@@ -498,7 +894,7 @@
       <button class="nav-btn active" data-src="dashboard-overview.html?v=overview-1" data-label="SELAMAT DATANG di SIJATI (Sistem Informasi PPI Gunung Jati)">
         <span class="nav-icon">📊</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Dashboard Komite PPI</span>
+          <span class="nav-main-text">Dashboard</span>
           <span class="nav-hint">Ringkasan grafik seluruh modul</span>
         </span>
       </button>
@@ -506,7 +902,7 @@
       <button class="nav-btn" data-src="surveilans.html?v=admin-20261217" data-label="Surveilans HAIs &amp; PPI (IADP, ISK, VAP, IDO, HAP, Plebitis, Dekubitus)">
         <span class="nav-icon">🩺</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Surveilans HAIs</span>
+          <span class="nav-main-text">Surveilans</span>
           <span class="nav-hint">IADP, ISK, VAP, IDO, HAP, Plebitis</span>
         </span>
       </button>
@@ -514,7 +910,7 @@
       <button class="nav-btn" data-src="hand-hygiene.html?v=admin-20261217" data-label="Audit Kebersihan Tangan (5 Momen WHO &amp; INM)">
         <span class="nav-icon">🧼</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Audit Hand Hygiene</span>
+          <span class="nav-main-text">Hand Hygiene</span>
           <span class="nav-hint">5 Momen WHO &amp; Indikator INM</span>
         </span>
       </button>
@@ -522,7 +918,7 @@
       <button class="nav-btn" data-src="apd.html?v=admin-20261217" data-label="Audit Kepatuhan Penggunaan APD">
         <span class="nav-icon">🦺</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Kepatuhan APD</span>
+          <span class="nav-main-text">APD</span>
           <span class="nav-hint">Monitoring ketepatan APD unit</span>
         </span>
       </button>
@@ -530,7 +926,7 @@
       <button class="nav-btn" data-src="kewaspadaan-isolasi.html?v=admin-20261219" data-label="Audit Kewaspadaan Isolasi">
         <span class="nav-icon">🛡️</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Kewaspadaan Isolasi</span>
+          <span class="nav-main-text">Isolasi</span>
           <span class="nav-hint">Audit kepatuhan &amp; ruang isolasi</span>
         </span>
       </button>
@@ -538,7 +934,7 @@
       <button class="nav-btn" data-src="mdro.html?v=admin-20261217" data-label="Surveilans MDRO">
         <span class="nav-icon">🦠</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Surveilans MDRO</span>
+          <span class="nav-main-text">MDRO</span>
           <span class="nav-hint">Pemantauan mikroba resisten</span>
         </span>
       </button>
@@ -546,7 +942,7 @@
       <button class="nav-btn" data-src="bundles-hais.html?v=admin-20261217" data-label="Dashboard Kepatuhan Bundles HAIs (ISK, VAP, IADP, Phlebitis)">
         <span class="nav-icon">📋</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Dashboard Bundles HAIs</span>
+          <span class="nav-main-text">Bundles</span>
           <span class="nav-hint">ISK, VAP, IADP &amp; Phlebitis</span>
         </span>
       </button>
@@ -554,23 +950,23 @@
       <button class="nav-btn" data-src="investigasi-pajanan.html?v=admin-20261217" data-label="Investigasi Pajanan">
         <span class="nav-icon">🧪</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Investigasi Pajanan</span>
+          <span class="nav-main-text">Pajanan</span>
           <span class="nav-hint">Laporan &amp; tindak lanjut pajanan</span>
         </span>
       </button>
 
-      <button class="nav-btn" data-src="admin.html?v=admin-print-20261221" data-label="Admin - Cetak Semua Data PPI">
+      <button class="nav-btn" data-src="admin.html?v=admin-print-20261221" data-label="Pusat Laporan PPI" data-admin="true">
         <span class="nav-icon">🖨️</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Admin - Cetak Semua Data</span>
-          <span class="nav-hint">Rekap dan cetak seluruh modul</span>
+          <span class="nav-main-text">Pusat Laporan</span>
+          <span class="nav-hint">Cetak dan ekspor data PPI</span>
         </span>
       </button>
     </nav>
 
     <div class="sidebar-footer">
       <strong>Komite PPI RSD Gunung Jati</strong>
-      Kota Cirebon &bull; Permenkes 27/2017 &bull; STARKES
+      Jl. Kesambi No. 56, Kota Cirebon, Jawa Barat 45134
     </div>
   </aside>
 
@@ -593,19 +989,28 @@
     const labelEl = document.getElementById('activeModuleLabel');
     const directLink = document.getElementById('btnOpenDirect');
 
+    const ADMIN_SESSION_KEY = 'sijati_admin_authenticated';
+    const ADMIN_PASSWORD = '2027';
+
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        // Modul Pusat Laporan hanya dibuka setelah kata sandi admin benar.
+        if (btn.dataset.admin === 'true' && sessionStorage.getItem(ADMIN_SESSION_KEY) !== 'yes') {
+          const entered = window.prompt('Masukkan password Admin untuk membuka Pusat Laporan:');
+          if (entered !== ADMIN_PASSWORD) {
+            if (entered !== null) alert('Password Admin salah. Akses ditolak.');
+            return;
+          }
+          sessionStorage.setItem(ADMIN_SESSION_KEY, 'yes');
+        }
+
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
 
         const src = btn.dataset.src;
         frame.src = src;
         directLink.href = src;
-        if (btn.dataset.src.startsWith('dashboard-overview.html')) {
-          labelEl.innerHTML = '<span class="marquee-track">' + btn.dataset.label + '</span>';
-        } else {
-          labelEl.textContent = btn.dataset.label;
-        }
+        labelEl.textContent = btn.dataset.label;
       });
     });
 
