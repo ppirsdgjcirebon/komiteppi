@@ -852,9 +852,37 @@
       transform: translateY(-1px);
       box-shadow: 0 8px 20px rgba(8, 167, 173, 0.4);
     }
+
+    /* Dialog verifikasi admin: seragam dengan modal PIN pada modul APD. */
+    .admin-auth-backdrop { position:fixed; inset:0; z-index:10050; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(15,35,38,.48); backdrop-filter:blur(2px); }
+    .admin-auth-backdrop.show { display:flex; }
+    .admin-auth-card { width:min(100%,400px); background:#fff; border-radius:17px; padding:24px 23px 22px; box-shadow:0 18px 55px rgba(0,0,0,.22); color:#26383b; }
+    .admin-auth-title { margin:0 0 7px; color:#087b80; font-size:16px; font-weight:800; }
+    .admin-auth-desc { margin:0 0 16px; color:#66777a; font-size:13px; line-height:1.45; }
+    .admin-auth-label { display:block; margin-bottom:6px; color:#3c484b; font-size:12px; font-weight:700; }
+    .admin-auth-input { width:100%; height:37px; border:1px solid #bfd5d6; border-radius:10px; padding:0 12px; font:inherit; font-size:13px; outline:none; color:#26383b; }
+    .admin-auth-input:focus { border-color:#08a7ad; box-shadow:0 0 0 3px rgba(8,167,173,.12); }
+    .admin-auth-error { min-height:16px; margin:6px 0 0; color:#c0392b; font-size:11px; }
+    .admin-auth-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
+    .admin-auth-btn { border:1px solid #c7dada; border-radius:11px; padding:9px 15px; background:#fff; color:#42575a; font-weight:700; font-size:12px; cursor:pointer; }
+    .admin-auth-btn.primary { background:#08a7ad; border-color:#08a7ad; color:#fff; padding-inline:17px; }
   </style>
 </head>
 <body>
+  <div id="adminAuthModal" class="admin-auth-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
+    <form id="adminAuthForm" class="admin-auth-card">
+      <h2 id="adminAuthTitle" class="admin-auth-title">Verifikasi Admin Komite PPI</h2>
+      <p class="admin-auth-desc">Masukkan PIN Admin Komite PPI untuk membuka hak akses laporan dan ekspor data.</p>
+      <label class="admin-auth-label" for="adminAuthPin">PIN Admin</label>
+      <input id="adminAuthPin" class="admin-auth-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Masukkan PIN..." required />
+      <p id="adminAuthError" class="admin-auth-error" aria-live="polite"></p>
+      <div class="admin-auth-actions">
+        <button id="adminAuthCancel" class="admin-auth-btn" type="button">Batal</button>
+        <button class="admin-auth-btn primary" type="submit">Buka Akses Admin</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Pop-up Sambutan SIJATI -->
   <div id="welcomeModal" class="welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <div class="welcome-card">
@@ -894,7 +922,7 @@
       <button class="nav-btn active" data-src="dashboard-overview.html?v=overview-1" data-label="SELAMAT DATANG di SIJATI (Sistem Informasi PPI Gunung Jati)">
         <span class="nav-icon">📊</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Dashboard</span>
+          <span class="nav-main-text">Dashboard Overview</span>
           <span class="nav-hint">Ringkasan grafik seluruh modul</span>
         </span>
       </button>
@@ -902,7 +930,7 @@
       <button class="nav-btn" data-src="surveilans.html?v=admin-20261217" data-label="Surveilans HAIs &amp; PPI (IADP, ISK, VAP, IDO, HAP, Plebitis, Dekubitus)">
         <span class="nav-icon">🩺</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Surveilans</span>
+          <span class="nav-main-text">Surveilans HAIs</span>
           <span class="nav-hint">IADP, ISK, VAP, IDO, HAP, Plebitis</span>
         </span>
       </button>
@@ -910,7 +938,7 @@
       <button class="nav-btn" data-src="hand-hygiene.html?v=admin-20261217" data-label="Audit Kebersihan Tangan (5 Momen WHO &amp; INM)">
         <span class="nav-icon">🧼</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Hand Hygiene</span>
+          <span class="nav-main-text">Audit Hand Hygiene</span>
           <span class="nav-hint">5 Momen WHO &amp; Indikator INM</span>
         </span>
       </button>
@@ -918,7 +946,7 @@
       <button class="nav-btn" data-src="apd.html?v=admin-20261217" data-label="Audit Kepatuhan Penggunaan APD">
         <span class="nav-icon">🦺</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">APD</span>
+          <span class="nav-main-text">Kepatuhan APD</span>
           <span class="nav-hint">Monitoring ketepatan APD unit</span>
         </span>
       </button>
@@ -926,7 +954,7 @@
       <button class="nav-btn" data-src="kewaspadaan-isolasi.html?v=admin-20261219" data-label="Audit Kewaspadaan Isolasi">
         <span class="nav-icon">🛡️</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Isolasi</span>
+          <span class="nav-main-text">Kewaspadaan Isolasi</span>
           <span class="nav-hint">Audit kepatuhan &amp; ruang isolasi</span>
         </span>
       </button>
@@ -934,7 +962,7 @@
       <button class="nav-btn" data-src="mdro.html?v=admin-20261217" data-label="Surveilans MDRO">
         <span class="nav-icon">🦠</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">MDRO</span>
+          <span class="nav-main-text">Surveilans MDRO</span>
           <span class="nav-hint">Pemantauan mikroba resisten</span>
         </span>
       </button>
@@ -942,7 +970,7 @@
       <button class="nav-btn" data-src="bundles-hais.html?v=admin-20261217" data-label="Dashboard Kepatuhan Bundles HAIs (ISK, VAP, IADP, Phlebitis)">
         <span class="nav-icon">📋</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Bundles</span>
+          <span class="nav-main-text">Bundles HAIs</span>
           <span class="nav-hint">ISK, VAP, IADP &amp; Phlebitis</span>
         </span>
       </button>
@@ -950,7 +978,7 @@
       <button class="nav-btn" data-src="investigasi-pajanan.html?v=admin-20261217" data-label="Investigasi Pajanan">
         <span class="nav-icon">🧪</span>
         <span class="nav-label-wrap">
-          <span class="nav-main-text">Pajanan</span>
+          <span class="nav-main-text">Investigasi Pajanan</span>
           <span class="nav-hint">Laporan &amp; tindak lanjut pajanan</span>
         </span>
       </button>
@@ -991,26 +1019,54 @@
 
     const ADMIN_SESSION_KEY = 'sijati_admin_authenticated';
     const ADMIN_PASSWORD = '2027';
+    const adminAuthModal = document.getElementById('adminAuthModal');
+    const adminAuthForm = document.getElementById('adminAuthForm');
+    const adminAuthPin = document.getElementById('adminAuthPin');
+    const adminAuthError = document.getElementById('adminAuthError');
+    const adminAuthCancel = document.getElementById('adminAuthCancel');
+    let pendingAdminButton = null;
+
+    function openAdminAuth(btn) {
+      pendingAdminButton = btn;
+      adminAuthPin.value = '';
+      adminAuthError.textContent = '';
+      adminAuthModal.classList.add('show');
+      setTimeout(() => adminAuthPin.focus(), 30);
+    }
+    function closeAdminAuth() {
+      adminAuthModal.classList.remove('show');
+      pendingAdminButton = null;
+    }
+    function activateNavButton(btn) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const src = btn.dataset.src;
+      frame.src = src;
+      directLink.href = src;
+      labelEl.textContent = btn.dataset.label;
+    }
+    adminAuthForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (adminAuthPin.value !== ADMIN_PASSWORD) {
+        adminAuthError.textContent = 'PIN Admin tidak sesuai. Silakan coba kembali.';
+        adminAuthPin.select();
+        return;
+      }
+      sessionStorage.setItem(ADMIN_SESSION_KEY, 'yes');
+      const btn = pendingAdminButton;
+      closeAdminAuth();
+      if (btn) activateNavButton(btn);
+    });
+    adminAuthCancel.addEventListener('click', closeAdminAuth);
+    adminAuthModal.addEventListener('click', event => { if (event.target === adminAuthModal) closeAdminAuth(); });
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        // Modul LAPORAN PPI hanya dibuka setelah kata sandi admin benar.
         if (btn.dataset.admin === 'true' && sessionStorage.getItem(ADMIN_SESSION_KEY) !== 'yes') {
-          const entered = window.prompt('Masukkan password Admin untuk membuka LAPORAN PPI:');
-          if (entered !== ADMIN_PASSWORD) {
-            if (entered !== null) alert('Password Admin salah. Akses ditolak.');
-            return;
-          }
-          sessionStorage.setItem(ADMIN_SESSION_KEY, 'yes');
+          openAdminAuth(btn);
+          return;
         }
-
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        const src = btn.dataset.src;
-        frame.src = src;
-        directLink.href = src;
-        labelEl.textContent = btn.dataset.label;
+        activateNavButton(btn);
       });
     });
 
